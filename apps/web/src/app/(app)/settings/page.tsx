@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
 import {
   Button,
@@ -11,6 +12,7 @@ import {
   Sheet,
   SettingRow,
   Skeleton,
+  Switch,
   Title,
   TopBar,
 } from "@/components/ui/kit";
@@ -18,6 +20,7 @@ import { QueryState } from "@/components/ui/query-state";
 import { logoutAction } from "@/features/auth/actions";
 import { DeleteAccountSheet } from "@/features/couple/components/delete-account-sheet";
 import { useCouple, useEndedCouples, useMe } from "@/features/couple/hooks";
+import { setSeasonsOn, useSeasonsOn } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
 import { usePausedCount } from "@/lib/query/offline";
 import { clearSignedInState } from "@/lib/query/persist";
@@ -32,6 +35,7 @@ export default function SettingsPage() {
   const ended = useEndedCouples();
   const prefs = usePrefs();
   const install = useInstall();
+  const seasons = useSeasonsOn();
   const qc = useQueryClient();
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   const paired = Boolean(couple.data);
@@ -126,6 +130,12 @@ export default function SettingsPage() {
             value={install.standalone ? "Installed" : "Not yet"}
             href={routes.install}
           />
+          {/* On this device only: one of you can keep it plain. */}
+          <div className="flex h-[54px] items-center gap-3.5 border-b border-line text-[16px] font-medium">
+            <Icon name="gift" size={22} className="text-stone" />
+            <span className="grow">Seasonal look</span>
+            <Switch checked={seasons} onChange={setSeasonsOn} label="Seasonal look" />
+          </div>
           {/* Was a "Coming soon" row that went nowhere; the policy is what exists. */}
           <SettingRow icon="lock" label="Privacy" href={routes.privacy} last />
         </Section>

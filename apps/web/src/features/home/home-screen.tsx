@@ -24,6 +24,8 @@ import { useCouple } from "@/features/couple/hooks";
 import { nudgeLine, nudgesToday } from "@/features/notifications/derive";
 import { useInbox } from "@/features/notifications/hooks";
 import { useAnswered, useTodayRequests, useWeek } from "@/features/prayers/hooks";
+import { SeasonLine } from "@/features/season/components";
+import { useSeason } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
 import { HomeAdd } from "./add-sheet";
 import { AnniversaryHome } from "./anniversary-home";
@@ -92,6 +94,7 @@ export function HomeScreen() {
   const unread = inbox.data?.unread ?? 0;
   const now = today();
   const todayIso = iso(now);
+  const season = useSeason(todayIso);
 
   // Renders only once couple has loaded; other sources can fail independently.
   const coupleData = couple.data;
@@ -222,6 +225,7 @@ export function HomeScreen() {
             <br />
             {alone ? me.display_name : `${me.display_name} & ${partner}`}
           </h1>
+          {season ? <SeasonLine season={season} /> : null}
         </div>
         <div className="-mr-2 flex items-center gap-1">
           <Link
@@ -305,6 +309,7 @@ export function HomeScreen() {
           <div className="flex flex-col">
             <TodaysPrayer
               couple={coupleData}
+              season={season}
               week={w}
               reminder={prefs.data ? reminder : null}
               askToken={askToken}
@@ -527,26 +532,26 @@ function Nudge({
         </p>
       ) : (
         <span className="shrink-0">
-        <Button
-          variant="text"
-          icon={received ? undefined : "together"}
-          loading={nudge.isPending}
-          className="w-auto px-0"
-          onClick={() =>
-            nudge.mutate(undefined, {
-              onSuccess: ({ left }) =>
-                setSaid(
-                  `${first} will know you were thinking of them. ${
-                    left === 0 ? "That was today’s last." : `${left} more today.`
-                  }`,
-                ),
-              onError: (e) => setSaid(readableMessage(e)),
-            })
-          }
-        >
-          {/* Beside their line it's a reply, and the shorter label keeps the row whole. */}
-          {received ? "Send one back" : `Thinking of ${first}`}
-        </Button>
+          <Button
+            variant="text"
+            icon={received ? undefined : "together"}
+            loading={nudge.isPending}
+            className="w-auto px-0"
+            onClick={() =>
+              nudge.mutate(undefined, {
+                onSuccess: ({ left }) =>
+                  setSaid(
+                    `${first} will know you were thinking of them. ${
+                      left === 0 ? "That was today’s last." : `${left} more today.`
+                    }`,
+                  ),
+                onError: (e) => setSaid(readableMessage(e)),
+              })
+            }
+          >
+            {/* Beside their line it's a reply, and the shorter label keeps the row whole. */}
+            {received ? "Send one back" : `Thinking of ${first}`}
+          </Button>
         </span>
       )}
     </div>

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { Initial, LinkButton, Section, Segments } from "@/components/ui/kit";
 import { setterWord, todaysPoints } from "@/features/prayers/derive";
+import { SeasonReading } from "@/features/season/components";
+import type { Season } from "@/features/season/derive";
 import { useTodayRequests } from "@/features/prayers/hooks";
 import type { Couple, PrayerWeek } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
@@ -24,8 +26,11 @@ export function TodaysPrayer({
   weekPrompt,
   reminder,
   askToken,
+  season,
 }: {
   couple: Couple;
+  /** Advent to Epiphany: the day's reading leads the section. */
+  season?: Season | null;
   week: PrayerWeek | undefined;
   weekPrompt: (raised: boolean) => ReactNode;
   reminder: string | null;
@@ -41,12 +46,21 @@ export function TodaysPrayer({
 
   return (
     <Section label="Today’s prayer" className="mt-8">
+      {season ? <SeasonReading season={season} /> : null}
       {theirs ? <TheirRequest request={theirs} first={first} /> : null}
 
       {week?.status === "published" ? (
         <>
           {/* Named, so the bar can't be read as the progress of their request above it. */}
-          <div className={theirs ? "mt-6 flex flex-col gap-2" : "mt-1 flex flex-col gap-2"}>
+          <div
+            className={
+              theirs
+                ? "mt-6 flex flex-col gap-2"
+                : season
+                  ? "mt-5 flex flex-col gap-2"
+                  : "mt-1 flex flex-col gap-2"
+            }
+          >
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-body font-semibold">The week’s prayers</span>
               <span className="lining text-support text-stone">

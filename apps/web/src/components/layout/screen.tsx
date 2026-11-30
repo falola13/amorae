@@ -18,6 +18,7 @@ export function Screen({
 }) {
   return (
     <div
+      data-screen
       className={cx(
         "mx-auto flex min-h-[100dvh] w-full flex-col",
         size === "app" ? "max-w-[520px] md:max-w-[680px] lg:max-w-[760px]" : "max-w-[520px]",

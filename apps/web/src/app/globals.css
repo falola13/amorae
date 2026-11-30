@@ -25,6 +25,9 @@
   --color-red-tint: #f4e2dc;
   /* Only for an occasion (the anniversary): a thread of gold, never body text. */
   --color-gold: #836226;
+  /* The season's colour (features/season): evergreen through Advent, the
+     gold from Christmas Day. Labels and the small mark only, never body text. */
+  --color-season: #2e5641;
 
   /* Aliases kept for the original template components. */
   --color-bg-elevated: #fcfaf5;
@@ -320,7 +323,52 @@
     --color-success: #9dc8a4;
     --color-success-bg: #213128;
     --color-gold: #ddbe7e;
+    --color-season: #9cc6ad;
   }
+}
+
+/* The seasons, Advent to Epiphany. Set on <html> by features/season. Far
+   quieter than the anniversary: the book is the same, only dressed for the
+   time of year. Plum stays the colour of every action.
+
+   Advent: the section labels turn evergreen and a faint green light sits at
+   the top of each screen, like the first hour before a candle is lit.
+   Christmastide: warmer stock, gold labels, and candlelight at the top.
+
+   Only the screen itself takes the light, not the sheets or the tab bar.
+   Before the anniversary's blocks, which have the same specificity (hence
+   :where), so its day wins if it ever falls inside the season. */
+:root[data-season] .text-micro.uppercase {
+  color: var(--color-season);
+}
+:root[data-season="advent"] {
+  --season-glow: rgba(46, 86, 65, 0.09);
+}
+:root[data-season="christmastide"] {
+  --color-season: var(--color-gold);
+  --color-bg: #f6efe3;
+  --color-surface: #fdf9f1;
+  --color-bg-elevated: #fdf9f1;
+  --season-glow: rgba(214, 160, 64, 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-season="advent"] {
+    --season-glow: rgba(120, 190, 150, 0.08);
+  }
+  :root[data-season="christmastide"] {
+    --color-bg: #1b1611;
+    --color-surface: #2a231b;
+    --color-bg-elevated: #2a231b;
+    --season-glow: rgba(230, 180, 90, 0.11);
+  }
+}
+:root[data-season] :where([data-screen]).grain {
+  background-image:
+    var(--grain), radial-gradient(120% 420px at 50% -140px, var(--season-glow), transparent 70%);
+  background-size:
+    120px 120px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
 }
 
 /* The anniversary. For one day the whole app takes a warmer stock — blush

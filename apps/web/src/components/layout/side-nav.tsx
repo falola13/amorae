@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { Icon, Mark } from "@/components/icons";
 import { cx } from "@/components/ui/kit";
 import { useCouple } from "@/features/couple/hooks";
+import { SeasonMark } from "@/features/season/components";
+import { useSeason } from "@/features/season/hooks";
 import { longDate } from "@/lib/dates";
 import { NAV } from "./nav-items";
 import { Ribbon } from "./ribbon";
@@ -21,6 +23,7 @@ export function SideNav() {
   const me = couple.data?.me.display_name;
   const partner = couple.data?.partner?.display_name;
   const since = couple.data?.started_on;
+  const season = useSeason();
   return (
     <nav
       aria-label="Primary"
@@ -39,6 +42,7 @@ export function SideNav() {
         <span className="hidden text-[19px] font-semibold tracking-[-0.02em] lg:inline">
           Amorae
         </span>
+        {season ? <SeasonMark season={season} className="hidden lg:block" /> : null}
       </Link>
       {/* The running head: whose book this is. */}
       {me ? (
