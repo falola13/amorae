@@ -1,0 +1,26 @@
+[project]
+name = "question-writer"
+version = "0.1.0"
+description = "A monthly GitHub Action that asks Gemini for new daily questions, checks them, appends the good ones."
+readme = "README.md"
+
+requires-python = ">=3.12"
+dependencies = [
+    "google-genai>=3.6.1",
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+question-writer = "question_writer.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.9,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
