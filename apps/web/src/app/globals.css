@@ -28,6 +28,9 @@
   /* The season's colour (features/season): evergreen through Advent, the
      gold from Christmas Day. Labels and the small mark only, never body text. */
   --color-season: #2e5641;
+  /* Only for the baubles and the berries: never text. */
+  --color-berry: #a3333d;
+  --color-snow: #8fa4b1;
 
   /* Aliases kept for the original template components. */
   --color-bg-elevated: #fcfaf5;
@@ -324,42 +327,62 @@
     --color-success-bg: #213128;
     --color-gold: #ddbe7e;
     --color-season: #9cc6ad;
+    --color-berry: #e0828b;
+    --color-snow: rgba(255, 255, 255, 0.75);
   }
 }
 
-/* The seasons, Advent to Epiphany. Set on <html> by features/season. Far
-   quieter than the anniversary: the book is the same, only dressed for the
-   time of year. Plum stays the colour of every action.
-
-   Advent: the section labels turn evergreen and a faint green light sits at
-   the top of each screen, like the first hour before a candle is lit.
-   Christmastide: warmer stock, gold labels, and candlelight at the top.
+/* The seasons, Advent to Epiphany. Set on <html> by features/season. The
+   whole of December reads as Christmas: warmer stock, evergreen labels, a
+   gold bookmark, candlelight at the top of every screen, and the drawn
+   things in features/season/decor (the garland, the sprig, the snow). From
+   Christmas Day the labels turn gold and the light gets warmer. Plum stays
+   the colour of every action.
 
    Only the screen itself takes the light, not the sheets or the tab bar.
    Before the anniversary's blocks, which have the same specificity (hence
    :where), so its day wins if it ever falls inside the season. */
-:root[data-season] .text-micro.uppercase {
-  color: var(--color-season);
-}
-:root[data-season="advent"] {
-  --season-glow: rgba(46, 86, 65, 0.09);
-}
-:root[data-season="christmastide"] {
-  --color-season: var(--color-gold);
+:root[data-season] {
   --color-bg: #f6efe3;
   --color-surface: #fdf9f1;
   --color-bg-elevated: #fdf9f1;
-  --season-glow: rgba(214, 160, 64, 0.2);
+  --season-glow: rgba(214, 160, 64, 0.16);
+}
+:root[data-season="christmastide"] {
+  --color-season: var(--color-gold);
+  --season-glow: rgba(214, 160, 64, 0.24);
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-season="advent"] {
-    --season-glow: rgba(120, 190, 150, 0.08);
-  }
-  :root[data-season="christmastide"] {
+  :root[data-season] {
     --color-bg: #1b1611;
     --color-surface: #2a231b;
     --color-bg-elevated: #2a231b;
-    --season-glow: rgba(230, 180, 90, 0.11);
+    --season-glow: rgba(230, 180, 90, 0.1);
+  }
+  :root[data-season="christmastide"] {
+    --season-glow: rgba(230, 180, 90, 0.14);
+  }
+}
+:root[data-season] .text-micro.uppercase {
+  color: var(--color-season);
+}
+:root[data-season] [data-ribbon] {
+  background-color: var(--color-gold);
+}
+@keyframes amorae-snow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  10% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 0px), 300px, 0);
   }
 }
 :root[data-season] :where([data-screen]).grain {

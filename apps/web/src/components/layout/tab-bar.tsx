@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { cx } from "@/components/ui/kit";
+import { Garland } from "@/features/season/decor";
+import { useSeason } from "@/features/season/hooks";
 import { NAV } from "./nav-items";
 import { Ribbon } from "./ribbon";
 
@@ -25,6 +27,7 @@ function useKeyboardOpen() {
 export function TabBar() {
   const path = usePathname();
   const hidden = useKeyboardOpen();
+  const season = useSeason();
   if (hidden) return null;
   return (
     // The foot of the page: the same stock and grain as the page, one hairline
@@ -34,6 +37,7 @@ export function TabBar() {
       className="grain sticky bottom-0 z-30 flex shrink-0 border-t border-line bg-bg px-1 md:hidden"
       style={{ paddingBottom: "max(var(--safe-bottom), 16px)" }}
     >
+      {season ? <Garland count={NAV.length} /> : null}
       {NAV.map((t) => {
         const on = t.match(path);
         return (

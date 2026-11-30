@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 
 import { cx } from "@/components/ui/cx";
 import { adventTheme, type Season, seasonCount, seasonName } from "./derive";
+import { FirSprig } from "./decor";
 import { useSeason } from "./hooks";
 import { readingFor } from "./readings";
 
@@ -103,13 +104,44 @@ export function SeasonMark({ season, className }: { season: Season; className?: 
   );
 }
 
-/** The line under Home's masthead: "The first week of Advent". */
-export function SeasonLine({ season }: { season: Season }) {
+/**
+ * Under Home's masthead, ruled in like the birthday countdowns: through
+ * Advent the days left to Christmas, from Christmas Day the day itself. The
+ * fir sprig sits at its right.
+ */
+export function SeasonCountdown({ season }: { season: Season }) {
+  let big: ReactNode;
+  let title: string;
+  let sub: ReactNode;
+  if (season.kind === "advent") {
+    const n = season.daysToChristmas;
+    big = (
+      <span className="lining w-[2ch] shrink-0 text-center font-text text-[56px] font-light leading-none text-season">
+        {n}
+      </span>
+    );
+    title = n === 1 ? "day to Christmas" : "days to Christmas";
+    sub = (
+      <>
+        <SeasonMark season={season} />
+        Week {season.week} of Advent
+      </>
+    );
+  } else {
+    const named = seasonName(season) !== "Christmastide";
+    big = <SeasonMark season={season} className="h-11 w-11" />;
+    title = named ? seasonName(season) : seasonCount(season);
+    sub = season.day === 1 ? "Merry Christmas" : named ? seasonCount(season) : "Christmastide";
+  }
   return (
-    <p className="m-0 mt-3 flex items-center gap-2 text-support font-semibold text-season">
-      <SeasonMark season={season} />
-      {seasonName(season)}
-    </p>
+    <div className="relative mt-5 flex min-h-[84px] items-center gap-4 border-y border-line py-3 pr-[84px]">
+      {big}
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="font-text text-[20px] leading-tight">{title}</span>
+        <span className="flex items-center gap-2 text-support text-stone">{sub}</span>
+      </span>
+      <FirSprig className="absolute right-0 top-1/2 -translate-y-1/2" />
+    </div>
   );
 }
 
@@ -128,9 +160,7 @@ export function SeasonReading({ season }: { season: Season }) {
       <p className="m-0 font-text text-bodylg leading-[1.45] text-ink" data-selectable>
         {r.prayer}
       </p>
-      <span className="lining text-support text-stone">
-        Read {r.passage} · {seasonCount(season)}
-      </span>
+      <span className="lining text-support text-stone">Read {r.passage}</span>
     </div>
   );
 }

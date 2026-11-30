@@ -20,7 +20,7 @@ import { QueryState } from "@/components/ui/query-state";
 import { logoutAction } from "@/features/auth/actions";
 import { DeleteAccountSheet } from "@/features/couple/components/delete-account-sheet";
 import { useCouple, useEndedCouples, useMe } from "@/features/couple/hooks";
-import { setSeasonsOn, useSeasonsOn } from "@/features/season/hooks";
+import { setSeasonsOn, setSnowOn, useSeasonsOn, useSnowOn } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
 import { usePausedCount } from "@/lib/query/offline";
 import { clearSignedInState } from "@/lib/query/persist";
@@ -36,6 +36,7 @@ export default function SettingsPage() {
   const prefs = usePrefs();
   const install = useInstall();
   const seasons = useSeasonsOn();
+  const snow = useSnowOn();
   const qc = useQueryClient();
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   const paired = Boolean(couple.data);
@@ -136,6 +137,12 @@ export default function SettingsPage() {
             <span className="grow">Seasonal look</span>
             <Switch checked={seasons} onChange={setSeasonsOn} label="Seasonal look" />
           </div>
+          {seasons ? (
+            <div className="flex h-[54px] items-center gap-3.5 border-b border-line pl-9 text-[16px] font-medium">
+              <span className="grow">Falling snow</span>
+              <Switch checked={snow} onChange={setSnowOn} label="Falling snow" />
+            </div>
+          ) : null}
           {/* Was a "Coming soon" row that went nowhere; the policy is what exists. */}
           <SettingRow icon="lock" label="Privacy" href={routes.privacy} last />
         </Section>

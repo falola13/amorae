@@ -24,8 +24,9 @@ import { useCouple } from "@/features/couple/hooks";
 import { nudgeLine, nudgesToday } from "@/features/notifications/derive";
 import { useInbox } from "@/features/notifications/hooks";
 import { useAnswered, useTodayRequests, useWeek } from "@/features/prayers/hooks";
-import { SeasonLine } from "@/features/season/components";
-import { useSeason } from "@/features/season/hooks";
+import { SeasonCountdown } from "@/features/season/components";
+import { Snowfall } from "@/features/season/decor";
+import { useSeason, useSnowOn } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
 import { HomeAdd } from "./add-sheet";
 import { AnniversaryHome } from "./anniversary-home";
@@ -95,6 +96,7 @@ export function HomeScreen() {
   const now = today();
   const todayIso = iso(now);
   const season = useSeason(todayIso);
+  const snowing = useSnowOn() && season !== null;
 
   // Renders only once couple has loaded; other sources can fail independently.
   const coupleData = couple.data;
@@ -216,38 +218,45 @@ export function HomeScreen() {
 
   return (
     <Main>
-      <div className="flex items-start justify-between pt-1.5">
-        <div>
-          <Micro>{weekdayDate(todayIso)}</Micro>
-          {/* The masthead: a tab root has no back button, so the display title leads. */}
-          <h1 className="m-0 mt-3 font-text text-display">
-            <span className="font-light italic text-stone">{greeting(now)},</span>
-            <br />
-            {alone ? me.display_name : `${me.display_name} & ${partner}`}
-          </h1>
-          {season ? <SeasonLine season={season} /> : null}
+      {/* The header: masthead and, in season, the countdown, with the snow
+          falling behind them from the very top of the screen. */}
+      <div className="relative">
+        {snowing ? (
+          <Snowfall className="absolute -inset-x-6 bottom-0 top-[calc(-8px-var(--safe-top))] md:-inset-x-8" />
+        ) : null}
+        <div className="relative flex items-start justify-between pt-1.5">
+          <div>
+            <Micro>{weekdayDate(todayIso)}</Micro>
+            {/* The masthead: a tab root has no back button, so the display title leads. */}
+            <h1 className="m-0 mt-3 font-text text-display">
+              <span className="font-light italic text-stone">{greeting(now)},</span>
+              <br />
+              {alone ? me.display_name : `${me.display_name} & ${partner}`}
+            </h1>
+          </div>
+          <div className="-mr-2 flex items-center gap-1">
+            <Link
+              href={routes.inbox}
+              aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+              className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink"
+            >
+              <Icon name="bell" size={22} />
+              {unread > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-plum"
+                />
+              ) : null}
+            </Link>
+            <HomeAdd
+              first={partner.split(" ")[0]}
+              canAsk={!alone && Boolean(requests.data) && !requests.data?.mine?.prayed_at}
+              onAsk={() => setAskToken((n) => n + 1)}
+              onPhotoFailed={() => setPhotoFailed(true)}
+            />
+          </div>
         </div>
-        <div className="-mr-2 flex items-center gap-1">
-          <Link
-            href={routes.inbox}
-            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-            className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink"
-          >
-            <Icon name="bell" size={22} />
-            {unread > 0 ? (
-              <span
-                aria-hidden="true"
-                className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-plum"
-              />
-            ) : null}
-          </Link>
-          <HomeAdd
-            first={partner.split(" ")[0]}
-            canAsk={!alone && Boolean(requests.data) && !requests.data?.mine?.prayed_at}
-            onAsk={() => setAskToken((n) => n + 1)}
-            onPhotoFailed={() => setPhotoFailed(true)}
-          />
-        </div>
+        {season ? <SeasonCountdown season={season} /> : null}
       </div>
 
       {photoFailed ? (

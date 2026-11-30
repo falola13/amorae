@@ -13,6 +13,7 @@ export function Ribbon({ dir, className }: { dir: "down" | "in"; className?: str
   return (
     <span
       aria-hidden="true"
+      data-ribbon
       className={cx(
         "pointer-events-none absolute bg-plum",
         dir === "down"
