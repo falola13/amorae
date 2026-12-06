@@ -61,21 +61,7 @@ export function SeasonMark({
   className?: string;
 }) {
   if (season.kind === "christmastide") {
-    return (
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        className={cx("shrink-0", tone === "season" && "text-gold", className)}
-      >
-        <path
-          fill="currentColor"
-          d="M8 0.5l1.25 5.25L14.5 7 9.25 8.25 8 13.5 6.75 8.25 1.5 7l5.25-1.25z"
-        />
-        <circle cx="8" cy="15" r="0.9" fill="currentColor" />
-      </svg>
-    );
+    return <ChristmasMark className={cx(tone === "season" && "text-gold", className)} />;
   }
   return (
     <svg
@@ -111,6 +97,52 @@ export function SeasonMark({
       })}
     </svg>
   );
+}
+
+/**
+ * Christmas's own star, with no season to ask: a December in Our story was
+ * Christmas whether or not it is Christmas while you read it.
+ */
+export function ChristmasMark({ size = 16, className }: { size?: number; className?: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className={cx("shrink-0", className)}
+    >
+      <path
+        fill="currentColor"
+        d="M8 0.5l1.25 5.25L14.5 7 9.25 8.25 8 13.5 6.75 8.25 1.5 7l5.25-1.25z"
+      />
+      <circle cx="8" cy="15" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** The small capitals the season speaks in: evergreen through Advent, gold
+ *  from Christmas Day, on a wash of its own colour. */
+export function SeasonLabel({ children }: { children: ReactNode }) {
+  return (
+    <span className="lining self-start rounded-full bg-season/10 px-2.5 py-1 text-micro uppercase text-season">
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Where this week sits in the season, for the screen that is only about this
+ * week's prayers. Home carries the day's reading; this carries the week, and
+ * through Advent its candle's word.
+ */
+export function SeasonWeek({ season }: { season: Season }) {
+  if (season.kind === "advent") {
+    return <SeasonLabel>{`${seasonName(season)} · ${adventTheme(season.week)}`}</SeasonLabel>;
+  }
+  // The named days say their own name; the rest count, as the card does.
+  const named = seasonName(season) !== "Christmastide";
+  return <SeasonLabel>{named ? seasonName(season) : seasonCount(season)}</SeasonLabel>;
 }
 
 /**
@@ -181,9 +213,7 @@ export function SeasonReading({ season }: { season: Season }) {
     season.kind === "advent" ? `Today in Advent · ${adventTheme(season.week)}` : seasonName(season);
   return (
     <div className="mt-1 flex flex-col items-start gap-1.5 border-b border-line pb-5">
-      <span className="lining rounded-full bg-season/10 px-2.5 py-1 text-micro uppercase text-season">
-        {label}
-      </span>
+      <SeasonLabel>{label}</SeasonLabel>
       <p className="m-0 font-text text-bodylg leading-[1.45] text-ink" data-selectable>
         {r.prayer}
       </p>

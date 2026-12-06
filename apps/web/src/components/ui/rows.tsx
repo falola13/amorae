@@ -137,6 +137,10 @@ export function Segments({
       {Array.from({ length: total }, (_, i) => (
         <div
           key={i}
+          // Only the plum ones are the season's to light (globals.css): where a
+          // caller asked for its own colour, green for a week finished, that
+          // colour means something of its own and is left alone.
+          data-seg={i < done && color === "bg-plum" ? "done" : undefined}
           className={cx("grow basis-0 rounded-xs", i < done ? color : "bg-faint")}
           style={{ height }}
         />

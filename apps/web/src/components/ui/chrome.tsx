@@ -199,6 +199,7 @@ function OpenSheet({ title, onClose, children, labelledBy, dirty = false }: Shee
       <div
         ref={dialogRef}
         tabIndex={-1}
+        data-sheet
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}

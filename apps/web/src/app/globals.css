@@ -366,7 +366,11 @@
   --season-text: #2e5641;
 }
 :root[data-season="christmastide"] {
-  --color-season: var(--color-gold);
+  /* The season's ink, for words: gold taken down far enough to carry 12px
+     capitals on a wash of itself (4.3:1 at the gold proper, 5.5 here). The
+     gold itself is untouched — it is the thread and the drawn things, which
+     are not read. Dark mode needs no step: there, gold is already light. */
+  --color-season: #6f5420;
   --season-glow: rgba(214, 160, 64, 0.24);
   --season-fill: #8a2f38;
   --season-text: #8a2f38;
@@ -386,6 +390,7 @@
     --season-text: #9cc6ad;
   }
   :root[data-season="christmastide"] {
+    --color-season: var(--color-gold);
     --season-glow: rgba(230, 180, 90, 0.14);
     --season-fill: #74262f;
     --season-text: #e3949d;
@@ -407,6 +412,12 @@
 :root[data-season] [data-ribbon] {
   background-color: var(--color-gold);
 }
+/* A day prayed lights like a candle on the wreath: through the season the
+   week's progress is gold rather than plum. Only the default segments —
+   a caller's own colour still means what it meant (components/ui/rows). */
+:root[data-season] [data-seg="done"] {
+  background-color: var(--color-gold);
+}
 @keyframes amorae-snow {
   0% {
     opacity: 0;
@@ -426,6 +437,18 @@
 :root[data-season] :where([data-screen]).grain {
   background-image:
     var(--grain), radial-gradient(120% 420px at 50% -140px, var(--season-glow), transparent 70%);
+  background-size:
+    120px 120px,
+    100% 100%;
+  background-repeat: repeat, no-repeat;
+}
+/* A sheet on a phone covers the screen and its candlelight with it, so it
+   carries its own: lower and tighter, because it is a hand's width of paper
+   and not a page. The tab bar still takes none — it shares the page's stock,
+   and a light on it would read as a seam. */
+:root[data-season] :where([data-sheet]).grain {
+  background-image:
+    var(--grain), radial-gradient(140% 200px at 50% -40px, var(--season-glow), transparent 70%);
   background-size:
     120px 120px,
     100% 100%;

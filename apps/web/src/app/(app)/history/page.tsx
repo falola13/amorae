@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/kit";
 import { QueryState, inPage } from "@/components/ui/query-state";
 import { useCouple, useMe } from "@/features/couple/hooks";
+import { ChristmasMark } from "@/features/season/components";
+import { useSeasonsOn } from "@/features/season/hooks";
 import { groupByMonth } from "@/features/timeline/derive";
 import { useTimeline, useTimelineMonths } from "@/features/timeline/hooks";
 import { dayName, dayNum, iso, longDate, monthLabel, monthName } from "@/lib/dates";
@@ -377,6 +379,9 @@ function History() {
   const [journalOpen, setJournalOpen] = useState(false);
   // Persists (no auto-dismiss) since it flags a photo that still needs re-uploading.
   const [photoFailed, setPhotoFailed] = useState(false);
+  // Not useSeason: a December is Christmas in July too. It still answers to
+  // the device's own switch, so turning the season off turns these off with it.
+  const seasonsOn = useSeasonsOn();
 
   const meId = me.data?.id;
   const partnerId = couple.data?.partner?.id;
@@ -502,7 +507,14 @@ function History() {
                   // A chapter per month: a heavy ink rule and the month in the serif.
                   <section key={`${g.month}-${gi}`} className="mt-10">
                     <div className="flex items-baseline justify-between border-t-[1.5px] border-ink pt-3">
-                      <h2 className="m-0 font-text text-title">{monthName(g.items[0].date)}</h2>
+                      <h2 className="m-0 flex items-center gap-2 font-text text-title">
+                        {monthName(g.items[0].date)}
+                        {/* The month that holds Christmas keeps its star, so
+                            that chapter is easy to find again years later. */}
+                        {seasonsOn && g.items[0].date.slice(5, 7) === "12" ? (
+                          <ChristmasMark size={20} className="text-gold" />
+                        ) : null}
+                      </h2>
                       <span className="lining text-support text-stone">
                         {g.items[0].date.slice(0, 4)}
                       </span>

@@ -17,6 +17,8 @@ import { useCouple } from "@/features/couple/hooks";
 import { DaysRow } from "@/features/prayers/components/days-row";
 import { daysLabel, setterWord, todaysPoints } from "@/features/prayers/derive";
 import { usePendingCompletions, useWeek } from "@/features/prayers/hooks";
+import { SeasonWeek } from "@/features/season/components";
+import { useSeason } from "@/features/season/hooks";
 import { range } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import Link from "next/link";
@@ -25,6 +27,7 @@ export default function PrayersPage() {
   const week = useWeek();
   const couple = useCouple();
   const pending = usePendingCompletions();
+  const season = useSeason();
 
   // No week exists before a partner joins, so show that state explicitly rather than letting the query fail.
   if (couple.data && !couple.data.partner) {
@@ -113,6 +116,13 @@ export default function PrayersPage() {
                   Edit the week
                 </Link>
               </div>
+              {/* Where the week falls in the season. Home carries the day's
+                  reading; this screen is the week, so it carries the week. */}
+              {season ? (
+                <div className="mt-3 flex">
+                  <SeasonWeek season={season} />
+                </div>
+              ) : null}
               <div className="mt-5 flex flex-col gap-2.5">
                 <Segments total={total} done={done} />
                 <Para size="support">
