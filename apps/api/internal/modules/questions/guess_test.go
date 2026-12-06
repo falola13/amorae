@@ -2,6 +2,7 @@ package questions_test
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"strings"
 	"testing"
@@ -49,7 +50,7 @@ func TestGuess_IsSealedAndCannotBeWrittenAfterTheReveal(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 11, 20, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	t.Run("a guess may be written while theirs is sealed", func(t *testing.T) {
@@ -121,7 +122,7 @@ func TestGuess_PlayingIsOptional(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 11, 21, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	// One plays, one does not. An empty guess is "I would rather just answer".
@@ -145,7 +146,7 @@ func TestGuess_Reading(t *testing.T) {
 	clock := time.Date(2026, 11, 22, 9, 0, 0, 0, time.UTC)
 	judge := &fakeJudge{}
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	app.answerGuessing(ada, adaAnswer, adaGuess)
@@ -213,7 +214,7 @@ func TestGuess_ReadingFailureIsNotTheCouplesProblem(t *testing.T) {
 	clock := time.Date(2026, 11, 23, 9, 0, 0, 0, time.UTC)
 	judge := &fakeJudge{fail: context.DeadlineExceeded}
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	app.answerGuessing(ada, adaAnswer, adaGuess)
@@ -238,7 +239,7 @@ func TestGuess_NoJudgeConfigured(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 11, 24, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	app.answerGuessing(ada, adaAnswer, adaGuess)

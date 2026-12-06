@@ -42,9 +42,13 @@ Reply with JSON only, in this shape:
 One reading per round. round is the number of the round it reads, copied
 exactly: a reading that names the wrong round is read to the wrong person.
 
+Judge the thing meant, never the wording. The two wrote separately and had
+no way to match phrasing, so a different word for the same thing, a shorter
+telling, or a detail left out does not make a guess less right.
+
 verdict is exactly one of:
-  "spot_on" - the guess names the same thing as the answer
-  "close"   - different words, same ground, or right in part
+  "spot_on" - the guess names the same thing as the answer, however worded
+  "close"   - the same ground but not the same thing, or right in part
   "wide"    - a different thing altogether
 
 note is one sentence, at most 18 words, addressed to the guesser as "you".
@@ -149,7 +153,9 @@ func (g *Groq) Read(ctx context.Context, rounds []Round) ([]Reading, error) {
 	}
 	if res.StatusCode != http.StatusOK {
 		// The body can quote the prompt back, so only the status is kept.
-		return nil, fmt.Errorf("the model answered %d", res.StatusCode)
+		// The model's name is configuration, not anything the couple wrote,
+		// and a refusal is nearly always a name that no longer exists.
+		return nil, fmt.Errorf("%s answered %d", g.model, res.StatusCode)
 	}
 
 	var reply groqResponse

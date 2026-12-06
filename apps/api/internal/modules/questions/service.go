@@ -2,6 +2,7 @@ package questions
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/google/uuid"
@@ -66,13 +67,14 @@ type Service struct {
 	poker   Poker
 	bank    []string
 	judge   Judge
+	log     *slog.Logger
 }
 
 // NewService takes judge nil when nothing is configured to read guesses,
 // which is the default and keeps every word the couple writes on this side
 // of the network.
-func NewService(repo Repository, couples Couples, now func() time.Time, poker Poker, judge Judge) *Service {
-	return &Service{repo: repo, couples: couples, now: now, poker: poker, bank: bank, judge: judge}
+func NewService(repo Repository, couples Couples, now func() time.Time, poker Poker, judge Judge, log *slog.Logger) *Service {
+	return &Service{repo: repo, couples: couples, now: now, poker: poker, bank: bank, judge: judge, log: log}
 }
 
 func (s *Service) today(ctx context.Context, userID uuid.UUID) (coupleID uuid.UUID, day time.Time, err error) {
@@ -223,9 +225,15 @@ func (s *Service) Judge(ctx context.Context, userID uuid.UUID) (Entry, error) {
 	}
 	readings, err := s.judge.Read(ctx, rounds)
 	if err != nil {
+		// The couple is told nothing: the day comes back unread, which is a
+		// state the UI already has. Whoever runs this is told, because a
+		// wrong model name or a dead key looks exactly like a quiet day.
+		s.log.Error("no reading today", "err", err)
 		return e, nil
 	}
 	if len(readings) != len(rounds) {
+		s.log.Error("no reading today", "err", "the model read the wrong number of rounds",
+			"asked", len(rounds), "got", len(readings))
 		return e, nil
 	}
 	for i, r := range readings {

@@ -3,6 +3,7 @@ package questions_test
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -188,7 +189,7 @@ func TestDailyQuestion_Seal(t *testing.T) {
 	clock := time.Date(2026, 11, 20, 9, 0, 0, 0, time.UTC)
 	poker := &countingPoker{}
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID, carol: otherID}, func() time.Time { return clock }, poker, nil)
+		couplesOf{ada: coupleID, bo: coupleID, carol: otherID}, func() time.Time { return clock }, poker, nil, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	const adaText = "You remembered my mother's birthday without being told."
@@ -310,7 +311,7 @@ func TestDailyQuestion_Past_Paging(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	for i := 0; i < 5; i++ {
@@ -462,7 +463,7 @@ func TestDailyQuestion_SkippedDayDoesNotUseUpAQuestion(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
 	svc.SetBank([]string{"one?", "two?", "three?", "four?", "five?"})
 	app := newAPI(t, svc)
 
@@ -501,7 +502,7 @@ func TestDailyQuestion_Previous(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
 	svc.SetBank([]string{"one?", "two?"})
 	app := newAPI(t, svc)
 	nextDay := func() { clock = clock.Add(24 * time.Hour) }
