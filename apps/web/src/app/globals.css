@@ -347,10 +347,26 @@
   --color-surface: #fdf9f1;
   --color-bg-elevated: #fdf9f1;
   --season-glow: rgba(214, 160, 64, 0.16);
+  /* Every hairline in the app warms towards gold, so a screen with no
+     ornament on it still belongs to the season. */
+  --color-line: #e3d4b7;
+  --color-faint: #ece0c9;
+  /* The season's filled surface and the ink that sits on it: evergreen
+     through Advent, a deep berry from Christmas Day. Used by the countdown
+     and by the one action on a screen. */
+  --season-fill: #2e5641;
+  --season-on-fill: #fbf6ec;
+  /* The snow lying along the foot of a filled card. Page-coloured in the
+     light, a pale wash in the dark, where solid cream would glare. */
+  --season-drift: #fbf6ec;
+  /* The season on the page's own stock: text actions, never a fill. */
+  --season-text: #2e5641;
 }
 :root[data-season="christmastide"] {
   --color-season: var(--color-gold);
   --season-glow: rgba(214, 160, 64, 0.24);
+  --season-fill: #8a2f38;
+  --season-text: #8a2f38;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-season] {
@@ -358,10 +374,28 @@
     --color-surface: #2a231b;
     --color-bg-elevated: #2a231b;
     --season-glow: rgba(230, 180, 90, 0.1);
+    --color-line: #4b4030;
+    --color-faint: #3b3227;
+    --season-fill: #2b4a35;
+    --season-on-fill: #f6ecd9;
+    --season-drift: rgba(246, 236, 217, 0.22);
+    --season-text: #9cc6ad;
   }
   :root[data-season="christmastide"] {
     --season-glow: rgba(230, 180, 90, 0.14);
+    --season-fill: #74262f;
+    --season-text: #e3949d;
   }
+}
+/* The one action on a screen wears the season. Plum is the year-round colour
+   for actions; for these few weeks it steps aside, and gold stays an accent
+   rather than becoming a third button colour. Disabled is left alone. */
+:root[data-season] [data-variant="primary"]:not(:disabled) {
+  background-color: var(--season-fill);
+  color: var(--season-on-fill);
+}
+:root[data-season] [data-variant="text"]:not(:disabled) {
+  color: var(--season-text);
 }
 :root[data-season] .text-micro.uppercase {
   color: var(--color-season);

@@ -4,7 +4,7 @@ import { type ReactNode, useEffect } from "react";
 
 import { cx } from "@/components/ui/cx";
 import { adventTheme, type Season, seasonCount, seasonName } from "./derive";
-import { FirSprig } from "./decor";
+import { FirSprig, SnowCap } from "./decor";
 import { useSeason } from "./hooks";
 import { readingFor } from "./readings";
 
@@ -50,7 +50,16 @@ export function SeasonTheme() {
  * The season's small mark. Advent is four candles, one more lit each week;
  * from Christmas Day it is a star. Never the logo: it sits beside it.
  */
-export function SeasonMark({ season, className }: { season: Season; className?: string }) {
+export function SeasonMark({
+  season,
+  tone = "season",
+  className,
+}: {
+  season: Season;
+  /** "inherit" takes the colour it sits on, for use on a filled card. */
+  tone?: "season" | "inherit";
+  className?: string;
+}) {
   if (season.kind === "christmastide") {
     return (
       <svg
@@ -58,7 +67,7 @@ export function SeasonMark({ season, className }: { season: Season; className?: 
         height="16"
         viewBox="0 0 16 16"
         aria-hidden="true"
-        className={cx("shrink-0 text-gold", className)}
+        className={cx("shrink-0", tone === "season" && "text-gold", className)}
       >
         <path
           fill="currentColor"
@@ -74,7 +83,7 @@ export function SeasonMark({ season, className }: { season: Season; className?: 
       height="16"
       viewBox="0 0 22 16"
       aria-hidden="true"
-      className={cx("shrink-0 text-season", className)}
+      className={cx("shrink-0", tone === "season" && "text-season", className)}
     >
       {[0, 1, 2, 3].map((i) => {
         const x = 1.5 + i * 5.25;
@@ -116,31 +125,40 @@ export function SeasonCountdown({ season }: { season: Season }) {
   if (season.kind === "advent") {
     const n = season.daysToChristmas;
     big = (
-      <span className="lining w-[2ch] shrink-0 text-center font-text text-[56px] font-light leading-none text-season">
+      <span className="lining shrink-0 text-center font-text text-[56px] font-light leading-none">
         {n}
       </span>
     );
     title = n === 1 ? "day to Christmas" : "days to Christmas";
     sub = (
       <>
-        <SeasonMark season={season} />
+        <SeasonMark season={season} tone="inherit" />
         Week {season.week} of Advent
       </>
     );
   } else {
     const named = seasonName(season) !== "Christmastide";
-    big = <SeasonMark season={season} className="h-11 w-11" />;
+    big = <SeasonMark season={season} tone="inherit" className="h-11 w-11 shrink-0" />;
     title = named ? seasonName(season) : seasonCount(season);
     sub = season.day === 1 ? "Merry Christmas" : named ? seasonCount(season) : "Christmastide";
   }
   return (
-    <div className="relative mt-5 flex min-h-[84px] items-center gap-4 border-y border-line py-3 pr-[84px]">
-      {big}
-      <span className="flex min-w-0 flex-col gap-1">
-        <span className="font-text text-[20px] leading-tight">{title}</span>
-        <span className="flex items-center gap-2 text-support text-stone">{sub}</span>
-      </span>
-      <FirSprig className="absolute right-0 top-1/2 -translate-y-1/2" />
+    <div
+      className="relative mt-5 overflow-hidden rounded-[20px] px-5 pb-9 pt-5"
+      style={{
+        backgroundColor: "var(--season-fill)",
+        color: "var(--season-on-fill)",
+      }}
+    >
+      <div className="flex min-h-[64px] items-center gap-4">
+        {big}
+        <span aria-hidden="true" className="h-11 w-px shrink-0 bg-current opacity-30" />
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className="font-text text-[20px] leading-tight">{title}</span>
+          <span className="flex items-center gap-2 text-support opacity-80">{sub}</span>
+        </span>
+      </div>
+      <SnowCap />
     </div>
   );
 }
@@ -155,12 +173,15 @@ export function SeasonReading({ season }: { season: Season }) {
   const label =
     season.kind === "advent" ? `Today in Advent · ${adventTheme(season.week)}` : seasonName(season);
   return (
-    <div className="mt-1 flex flex-col gap-1.5 border-b border-line pb-5">
-      <span className="lining text-micro uppercase text-season">{label}</span>
+    <div className="relative mt-1 flex flex-col items-start gap-1.5 border-b border-line pb-5 pr-16">
+      <span className="lining rounded-full bg-season/10 px-2.5 py-1 text-micro uppercase text-season">
+        {label}
+      </span>
       <p className="m-0 font-text text-bodylg leading-[1.45] text-ink" data-selectable>
         {r.prayer}
       </p>
       <span className="lining text-support text-stone">Read {r.passage}</span>
+      <FirSprig className="absolute -right-1 top-0 h-9 w-auto" />
     </div>
   );
 }
