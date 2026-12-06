@@ -15,7 +15,8 @@ import (
 
 type service interface {
 	Today(ctx context.Context, userID uuid.UUID) (Entry, error)
-	Answer(ctx context.Context, userID uuid.UUID, text string) (Entry, error)
+	Answer(ctx context.Context, userID uuid.UUID, text string, guess *string) (Entry, error)
+	Judge(ctx context.Context, userID uuid.UUID) (Entry, error)
 	Past(ctx context.Context, userID uuid.UUID, before *time.Time, limit int) (Page, error)
 }
 
@@ -31,12 +32,19 @@ func (h *Handler) RegisterRoutes(r *httpx.Router) {
 	r.HandleAuthed("GET /questions/today", http.HandlerFunc(h.today))
 	r.HandleAuthed("PUT /questions/today", http.HandlerFunc(h.answer))
 	r.HandleAuthed("GET /questions", http.HandlerFunc(h.past))
+	r.HandleAuthed("POST /questions/today/reading", http.HandlerFunc(h.reading))
 }
 
 // The shapes in apps/web/src/lib/api/types.ts.
 type answerDTO struct {
 	Text      string `json:"text"`
 	UpdatedAt string `json:"updated_at"`
+	// Guess is what this person thought the other would say, empty when they
+	// did not play. Verdict and Note are how close it came, empty until
+	// someone asks for a reading.
+	Guess   string `json:"guess"`
+	Verdict string `json:"verdict"`
+	Note    string `json:"note"`
 }
 
 type entryDTO struct {
@@ -46,6 +54,8 @@ type entryDTO struct {
 	Theirs         *answerDTO   `json:"theirs"`
 	TheirsAnswered bool         `json:"theirs_answered"`
 	Previous       *previousDTO `json:"previous,omitempty"`
+	CanGuess       bool         `json:"can_guess"`
+	CanJudge       bool         `json:"can_judge"`
 }
 
 // previousDTO is the last time today's question was asked and both answered.
@@ -64,7 +74,13 @@ func toAnswerDTO(a *Answer) *answerDTO {
 	if a == nil {
 		return nil
 	}
-	return &answerDTO{Text: a.Text, UpdatedAt: a.UpdatedAt.UTC().Format(time.RFC3339)}
+	return &answerDTO{
+		Text:      a.Text,
+		UpdatedAt: a.UpdatedAt.UTC().Format(time.RFC3339),
+		Guess:     a.Guess,
+		Verdict:   a.Verdict,
+		Note:      a.VerdictNote,
+	}
 }
 
 func toEntryDTO(e Entry) entryDTO {
@@ -74,6 +90,8 @@ func toEntryDTO(e Entry) entryDTO {
 		Mine:           toAnswerDTO(e.Mine),
 		Theirs:         toAnswerDTO(e.Theirs),
 		TheirsAnswered: e.TheirsAnswered,
+		CanGuess:       e.CanGuess,
+		CanJudge:       e.CanJudge,
 	}
 	if e.Previous != nil {
 		dto.Previous = &previousDTO{
@@ -100,6 +118,10 @@ func (h *Handler) today(w http.ResponseWriter, r *http.Request) {
 
 type answerRequest struct {
 	Text string `json:"text"`
+	// Guess absent means "leave my guess as it is", which is what rewriting
+	// an answer after the two have opened has to do. "" means the same: you
+	// can decline to play, you cannot take back a guess already made.
+	Guess *string `json:"guess"`
 }
 
 func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
@@ -112,7 +134,23 @@ func (h *Handler) answer(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, err)
 		return
 	}
-	e, err := h.svc.Answer(r.Context(), userID, req.Text)
+	e, err := h.svc.Answer(r.Context(), userID, req.Text, req.Guess)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.Data(w, http.StatusOK, toEntryDTO(e))
+}
+
+// reading asks the judge how close today's guesses came. It is a POST
+// because it spends something — a call to someone else's model — and because
+// it writes the verdict down once so it is the same every time it is read.
+func (h *Handler) reading(w http.ResponseWriter, r *http.Request) {
+	userID, ok := caller(w, r)
+	if !ok {
+		return
+	}
+	e, err := h.svc.Judge(r.Context(), userID)
 	if err != nil {
 		httpx.Error(w, r, err)
 		return

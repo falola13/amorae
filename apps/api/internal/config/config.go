@@ -43,6 +43,18 @@ type Config struct {
 	CloudinaryAPIKey    string
 	CloudinaryAPISecret string
 
+	// Groq reads the guesses in the daily question's game: how close one
+	// partner came to what the other said. Both or neither — a key with no
+	// model named is a guess at a model name, and model names expire.
+	//
+	// Leaving these empty is the safe default and costs only the reading:
+	// the game itself plays without them. Setting them sends the question,
+	// one answer and one guess to Groq (never names, ids or dates). Zero
+	// data retention is a setting on the Groq account under Data Controls,
+	// not something the request can ask for — turn it on there first.
+	GroqAPIKey string
+	GroqModel  string
+
 	// MigrateOnStart applies pending migrations before serving. Off by
 	// default (the normal shape is a one-shot job before deploy); exists for
 	// platforms with nowhere to run that job. goose takes a session advisory
@@ -185,6 +197,12 @@ func Load() (Config, error) {
 			"CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET: set all three or none"))
 	}
 
+	groqKey := getEnv("GROQ_API_KEY", "")
+	groqModel := getEnv("GROQ_MODEL", "")
+	if (groqKey == "") != (groqModel == "") {
+		errs = append(errs, errors.New("GROQ_API_KEY and GROQ_MODEL: set both or neither"))
+	}
+
 	// Same length floor as the BFF secret — it's the only thing gating this endpoint.
 	tickSecret := getEnv("TICK_SECRET", "")
 	if tickSecret != "" && len(tickSecret) < minBFFSecretLen {
@@ -207,6 +225,8 @@ func Load() (Config, error) {
 		CloudinaryCloudName: cloudName,
 		CloudinaryAPIKey:    cloudKey,
 		CloudinaryAPISecret: cloudSecret,
+		GroqAPIKey:          groqKey,
+		GroqModel:           groqModel,
 		HTTPAddr:            httpAddr(),
 		DatabaseURL:         databaseURL,
 		DBMaxConns:          dbMaxConns,

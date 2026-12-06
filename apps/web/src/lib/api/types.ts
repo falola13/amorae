@@ -113,10 +113,18 @@ export interface TodayRequests {
   theirs: PrayerRequest | null;
 }
 
-/** One person's answer to a day's question. */
+/** How close a guess came. Words rather than a score, on purpose. */
+export type QuestionVerdict = "spot_on" | "close" | "wide";
+
+/** One person's answer to a day's question, and the guess they wrote beside it. */
 export interface QuestionAnswer {
   text: string;
   updated_at: string;
+  /** What this person thought the other would say. "" when they didn't play. */
+  guess: string;
+  /** "" until someone asks for a reading, and whenever there is no judge. */
+  verdict: QuestionVerdict | "";
+  note: string;
 }
 
 /**
@@ -132,6 +140,10 @@ export interface QuestionEntry {
   theirs_answered: boolean;
   /** Today only: the last time this same question was asked and you both answered. */
   previous?: QuestionPrevious;
+  /** A guess may still be written: their answer hasn't opened to me yet. */
+  can_guess: boolean;
+  /** Both answers are open, a guess is unread, and there is a judge to read it. */
+  can_judge: boolean;
 }
 
 export interface QuestionPrevious {

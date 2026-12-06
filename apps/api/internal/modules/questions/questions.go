@@ -17,7 +17,8 @@ import (
 
 const maxAnswerRunes = 1000
 
-// Answer is one person's answer to one day's question.
+// Answer is one person's answer to one day's question, and — if they played
+// — their guess at what the other was going to say.
 type Answer struct {
 	ID        uuid.UUID
 	CoupleID  uuid.UUID
@@ -26,6 +27,29 @@ type Answer struct {
 	Question  string    // as asked that day
 	Text      string
 	UpdatedAt time.Time
+
+	// Guess is what this author thought the other would answer. Empty when
+	// they did not play. It is written with the answer and never after the
+	// two answers have opened, so it is always a guess made in the dark.
+	Guess string
+	// Verdict and VerdictNote are how close Guess came, read afterwards.
+	// Empty unless a judge is configured and someone asked for a reading.
+	Verdict     string
+	VerdictNote string
+}
+
+// The three readings a guess can get. Deliberately words and not a score: a
+// percentage for how well you know someone is a number nobody wants.
+const (
+	VerdictSpotOn = "spot_on"
+	VerdictClose  = "close"
+	VerdictWide   = "wide"
+)
+
+// KnownVerdict guards what the judge sends back, so a model that invents its
+// own word cannot put it in the database (the column has the same check).
+func KnownVerdict(v string) bool {
+	return v == VerdictSpotOn || v == VerdictClose || v == VerdictWide
 }
 
 // Entry is one day's question as one person sees it.
@@ -40,6 +64,25 @@ type Entry struct {
 	// Previous is the last time this same question was asked and both of you
 	// answered it, for Today only. It is sealed by the same rule as any day.
 	Previous *Entry
+
+	// CanGuess says a guess may still be written: you have not yet been shown
+	// their answer, so there is still something to guess at.
+	CanGuess bool
+	// CanJudge says both answers are open, at least one guess is waiting on a
+	// reading, and there is a judge to give one.
+	CanJudge bool
+}
+
+// ValidateGuess trims and bounds a guess. Unlike an answer it may be empty:
+// playing is optional, and an empty guess means "I would rather just answer".
+func ValidateGuess(text string) (string, error) {
+	text = strings.TrimSpace(text)
+	if utf8.RuneCountInString(text) > maxAnswerRunes {
+		return "", apperr.Validation(map[string]string{
+			"guess": fmt.Sprintf("Keep it under %d characters.", maxAnswerRunes),
+		})
+	}
+	return text, nil
 }
 
 // ValidateAnswer trims and bounds an answer.
@@ -87,5 +130,24 @@ func assemble(userID uuid.UUID, day time.Time, asked string, answers []Answer) E
 			e.Theirs = theirs
 		}
 	}
+	// Their guess rides along inside Theirs, so it opens on the same seal as
+	// the answer it was written beside and needs no rule of its own.
+	e.CanGuess = e.Theirs == nil
 	return e
+}
+
+// waitingOnJudge is every answer on this day whose guess has not been read
+// yet. Nothing is judged until both answers are open: until then one half of
+// the comparison is still sealed.
+func waitingOnJudge(e Entry) []*Answer {
+	if e.Mine == nil || e.Theirs == nil {
+		return nil
+	}
+	var out []*Answer
+	for _, a := range []*Answer{e.Mine, e.Theirs} {
+		if a.Guess != "" && a.Verdict == "" {
+			out = append(out, a)
+		}
+	}
+	return out
 }
