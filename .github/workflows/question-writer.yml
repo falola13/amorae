@@ -1,0 +1,79 @@
+name: Question writer
+
+# Asks Gemini for new daily questions once a month and opens a pull request
+# with the ones that pass every check. Nothing reaches the app until a human
+# reads them and merges.
+on:
+  schedule:
+    - cron: "0 6 1 * *" # 06:00 UTC on the 1st
+  workflow_dispatch:
+    inputs:
+      count:
+        description: How many questions to ask for
+        default: "20"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: question-writer
+  cancel-in-progress: false
+
+jobs:
+  write:
+    name: Write and open a PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          # Reads apps/jobs/question-writer/.python-version.
+          working-directory: apps/jobs/question-writer
+          enable-cache: true
+
+      # --locked fails if uv.lock is out of date, so CI can't drift from local.
+      - name: Install
+        working-directory: apps/jobs/question-writer
+        run: uv sync --locked
+
+      - name: Test the writer
+        working-directory: apps/jobs/question-writer
+        run: uv run pytest
+
+      - name: Write new questions
+        working-directory: apps/jobs/question-writer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: uv run question-writer --count ${{ inputs.count || 20 }}
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+
+      # The gate. A PR opened by the Actions token does not trigger ci.yml,
+      # so the bank's shape is checked here instead.
+      - name: Check the bank
+        working-directory: apps/api
+        run: go test -count=1 -run TestBank_Shape ./internal/modules/questions/
+
+      - name: Open a pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: question-writer/new
+          delete-branch: true
+          title: New daily questions
+          commit-message: Add new daily questions to the bank
+          author: Falola <falola13@users.noreply.github.com>
+          committer: Falola <falola13@users.noreply.github.com>
+          body: |
+            New questions from the monthly writer, appended to the end of
+            `bank.go`. Every one passed the format, name and near-duplicate
+            checks, and `TestBank_Shape` is green.
+
+            **Read every question before merging.** Delete any you don't want
+            straight in the Files changed view — the diff is additions only,
+            so removing a line is safe.

@@ -517,3 +517,33 @@ func TestDailyQuestion_Previous(t *testing.T) {
 		}
 	})
 }
+
+// TestBank_Shape guards the question list itself. It needs no database, so it
+// runs anywhere — which matters because the question writer's workflow relies
+// on it before opening a pull request, where ci.yml does not run.
+func TestBank_Shape(t *testing.T) {
+	const maxRunes = 160
+
+	if len(questions.Bank) < 100 {
+		t.Errorf("bank has %d questions, want at least 100", len(questions.Bank))
+	}
+
+	seen := make(map[string]int, len(questions.Bank))
+	for i, q := range questions.Bank {
+		if q == "" {
+			t.Errorf("question %d is empty", i)
+			continue
+		}
+		if !strings.HasSuffix(q, "?") {
+			t.Errorf("question %d does not end with a question mark: %q", i, q)
+		}
+		if n := len([]rune(q)); n > maxRunes {
+			t.Errorf("question %d is %d characters, over %d: %q", i, n, maxRunes, q)
+		}
+		if first, dup := seen[q]; dup {
+			t.Errorf("question %d repeats question %d: %q", i, first, q)
+			continue
+		}
+		seen[q] = i
+	}
+}
