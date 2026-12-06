@@ -4,7 +4,7 @@ import { type ReactNode, useEffect } from "react";
 
 import { cx } from "@/components/ui/cx";
 import { adventTheme, type Season, seasonCount, seasonName } from "./derive";
-import { FirSprig, SnowCap } from "./decor";
+import { SeasonStar, SnowScene } from "./decor";
 import { useSeason } from "./hooks";
 import { readingFor } from "./readings";
 
@@ -144,21 +144,28 @@ export function SeasonCountdown({ season }: { season: Season }) {
   }
   return (
     <div
-      className="relative mt-5 overflow-hidden rounded-[20px] px-5 pb-9 pt-5"
+      className="relative mt-5 overflow-hidden rounded-[22px] px-5 pb-[66px] pt-6"
       style={{
         backgroundColor: "var(--season-fill)",
         color: "var(--season-on-fill)",
       }}
     >
-      <div className="flex min-h-[64px] items-center gap-4">
+      {/* A hairline of gold inside the edge: the thread the anniversary uses,
+          borrowed for the season's one card. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[5px] rounded-[17px] border border-gold opacity-30"
+      />
+      <SeasonStar className="right-4 top-4" />
+      <div className="relative flex min-h-[58px] items-center gap-4 pr-7">
         {big}
-        <span aria-hidden="true" className="h-11 w-px shrink-0 bg-current opacity-30" />
+        <span aria-hidden="true" className="h-12 w-px shrink-0 bg-current opacity-25" />
         <span className="flex min-w-0 flex-col gap-1">
           <span className="font-text text-[20px] leading-tight">{title}</span>
           <span className="flex items-center gap-2 text-support opacity-80">{sub}</span>
         </span>
       </div>
-      <SnowCap />
+      <SnowScene />
     </div>
   );
 }
@@ -173,7 +180,7 @@ export function SeasonReading({ season }: { season: Season }) {
   const label =
     season.kind === "advent" ? `Today in Advent · ${adventTheme(season.week)}` : seasonName(season);
   return (
-    <div className="relative mt-1 flex flex-col items-start gap-1.5 border-b border-line pb-5 pr-16">
+    <div className="mt-1 flex flex-col items-start gap-1.5 border-b border-line pb-5">
       <span className="lining rounded-full bg-season/10 px-2.5 py-1 text-micro uppercase text-season">
         {label}
       </span>
@@ -181,7 +188,6 @@ export function SeasonReading({ season }: { season: Season }) {
         {r.prayer}
       </p>
       <span className="lining text-support text-stone">Read {r.passage}</span>
-      <FirSprig className="absolute -right-1 top-0 h-9 w-auto" />
     </div>
   );
 }

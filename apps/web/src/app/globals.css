@@ -359,6 +359,9 @@
   /* The snow lying along the foot of a filled card. Page-coloured in the
      light, a pale wash in the dark, where solid cream would glare. */
   --season-drift: #fbf6ec;
+  /* The house and the firs standing in the drift: more solid than the snow
+     itself, so they still read where the drift is only a wash. */
+  --season-scene: #fbf6ec;
   /* The season on the page's own stock: text actions, never a fill. */
   --season-text: #2e5641;
 }
@@ -379,6 +382,7 @@
     --season-fill: #2b4a35;
     --season-on-fill: #f6ecd9;
     --season-drift: rgba(246, 236, 217, 0.22);
+    --season-scene: rgba(246, 236, 217, 0.5);
     --season-text: #9cc6ad;
   }
   :root[data-season="christmastide"] {
