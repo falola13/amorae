@@ -5,7 +5,8 @@ import { Button, EmptyState, Para, Skeleton, Title, TopBar } from "@/components/
 import { QueryState } from "@/components/ui/query-state";
 import { useCouple } from "@/features/couple/hooks";
 import { usePastQuestions } from "@/features/questions/hooks";
-import type { QuestionEntry } from "@/lib/api/types";
+import { VerdictTag } from "@/features/questions/verdict";
+import type { QuestionAnswer, QuestionEntry } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 
@@ -79,7 +80,35 @@ function Day({ day, partner, last }: { day: QuestionEntry; partner: string; last
         <Page who="You" text={day.mine?.text} empty="You didn’t answer that day" />
         <Page who={partner} text={day.theirs?.text} empty={right} divided />
       </div>
+      {/* Only where the day opened: a guess is sealed with the answer it was
+          aiming at, and stays sealed on a day one of you never answered. */}
+      {day.theirs ? <Guesses day={day} partner={partner} /> : null}
     </article>
+  );
+}
+
+/** What each of you thought the other would say, under the two pages. */
+function Guesses({ day, partner }: { day: QuestionEntry; partner: string }) {
+  const mine = day.mine;
+  const theirs = day.theirs;
+  if (!mine?.guess && !theirs?.guess) return null;
+  return (
+    <div className="flex flex-col gap-2.5 border-t border-faint pt-3">
+      {mine?.guess ? <Guess who={`You guessed ${partner} would say`} answer={mine} /> : null}
+      {theirs?.guess ? <Guess who={`${partner} guessed you’d say`} answer={theirs} /> : null}
+    </div>
+  );
+}
+
+function Guess({ who, answer }: { who: string; answer: QuestionAnswer }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-micro font-semibold uppercase text-stone">{who}</span>
+      <p className="m-0 font-text text-[15px] italic leading-[1.5] text-ink" data-selectable>
+        {`“${answer.guess}”`}
+      </p>
+      <VerdictTag answer={answer} />
+    </div>
   );
 }
 

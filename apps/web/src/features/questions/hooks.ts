@@ -21,3 +21,6 @@ export function usePastQuestions() {
 }
 
 export const useAnswerQuestion = () => useWrite(questionWrites.answer);
+
+/** Ask how close the two guesses came. Only offered when `can_judge`. */
+export const useReadGuesses = () => useWrite(questionWrites.reading);

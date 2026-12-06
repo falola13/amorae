@@ -5,13 +5,16 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
 )
 
 // Repository is what this service needs of storage.
 type Repository interface {
 	Timezone(ctx context.Context, coupleID uuid.UUID) (string, error)
 	AnswersOn(ctx context.Context, coupleID uuid.UUID, day time.Time) ([]Answer, error)
-	Keep(ctx context.Context, a Answer, at time.Time) (Answer, error)
+	Keep(ctx context.Context, a Answer, guess *string, at time.Time) (Answer, error)
+	KeepVerdict(ctx context.Context, answerID uuid.UUID, verdict, note string) error
 	// Before is every answer on the most recent `days` days that have one,
 	// strictly earlier than `before`, newest day first.
 	Before(ctx context.Context, coupleID uuid.UUID, before time.Time, days int) ([]Answer, error)
@@ -28,6 +31,29 @@ type Couples interface {
 // hears an answer is waiting without waiting for the next cron tick.
 type Poker interface{ Poke() }
 
+// Round is one guess put beside the answer it was aiming at.
+type Round struct {
+	Question string
+	Answer   string
+	Guess    string
+}
+
+// Reading is how close one guess came: one of the three verdicts and a line
+// saying why, in the second person ("you both landed on the same evening").
+type Reading struct {
+	Verdict string
+	Note    string
+}
+
+// Judge reads guesses. It is optional: with no judge the game still plays,
+// the two answers simply sit side by side with nothing said about them.
+// Whatever implements it sends the couple's words to someone else's
+// computer, so it is only ever reached from Service.Judge, which a person
+// has to ask for.
+type Judge interface {
+	Read(ctx context.Context, rounds []Round) ([]Reading, error)
+}
+
 const (
 	DefaultLimit = 20
 	MaxLimit     = 50
@@ -39,10 +65,14 @@ type Service struct {
 	now     func() time.Time
 	poker   Poker
 	bank    []string
+	judge   Judge
 }
 
-func NewService(repo Repository, couples Couples, now func() time.Time, poker Poker) *Service {
-	return &Service{repo: repo, couples: couples, now: now, poker: poker, bank: bank}
+// NewService takes judge nil when nothing is configured to read guesses,
+// which is the default and keeps every word the couple writes on this side
+// of the network.
+func NewService(repo Repository, couples Couples, now func() time.Time, poker Poker, judge Judge) *Service {
+	return &Service{repo: repo, couples: couples, now: now, poker: poker, bank: bank, judge: judge}
 }
 
 func (s *Service) today(ctx context.Context, userID uuid.UUID) (coupleID uuid.UUID, day time.Time, err error) {
@@ -72,6 +102,7 @@ func (s *Service) Today(ctx context.Context, userID uuid.UUID) (Entry, error) {
 		return Entry{}, err
 	}
 	e := assemble(userID, day, question, answers)
+	e.CanJudge = s.judge != nil && len(waitingOnJudge(e)) > 0
 	if prev, ok := lastAsked[question]; ok {
 		earlier, err := s.repo.AnswersOn(ctx, coupleID, prev)
 		if err != nil {
@@ -103,7 +134,12 @@ func (s *Service) questionFor(ctx context.Context, coupleID uuid.UUID, day time.
 
 // Answer keeps the caller's answer to today's question, or rewrites it. Only
 // today can be answered: a day that has passed is closed.
-func (s *Service) Answer(ctx context.Context, userID uuid.UUID, text string) (Entry, error) {
+//
+// guess is what they think the other will say, and nil means they said
+// nothing about it. It can only be written while their partner's answer is
+// still sealed — which is what makes the game worth playing, since at the
+// moment this is sent the caller cannot have read the thing being guessed at.
+func (s *Service) Answer(ctx context.Context, userID uuid.UUID, text string, guess *string) (Entry, error) {
 	clean, err := ValidateAnswer(text)
 	if err != nil {
 		return Entry{}, err
@@ -116,6 +152,25 @@ func (s *Service) Answer(ctx context.Context, userID uuid.UUID, text string) (En
 	if err != nil {
 		return Entry{}, err
 	}
+	if guess != nil {
+		if !assemble(userID, day, "", answers).CanGuess {
+			return Entry{}, apperr.Validation(map[string]string{
+				"guess": "Both answers are already open — a guess has to come before that.",
+			})
+		}
+		cleanGuess, err := ValidateGuess(*guess)
+		if err != nil {
+			return Entry{}, err
+		}
+		// An empty guess is "I would rather not play", not "forget the one I
+		// wrote": nil is the only way to leave what is stored alone, and the
+		// column is never cleared.
+		if cleanGuess == "" {
+			guess = nil
+		} else {
+			guess = &cleanGuess
+		}
+	}
 	question, _, err := s.questionFor(ctx, coupleID, day, answers)
 	if err != nil {
 		return Entry{}, err
@@ -126,13 +181,60 @@ func (s *Service) Answer(ctx context.Context, userID uuid.UUID, text string) (En
 		AskedOn:  day,
 		Question: question,
 		Text:     clean,
-	}, s.now()); err != nil {
+	}, guess, s.now()); err != nil {
 		return Entry{}, err
 	}
 	// Only the first answer is announced (the worker reads created_at), so a
 	// poke on a rewrite costs a pass and sends nothing.
 	if s.poker != nil {
 		s.poker.Poke()
+	}
+	return s.Today(ctx, userID)
+}
+
+// Judge reads whichever of today's guesses have not been read yet and keeps
+// what it is told. Both are read at once, so whoever asks second finds the
+// answer already waiting rather than paying for the same call twice.
+//
+// A judge that fails is not an error the couple should see: the game is the
+// two answers side by side, and the reading is a flourish on top. The day is
+// returned either way, with CanJudge still true so it can be asked again.
+func (s *Service) Judge(ctx context.Context, userID uuid.UUID) (Entry, error) {
+	e, err := s.Today(ctx, userID)
+	if err != nil {
+		return Entry{}, err
+	}
+	if s.judge == nil {
+		return e, nil
+	}
+	waiting := waitingOnJudge(e)
+	if len(waiting) == 0 {
+		return e, nil
+	}
+	rounds := make([]Round, 0, len(waiting))
+	for _, a := range waiting {
+		// The guess is read against the *other* person's answer: that is the
+		// thing it was aiming at. Nothing else goes — no names, no ids.
+		other := e.Theirs
+		if a == e.Theirs {
+			other = e.Mine
+		}
+		rounds = append(rounds, Round{Question: e.Question, Answer: other.Text, Guess: a.Guess})
+	}
+	readings, err := s.judge.Read(ctx, rounds)
+	if err != nil {
+		return e, nil
+	}
+	if len(readings) != len(rounds) {
+		return e, nil
+	}
+	for i, r := range readings {
+		if !KnownVerdict(r.Verdict) {
+			continue
+		}
+		if err := s.repo.KeepVerdict(ctx, waiting[i].ID, r.Verdict, r.Note); err != nil {
+			return Entry{}, err
+		}
 	}
 	return s.Today(ctx, userID)
 }

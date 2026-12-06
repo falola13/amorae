@@ -88,7 +88,10 @@ func newAPI(t *testing.T, svc *questions.Service) api {
 }
 
 type answerJSON struct {
-	Text string `json:"text"`
+	Text    string `json:"text"`
+	Guess   string `json:"guess"`
+	Verdict string `json:"verdict"`
+	Note    string `json:"note"`
 }
 
 type entryJSON struct {
@@ -102,6 +105,8 @@ type entryJSON struct {
 		Mine    *answerJSON `json:"mine"`
 		Theirs  *answerJSON `json:"theirs"`
 	} `json:"previous"`
+	CanGuess bool `json:"can_guess"`
+	CanJudge bool `json:"can_judge"`
 }
 
 func (a api) do(user uuid.UUID, method, target, body string) (int, string) {
@@ -135,6 +140,27 @@ func (a api) answer(user uuid.UUID, text string) {
 	}
 }
 
+// answerGuessing sends an answer and, with it, a guess at what the other
+// will say — the only moment the game allows one to be written.
+func (a api) answerGuessing(user uuid.UUID, text, guess string) (int, string) {
+	a.t.Helper()
+	body, _ := json.Marshal(map[string]string{"text": text, "guess": guess})
+	return a.do(user, http.MethodPut, "/questions/today", string(body))
+}
+
+func (a api) reading(user uuid.UUID) (entryJSON, string) {
+	a.t.Helper()
+	code, raw := a.do(user, http.MethodPost, "/questions/today/reading", "")
+	if code != http.StatusOK {
+		a.t.Fatalf("POST reading = %d: %s", code, raw)
+	}
+	var env struct{ Data entryJSON }
+	if err := json.Unmarshal([]byte(raw), &env); err != nil {
+		a.t.Fatalf("decode: %v: %s", err, raw)
+	}
+	return env.Data, raw
+}
+
 func (a api) past(user uuid.UUID, query string) (items []entryJSON, next *string, raw string) {
 	a.t.Helper()
 	code, raw := a.do(user, http.MethodGet, "/questions"+query, "")
@@ -162,7 +188,7 @@ func TestDailyQuestion_Seal(t *testing.T) {
 	clock := time.Date(2026, 11, 20, 9, 0, 0, 0, time.UTC)
 	poker := &countingPoker{}
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID, carol: otherID}, func() time.Time { return clock }, poker)
+		couplesOf{ada: coupleID, bo: coupleID, carol: otherID}, func() time.Time { return clock }, poker, nil)
 	app := newAPI(t, svc)
 
 	const adaText = "You remembered my mother's birthday without being told."
@@ -284,7 +310,7 @@ func TestDailyQuestion_Past_Paging(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
 	app := newAPI(t, svc)
 
 	for i := 0; i < 5; i++ {
@@ -436,7 +462,7 @@ func TestDailyQuestion_SkippedDayDoesNotUseUpAQuestion(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
 	svc.SetBank([]string{"one?", "two?", "three?", "four?", "five?"})
 	app := newAPI(t, svc)
 
@@ -475,7 +501,7 @@ func TestDailyQuestion_Previous(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil)
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil)
 	svc.SetBank([]string{"one?", "two?"})
 	app := newAPI(t, svc)
 	nextDay := func() { clock = clock.Add(24 * time.Hour) }

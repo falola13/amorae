@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { BareTextarea, Button, Para, StatusMark } from "@/components/ui/kit";
-import { useAnswerQuestion, useTodayQuestion } from "@/features/questions/hooks";
-import type { QuestionPrevious } from "@/lib/api/types";
+import { useAnswerQuestion, useReadGuesses, useTodayQuestion } from "@/features/questions/hooks";
+import { VerdictTag } from "@/features/questions/verdict";
+import type { QuestionAnswer, QuestionPrevious } from "@/lib/api/types";
 import { longDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 
@@ -21,7 +22,15 @@ export function QuestionCard({ partner }: { partner: string }) {
   const today = useTodayQuestion();
   const first = partner.split(" ")[0];
   if (!today.data) return null;
-  const { question, mine, theirs, theirs_answered: theyAnswered, previous } = today.data;
+  const {
+    question,
+    mine,
+    theirs,
+    theirs_answered: theyAnswered,
+    previous,
+    can_guess: canGuess,
+    can_judge: canJudge,
+  } = today.data;
 
   if (mine) {
     return (
@@ -33,13 +42,20 @@ export function QuestionCard({ partner }: { partner: string }) {
         {theirs ? (
           <Both
             question={question}
-            mine={mine.text}
-            theirs={theirs.text}
+            mine={mine}
+            theirs={theirs}
             first={first}
             previous={previous}
+            canJudge={canJudge}
           />
         ) : (
-          <Sealed question={question} mine={mine.text} first={first} previous={previous} />
+          <Sealed
+            question={question}
+            mine={mine}
+            first={first}
+            previous={previous}
+            canGuess={canGuess}
+          />
         )}
         <PastLink />
       </section>
@@ -88,7 +104,7 @@ export function QuestionCard({ partner }: { partner: string }) {
         {question}
       </h2>
 
-      <Unanswered first={first} theyAnswered={theyAnswered} />
+      <Unanswered first={first} theyAnswered={theyAnswered} canGuess={canGuess} />
 
       <PastLink />
     </section>
@@ -129,7 +145,15 @@ function Who({
   );
 }
 
-function Unanswered({ first, theyAnswered }: { first: string; theyAnswered: boolean }) {
+function Unanswered({
+  first,
+  theyAnswered,
+  canGuess,
+}: {
+  first: string;
+  theyAnswered: boolean;
+  canGuess: boolean;
+}) {
   const [writing, setWriting] = useState(false);
   return (
     <>
@@ -140,7 +164,13 @@ function Unanswered({ first, theyAnswered }: { first: string; theyAnswered: bool
           : "Neither answer opens until you have both written yours."}
       </Para>
       {writing ? (
-        <Composer initial="" onDone={() => setWriting(false)} onCancel={() => setWriting(false)} />
+        <Composer
+          initial=""
+          guessAt={canGuess ? first : undefined}
+          initialGuess=""
+          onDone={() => setWriting(false)}
+          onCancel={() => setWriting(false)}
+        />
       ) : (
         <Button variant="secondary" onClick={() => setWriting(true)}>
           Write your answer
@@ -150,7 +180,18 @@ function Unanswered({ first, theyAnswered }: { first: string; theyAnswered: bool
   );
 }
 
-function Mine({ question, mine }: { question: string; mine: string }) {
+function Mine({
+  question,
+  mine,
+  first,
+  canGuess,
+}: {
+  question: string;
+  mine: QuestionAnswer;
+  first: string;
+  /** While their answer is still sealed, the guess can still be changed. */
+  canGuess?: boolean;
+}) {
   const [editing, setEditing] = useState(false);
   return (
     <div className="mt-4 flex flex-col gap-1 border-t border-line pt-4">
@@ -158,14 +199,16 @@ function Mine({ question, mine }: { question: string; mine: string }) {
       {editing ? (
         <Composer
           question={question}
-          initial={mine}
+          initial={mine.text}
+          guessAt={canGuess ? first : undefined}
+          initialGuess={mine.guess}
           onDone={() => setEditing(false)}
           onCancel={() => setEditing(false)}
         />
       ) : (
         <>
           <p className="m-0 font-text text-bodylg text-ink" data-selectable>
-            {mine}
+            {mine.text}
           </p>
           <div className="-ml-2">
             <Button variant="quiet" onClick={() => setEditing(true)}>
@@ -202,18 +245,25 @@ function Sealed({
   mine,
   first,
   previous,
+  canGuess,
 }: {
   question: string;
-  mine: string;
+  mine: QuestionAnswer;
   first: string;
   previous?: QuestionPrevious;
+  canGuess: boolean;
 }) {
   return (
     <>
       <Para size="support" className="mt-2">
         Sealed until {first} answers
       </Para>
-      <Mine question={question} mine={mine} />
+      {mine.guess ? (
+        <Para size="support" className="mt-1 text-stone">
+          Your guess is in too. It opens with the answers.
+        </Para>
+      ) : null}
+      <Mine question={question} mine={mine} first={first} canGuess={canGuess} />
       <LastTime previous={previous} first={first} />
     </>
   );
@@ -226,12 +276,14 @@ function Both({
   theirs,
   first,
   previous,
+  canJudge,
 }: {
   question: string;
-  mine: string;
-  theirs: string;
+  mine: QuestionAnswer;
+  theirs: QuestionAnswer;
   first: string;
   previous?: QuestionPrevious;
+  canJudge: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -255,14 +307,70 @@ function Both({
           <div className="mt-2 flex flex-col gap-1 border-t border-line pt-4">
             <span className="text-micro uppercase text-stone">{first}</span>
             <p className="m-0 font-text text-bodylg text-ink" data-selectable>
-              {theirs}
+              {theirs.text}
             </p>
           </div>
-          <Mine question={question} mine={mine} />
+          <Mine question={question} mine={mine} first={first} />
+          <Game mine={mine} theirs={theirs} first={first} canJudge={canJudge} />
           <LastTime previous={previous} first={first} />
         </>
       ) : null}
     </>
+  );
+}
+
+/* ---------- Guess my answer ---------- */
+
+function Guessed({ who, answer }: { who: string; answer: QuestionAnswer }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-micro uppercase text-stone">{who}</span>
+      <p className="m-0 font-text text-bodylg italic leading-[1.45] text-ink" data-selectable>
+        {`“${answer.guess}”`}
+      </p>
+      <VerdictTag answer={answer} className="mt-1.5" />
+    </div>
+  );
+}
+
+/**
+ * What each of you thought the other would say, shown only once the answers
+ * are open. A guess is written in the same breath as an answer and never
+ * after, so by the time it is read here neither of you could have seen the
+ * thing you were guessing at.
+ */
+function Game({
+  mine,
+  theirs,
+  first,
+  canJudge,
+}: {
+  mine: QuestionAnswer;
+  theirs: QuestionAnswer;
+  first: string;
+  canJudge: boolean;
+}) {
+  const read = useReadGuesses();
+  if (!mine.guess && !theirs.guess) return null;
+  return (
+    <div className="mt-4 flex flex-col gap-4 border-t border-line pt-4">
+      <span className="text-micro uppercase text-stone">Guess my answer</span>
+      {mine.guess ? (
+        <Guessed who={`You thought ${first} would say`} answer={mine} />
+      ) : (
+        <Para size="support" className="m-0 text-stone">
+          You didn’t guess this time. The box sits under your answer.
+        </Para>
+      )}
+      {theirs.guess ? <Guessed who={`${first} thought you’d say`} answer={theirs} /> : null}
+      {canJudge ? (
+        <div>
+          <Button variant="secondary" loading={read.isPending} onClick={() => read.mutate()}>
+            See how close you were
+          </Button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -271,14 +379,21 @@ function Composer({
   onDone,
   onCancel,
   question,
+  guessAt,
+  initialGuess,
 }: {
   initial: string;
   onDone: () => void;
   onCancel: () => void;
   question?: string;
+  /** Their first name while a guess may still be written; undefined once the
+   *  two answers have opened and there is nothing left to guess at. */
+  guessAt?: string;
+  initialGuess?: string;
 }) {
   const answer = useAnswerQuestion();
   const [text, setText] = useState(initial);
+  const [guess, setGuess] = useState(initialGuess ?? "");
   const [error, setError] = useState<string | undefined>();
 
   const send = () => {
@@ -287,7 +402,12 @@ function Composer({
       return;
     }
     setError(undefined);
-    answer.mutate(text, { onSuccess: onDone, onQueued: onDone });
+    // Left out entirely when there is nothing to guess at any more, so
+    // rewriting an answer after the reveal cannot disturb the guess.
+    answer.mutate(
+      { text, guess: guessAt === undefined ? undefined : guess },
+      { onSuccess: onDone, onQueued: onDone },
+    );
   };
 
   return (
@@ -312,6 +432,26 @@ function Composer({
           className="min-h-28 text-bodylg"
         />
       </div>
+      {guessAt ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="question-guess" className="text-micro uppercase text-stone">
+            And what will {guessAt} say?
+          </label>
+          <div className="rounded-input border border-dashed border-edge bg-paper p-3 focus-within:border-solid focus-within:border-[1.5px] focus-within:border-plum">
+            <BareTextarea
+              id="question-guess"
+              label={`Your guess at what ${guessAt} will say`}
+              hideLabel
+              value={guess}
+              maxLength={MAX}
+              rows={2}
+              placeholder="Optional. It stays sealed with the answers."
+              onChange={(e) => setGuess(e.target.value)}
+              className="min-h-16"
+            />
+          </div>
+        </div>
+      ) : null}
       <div className="flex items-center gap-2">
         <Button type="submit" loading={answer.isPending}>
           Send

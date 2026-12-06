@@ -158,8 +158,15 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	// The anniversary as a day of its own: letters sealed until it, and the year before it.
 	anniversarySvc := anniversary.NewService(anniversary.NewPostgresRepository(db), togetherCouples, now, notificationsWorker)
 
-	// The daily question: answered in private, sealed until both have.
-	questionsSvc := questions.NewService(questions.NewPostgresRepository(db), togetherCouples, now, notificationsWorker)
+	// The daily question: answered in private, sealed until both have, and
+	// with it the guess at what the other will say. The judge that reads
+	// those guesses is the one thing here that talks to a model, so it stays
+	// nil unless a key and a model were both configured.
+	var judge questions.Judge
+	if cfg.GroqAPIKey != "" && cfg.GroqModel != "" {
+		judge = questions.NewGroq(cfg.GroqAPIKey, cfg.GroqModel)
+	}
+	questionsSvc := questions.NewService(questions.NewPostgresRepository(db), togetherCouples, now, notificationsWorker, judge)
 
 	// Leaving a couple freezes it; this deletes it once the retention window
 	// for both partners to read/export has passed (FR-PAIR-008).
