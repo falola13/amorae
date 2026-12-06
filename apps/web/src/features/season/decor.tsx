@@ -8,67 +8,82 @@ import { cx } from "@/components/ui/cx";
    the snow over Home's header. Line drawings in the mark's own stroke, in the
    season's evergreen and gold, with cranberry only for the baubles. */
 
-// A fir sprig along a gentle curve, needles angled forward like a real one.
-// Worked out once, not per render.
-const SPRIG = (() => {
-  const p0 = [4, 38];
-  const c = [32, 34];
-  const p1 = [74, 10];
-  const at = (t: number) => [
-    (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t ** 2 * p1[0],
-    (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t ** 2 * p1[1],
-  ];
-  const tangent = (t: number) => {
-    const dx = 2 * (1 - t) * (c[0] - p0[0]) + 2 * t * (p1[0] - c[0]);
-    const dy = 2 * (1 - t) * (c[1] - p0[1]) + 2 * t * (p1[1] - c[1]);
-    const len = Math.hypot(dx, dy);
-    return [dx / len, dy / len];
-  };
-  const r = (n: number) => Math.round(n * 10) / 10;
-  const needles: string[] = [];
-  for (let t = 0.06; t < 0.99; t += 0.055) {
-    const [x, y] = at(t);
-    const [tx, ty] = tangent(t);
-    const len = 7 - 3 * t;
-    for (const side of [1, -1]) {
-      // 50° off the stem, leaning towards the tip.
-      const a = (side * 50 * Math.PI) / 180;
-      const nx = tx * Math.cos(a) - ty * Math.sin(a);
-      const ny = tx * Math.sin(a) + ty * Math.cos(a);
-      needles.push(`M${r(x)} ${r(y)}l${r(nx * len)} ${r(ny * len)}`);
-    }
-  }
-  const hang = (t: number, drop: number) => {
-    const [x, y] = at(t);
-    return { x: r(x), y: r(y), to: r(y + drop) };
-  };
-  return {
-    stem: `M${p0[0]} ${p0[1]}Q${c[0]} ${c[1]} ${p1[0]} ${p1[1]}`,
-    needles: needles.join(""),
-    berry: hang(0.36, 9),
-    gold: hang(0.68, 7),
-  };
-})();
-
-export function FirSprig({ className }: { className?: string }) {
-  const { stem, needles, berry, gold } = SPRIG;
+/**
+ * The small winter country along the foot of the season's filled card: a far
+ * drift, a house with its light on and three firs standing in the snow, then
+ * a near drift drawn over their feet so they sit *in* it rather than on it.
+ *
+ * The drifts stretch to any width; the house and the firs keep their shape,
+ * so they are a separate drawing rather than one squashed with them.
+ */
+function Drift({ className, d }: { className?: string; d: string }) {
   return (
     <svg
-      width="78"
-      height="52"
-      viewBox="0 0 78 52"
-      aria-hidden="true"
-      className={cx("shrink-0 text-season", className)}
+      viewBox="0 0 300 24"
+      preserveAspectRatio="none"
+      className={cx("absolute inset-x-0 block w-full", className)}
     >
-      <g fill="none" stroke="currentColor" strokeLinecap="round">
-        <path d={stem} strokeWidth={1.4} />
-        <path d={needles} strokeWidth={1.1} opacity={0.85} />
-        <path d={`M${berry.x} ${berry.y}V${berry.to}`} strokeWidth={0.7} />
-        <path d={`M${gold.x} ${gold.y}V${gold.to}`} strokeWidth={0.7} />
-      </g>
-      <circle cx={berry.x} cy={berry.to + 3.4} r={3.4} fill="var(--color-berry)" />
-      <circle cx={gold.x} cy={gold.to + 2.8} r={2.8} fill="var(--color-gold)" />
-      <circle cx={berry.x - 1.1} cy={berry.to + 2.3} r={0.8} fill="#fff" opacity={0.55} />
+      <path d={d} fill="currentColor" />
+    </svg>
+  );
+}
+
+export function SnowScene({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cx(
+        "pointer-events-none absolute inset-x-0 bottom-0 h-[62px] text-[color:var(--season-drift)]",
+        className,
+      )}
+    >
+      <Drift
+        className="bottom-[22px] h-[26px] opacity-50"
+        d="M0 17c44-13 74 6 118 1s66-14 104-9 44 15 78 6v28H0Z"
+      />
+      <svg
+        width="146"
+        height="44"
+        viewBox="0 0 146 44"
+        className="absolute bottom-[14px] right-4 text-[color:var(--season-scene)]"
+      >
+        <g fill="currentColor">
+          {/* Firs, two tiers each, so they read as trees and not arrowheads. */}
+          <path d="M14 4l8 16H6zM14 14l10 18H4z" />
+          <path d="M126 10l6 12h-12zM126 18l8 15h-16z" />
+          <path d="M103 14l5 10h-10zM103 21l7 13h-14z" />
+          {/* The house: a gable, a chimney, and snow lying on the roof. */}
+          <path d="M44 20L66 4l22 16v2H44z" />
+          <path d="M74 7h6v7h-6z" />
+          <rect x="49" y="21" width="34" height="14" rx="1" />
+        </g>
+        {/* One lit window. A fixed warm amber in both themes: it is a light. */}
+        <rect x="61" y="24" width="10" height="11" rx="1.5" fill="#f2c479" />
+        <path d="M66 24v11M61 29.5h10" stroke="var(--season-fill)" strokeWidth={1.2} />
+      </svg>
+      <Drift
+        className="bottom-0 h-[24px]"
+        d="M0 15c38-12 66 5 102 1s62-13 100-8 56 14 98 5v26H0Z"
+      />
+    </div>
+  );
+}
+
+/** The star over the scene, in the card's top corner. */
+export function SeasonStar({ className }: { className?: string }) {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 26 26"
+      aria-hidden="true"
+      className={cx("absolute text-[color:var(--season-scene)]", className)}
+    >
+      <path
+        fill="currentColor"
+        d="M13 0c.7 6.4 2.9 9.3 13 10.4-10.1 1.1-12.3 4-13 10.4-.7-6.4-2.9-9.3-13-10.4C10.1 9.3 12.3 6.4 13 0z"
+        opacity={0.9}
+      />
     </svg>
   );
 }
@@ -119,43 +134,6 @@ export function Garland({ count }: { count: number }) {
           />
         </div>
       ))}
-    </div>
-  );
-}
-
-/**
- * The snow line along the foot of the season's filled card: a drift with a
- * few firs standing in it. The drift stretches to any width; the firs keep
- * their shape, so they are drawn separately rather than squashed with it.
- */
-export function SnowCap({ className }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cx(
-        "pointer-events-none absolute inset-x-0 bottom-0 text-[color:var(--season-drift)]",
-        className,
-      )}
-    >
-      <svg
-        viewBox="0 0 300 30"
-        preserveAspectRatio="none"
-        className="block h-[26px] w-full"
-      >
-        <path d="M0 19c36-11 62 5 97 1s63-15 101-10 59 16 102 8v32H0Z" fill="currentColor" />
-      </svg>
-      <svg
-        width="62"
-        height="26"
-        viewBox="0 0 62 26"
-        className="absolute bottom-[11px] right-5"
-      >
-        <g fill="currentColor" opacity={0.92}>
-          <path d="M12 2l7 15H5z" />
-          <path d="M31 6l5.5 11h-11z" />
-          <path d="M50 0l8 17H42z" />
-        </g>
-      </svg>
     </div>
   );
 }
