@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { cx } from "@/components/ui/kit";
-import { Garland } from "@/features/season/decor";
+import { SeasonStitch } from "@/features/season/decor";
 import { useSeason } from "@/features/season/hooks";
 import { NAV } from "./nav-items";
 import { Ribbon } from "./ribbon";
@@ -37,7 +37,7 @@ export function TabBar() {
       className="grain sticky bottom-0 z-30 flex shrink-0 border-t border-line bg-bg px-1 md:hidden"
       style={{ paddingBottom: "max(var(--safe-bottom), 16px)" }}
     >
-      {season ? <Garland count={NAV.length} /> : null}
+      {season ? <SeasonStitch /> : null}
       {NAV.map((t) => {
         const on = t.match(path);
         return (
