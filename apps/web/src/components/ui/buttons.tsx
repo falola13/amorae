@@ -44,6 +44,9 @@ export function Button({
     <button
       type="button"
       aria-busy={loading || undefined}
+      // The season's stylesheet recolours the one action on a screen; the
+      // attribute is the hook, so no component has to know about December.
+      data-variant={variant}
       className={buttonClass(variant, className)}
       disabled={loading || rest.disabled}
       {...rest}
@@ -77,6 +80,7 @@ export function LinkButton({
     <Link
       href={href}
       replace={replace}
+      data-variant={variant}
       className={buttonClass(variant, cx("no-underline", className))}
     >
       {icon ? <Icon name={icon} size={20} /> : null}

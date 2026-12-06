@@ -123,6 +123,43 @@ export function Garland({ count }: { count: number }) {
   );
 }
 
+/**
+ * The snow line along the foot of the season's filled card: a drift with a
+ * few firs standing in it. The drift stretches to any width; the firs keep
+ * their shape, so they are drawn separately rather than squashed with it.
+ */
+export function SnowCap({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cx(
+        "pointer-events-none absolute inset-x-0 bottom-0 text-[color:var(--season-drift)]",
+        className,
+      )}
+    >
+      <svg
+        viewBox="0 0 300 30"
+        preserveAspectRatio="none"
+        className="block h-[26px] w-full"
+      >
+        <path d="M0 19c36-11 62 5 97 1s63-15 101-10 59 16 102 8v32H0Z" fill="currentColor" />
+      </svg>
+      <svg
+        width="62"
+        height="26"
+        viewBox="0 0 62 26"
+        className="absolute bottom-[11px] right-5"
+      >
+        <g fill="currentColor" opacity={0.92}>
+          <path d="M12 2l7 15H5z" />
+          <path d="M31 6l5.5 11h-11z" />
+          <path d="M50 0l8 17H42z" />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 // Fixed, not random: the same snow on every render and on the server.
 const FLAKES = [
   { left: 2, size: 3.5, delay: 11.4, duration: 14, drift: 14, star: false },
