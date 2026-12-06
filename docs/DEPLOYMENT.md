@@ -275,13 +275,19 @@ a missing key should stop a deploy rather than surface later as silence.
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | You have these. The subject is a `mailto:` or `https:` URL |
 | `RESEND_API_KEY` / `MAIL_FROM` | Resend's free tier. `MAIL_FROM` needs a domain verified with them |
 
-And three that it *will* start without, because photos are optional:
+And some it *will* start without, because the features behind them are optional:
 
 | | Where from |
 |---|---|
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary's free tier, all three on its dashboard the moment you sign up. No card |
+| `GROQ_API_KEY` / `GROQ_MODEL` | Groq's free tier. Both or neither. Turn on zero data retention first, under Data Controls on the account — it is a setting there, not something a request can ask for |
 
-Leave them empty and the app runs with photos simply absent — the memory composer
+Leave the Groq pair empty and "guess my answer" still plays in full: the guesses
+open with the answers, and nothing offers to read them. The reading is a layer on
+top, not the game. Nothing but the question, one answer and one guess ever leaves
+the machine — no names, no ids, no dates, no other day.
+
+Leave the Cloudinary three empty and the app runs with photos simply absent — the memory composer
 offers no file picker and the photo endpoints answer `photos_unavailable`. That is
 deliberate: a feature that needs a third party should degrade, not stop the boot.
 Set them later and photos appear, with nothing else to change.
