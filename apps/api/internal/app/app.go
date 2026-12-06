@@ -166,7 +166,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	if cfg.GroqAPIKey != "" && cfg.GroqModel != "" {
 		judge = questions.NewGroq(cfg.GroqAPIKey, cfg.GroqModel)
 	}
-	questionsSvc := questions.NewService(questions.NewPostgresRepository(db), togetherCouples, now, notificationsWorker, judge)
+	questionsSvc := questions.NewService(questions.NewPostgresRepository(db), togetherCouples, now, notificationsWorker, judge, log)
 
 	// Leaving a couple freezes it; this deletes it once the retention window
 	// for both partners to read/export has passed (FR-PAIR-008).
