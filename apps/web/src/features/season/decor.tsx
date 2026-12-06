@@ -69,6 +69,32 @@ export function SnowScene({ className }: { className?: string }) {
   );
 }
 
+/**
+ * A thread of gold stitching along the top of the tab bar, the binding of a
+ * book sewn shut. Chrome is seen on every screen all month, so the season
+ * gets one line here and nothing that hangs, swings or jingles.
+ */
+export function SeasonStitch({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 300 2"
+      preserveAspectRatio="none"
+      className={cx("pointer-events-none absolute inset-x-0 top-[2px] h-[2px] w-full", className)}
+    >
+      <path
+        d="M0 1h300"
+        stroke="var(--color-gold)"
+        strokeWidth={1.3}
+        strokeDasharray="3 4.5"
+        opacity={0.75}
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
 /** The star over the scene, in the card's top corner. */
 export function SeasonStar({ className }: { className?: string }) {
   return (
@@ -85,56 +111,6 @@ export function SeasonStar({ className }: { className?: string }) {
         opacity={0.9}
       />
     </svg>
-  );
-}
-
-/**
- * The garland along the top of the tab bar. It hangs from the middle of each
- * tab (the bookmark ribbon is the hook) and swags between them, so the
- * baubles fall in the gaps between the icons and never on one.
- */
-export function Garland({ count }: { count: number }) {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-1 top-0 h-4">
-      {Array.from({ length: count - 1 }, (_, i) => (
-        <div
-          key={i}
-          className="absolute top-0 h-4"
-          style={{ left: `${((i + 0.5) / count) * 100}%`, width: `${100 / count}%` }}
-        >
-          <svg
-            width="100%"
-            height="12"
-            viewBox="0 0 100 12"
-            preserveAspectRatio="none"
-            className="block overflow-visible text-season"
-          >
-            <path
-              d="M0 0Q50 15.5 100 0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.6}
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            {/* The tinsel: a gold thread wound through the green. */}
-            <path
-              d="M0 0Q50 15.5 100 0"
-              fill="none"
-              stroke="var(--color-gold)"
-              strokeWidth={1.2}
-              strokeDasharray="1.5 3.5"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <span
-            className="absolute left-1/2 top-[7px] h-[7px] w-[7px] -translate-x-1/2 rounded-full"
-            style={{ background: i % 2 ? "var(--color-gold)" : "var(--color-berry)" }}
-          />
-        </div>
-      ))}
-    </div>
   );
 }
 
