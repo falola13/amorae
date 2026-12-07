@@ -19,7 +19,7 @@ from question_writer.generate import Audience, build_prompt, generate
 # cli.py → question_writer → src → question-writer → jobs → apps
 DEFAULT_BANK = Path(__file__).parents[4] / "api/internal/modules/questions/bank.go"
 
-NEEDED = ("GEMINI_API_KEY", "GEMINI_MODEL")
+NEEDED = ("GROQ_API_KEY", "GROQ_MODEL")
 
 
 def _field(name: str) -> tuple[tuple[str, ...], str]:
@@ -35,7 +35,7 @@ def _field(name: str) -> tuple[tuple[str, ...], str]:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="question-writer",
-        description="Ask Gemini for new daily questions and add the good ones to bank.go.",
+        description="Ask for new daily questions and add the good ones to bank.go.",
     )
     parser.add_argument("--count", type=int, default=12, help="how many to ask for")
     parser.add_argument(
@@ -77,7 +77,9 @@ def main() -> None:
         relationship=args.relationship, stage=args.stage, children=args.children
     )
     prompt = build_prompt(existing, args.count, audience, random.Random())
-    candidates = generate(prompt, os.environ["GEMINI_MODEL"])
+    candidates = generate(
+        prompt, os.environ["GROQ_MODEL"], os.environ["GROQ_API_KEY"]
+    )
     kept, rejected = accept(candidates, existing)
 
     print(f"{len(existing)} questions in the bank, asked for {args.count}.\n")

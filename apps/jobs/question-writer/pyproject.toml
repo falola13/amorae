@@ -1,12 +1,11 @@
 [project]
 name = "question-writer"
 version = "0.1.0"
-description = "A monthly GitHub Action that asks Gemini for new daily questions, checks them, appends the good ones."
+description = "A monthly GitHub Action that asks for new daily questions, checks them, appends the good ones."
 readme = "README.md"
 
 requires-python = ">=3.12"
 dependencies = [
-    "google-genai>=3.6.1",
     "pydantic>=2.14.4",
 ]
 

@@ -1,6 +1,6 @@
 name: Question writer
 
-# Asks Gemini for new daily questions once a month and opens a pull request
+# Asks for new daily questions once a month and opens a pull request
 # with the ones that pass every check. Nothing reaches the app until a human
 # reads them and merges.
 on:
@@ -45,8 +45,8 @@ jobs:
       - name: Write new questions
         working-directory: apps/jobs/question-writer
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
         run: uv run question-writer --count ${{ inputs.count || 20 }}
 
       - uses: actions/setup-go@v6
@@ -67,8 +67,12 @@ jobs:
           delete-branch: true
           title: New daily questions
           commit-message: Add new daily questions to the bank
-          author: Falola <falola13@users.noreply.github.com>
-          committer: Falola <falola13@users.noreply.github.com>
+          # The id-prefixed form: GitHub only links the bare
+          # username@users.noreply address for accounts that had it before
+          # mid-2017, and this one is newer, so without the id the commits
+          # would show as written by nobody.
+          author: Falola <135017385+falola13@users.noreply.github.com>
+          committer: Falola <135017385+falola13@users.noreply.github.com>
           body: |
             New questions from the monthly writer, appended to the end of
             `bank.go`. Every one passed the format, name and near-duplicate
