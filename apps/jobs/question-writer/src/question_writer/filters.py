@@ -10,15 +10,12 @@ import string
 
 from pydantic import BaseModel
 
-from question_writer.generate import Question
-
-MIN_LENGTH = 25
-MAX_LENGTH = 140
+from question_writer.generate import MAX_LENGTH, MIN_LENGTH, Question
 
 # Chosen by hand, then checked against real pairs: one word swapped in a long
 # question scores about 0.92, while a short rephrase of a long question can
-# score as low as 0.72 and slips through. Step 11 replaces this with
-# embeddings; lowering the threshold instead starts rejecting good questions.
+# score as low as 0.72 and slips through. Catching those needs embeddings
+# rather than a lower threshold, which starts rejecting good questions.
 SIMILARITY = 0.82
 
 # Curly quotes become straight ones. Double quotes are dropped rather than
@@ -45,8 +42,8 @@ ALLOWED = {
 class Rejected(BaseModel):
     """A candidate that did not get in, and the reason in a few words.
 
-    The reason is printed by --dry-run, and in step 12 it is fed back to the
-    model so a retry does not repeat the mistake.
+    The reason is printed by --dry-run, and is worded to be worth handing
+    back to the model so a retry does not repeat the mistake.
     """
 
     text: str
@@ -101,8 +98,8 @@ def rejection(text: str, taken: list[str]) -> str | None:
     if text.count("?") > 1:
         return "two questions"
     # clean() has already removed every " and flattened tabs and newlines.
-    # This is a guard so that a future change to clean() can never hand step 6
-    # something that breaks a Go string literal.
+    # This is a guard so that a future change to clean() can never hand the
+    # bank writer something that breaks a Go string literal.
     if "\\" in text or any(c in text for c in "\t\n\r"):
         return "illegal character"
     name = name_like_word(text)

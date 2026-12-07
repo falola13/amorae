@@ -1,11 +1,27 @@
+import json
 import random
+import urllib.error
+import urllib.request
 from typing import Literal
 
-from google import genai
-from google.genai import types
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+TIMEOUT = 120
+
+# Groq refuses urllib's default agent ("Python-urllib/3.x") with a 403 at the
+# edge, before the key is ever looked at. Any ordinary name gets through; this
+# one says what is calling and nothing about who owns it.
+USER_AGENT = "amorae-question-writer"
 
 Section = Literal["Light", "Deep", "Memory", "Future", "Gratitude", "Faith"]
+
+# What the bank will accept. ASK_MAX is deliberately below MAX_LENGTH: the
+# model is asked for something comfortably inside the limit, so a question
+# that runs a little long is still kept rather than thrown away.
+MIN_LENGTH = 25
+MAX_LENGTH = 140
+ASK_MAX = 120
 
 
 class Question(BaseModel):
@@ -18,7 +34,7 @@ class Batch(BaseModel):
 
 
 class Audience(BaseModel):
-    relationship: Literal["dating", "engaged", "married", "friends"] = "dating"
+    relationship: Literal["dating", "engaged", "married"] = "dating"
     stage: Literal["first_years", "established", "long_together"] = "first_years"
     children: Literal["none_yet", "young", "older"] = "none_yet"
     faith: str = "Christian"
@@ -59,7 +75,7 @@ Sections. Write about {per_section} for each, {count} in total:
 Rules for every question:
 - One sentence, one question, ending with "?". A short follow-on like
   "and why?" is fine; two separate questions are not.
-- Between 25 and 120 characters.
+- Between {min_length} and {ask_max} characters.
 - Straight apostrophes only ('). No quotation marks, no emoji, no hashtags.
 - No names of people.
 - Don't assume things that aren't true for many people: that both parents
@@ -73,13 +89,17 @@ not copy them:
 These are already in the app. Do not repeat them, rephrase them, or ask the
 same thing in other words:
 {taken}
+
+Reply with JSON only, in this shape, and nothing else:
+{{"questions":[{{"section":"Light","text":"..."}}]}}
+
+section is exactly one of: Light, Deep, Memory, Future, Gratitude, Faith.
 """
 
 RELATIONSHIP = {
     "dating": "a dating couple, serious about each other but not yet engaged",
     "engaged": "an engaged couple preparing for marriage",
     "married": "a married couple",
-    "friends": "two close friends who share a lot of their lives",
 }
 
 STAGE = {
@@ -112,6 +132,8 @@ def build_prompt(
     taken_text = "\n".join("- " + t for t in taken)
 
     return PROMPT.format(
+        min_length=MIN_LENGTH,
+        ask_max=ASK_MAX,
         relationship=RELATIONSHIP[audience.relationship],
         stage=STAGE[audience.stage],
         children=CHILDREN[audience.children],
@@ -124,18 +146,68 @@ def build_prompt(
     )
 
 
-def generate(prompt: str, model: str) -> list[Question]:
-    client = genai.Client()
-    response = client.models.generate_content(
-        model=model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=Batch,
-            temperature=1.0,
-        ),
+def generate(prompt: str, model: str, api_key: str) -> list[Question]:
+    """Ask the model for a batch of questions.
+
+    The key is passed in rather than read here: cli.py is the only module
+    that touches the environment.
+
+    Nothing private goes: the prompt is built from bank.go, which is public,
+    and carries no answers, names or anything either of them wrote.
+    """
+    body = json.dumps(
+        {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            # High, because the point is variety: the duplicate checks in
+            # filters.py are what keep the batch honest, not a cautious model.
+            "temperature": 1.0,
+            "response_format": {"type": "json_object"},
+        }
+    ).encode("utf-8")
+
+    request = urllib.request.Request(
+        GROQ_URL,
+        data=body,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": USER_AGENT,
+        },
     )
-    batch = response.parsed
-    if batch is None:
-        raise RuntimeError("Gemini returned no parseable questions")
-    return batch.questions
+
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            payload = json.loads(response.read())
+    except urllib.error.HTTPError as err:
+        # The body can quote the prompt back, so only the status is kept.
+        # The model's name is not a secret, and a refusal is nearly always a
+        # name that no longer exists.
+        raise RuntimeError(f"{model} answered {err.code}") from None
+    except urllib.error.URLError as err:
+        raise RuntimeError(f"could not reach Groq: {err.reason}") from None
+
+    return parse_batch(payload)
+
+
+def parse_batch(payload: dict) -> list[Question]:
+    """The questions inside a reply, or a refusal of the whole thing.
+
+    Split out from the network so the rules can be tested without one. A
+    model that answers with the wrong shape, or with a section that is not
+    one of the six, is refused rather than half-read: filters.py is meant to
+    judge questions, not to repair a malformed reply.
+    """
+    choices = payload.get("choices") or []
+    if not choices:
+        raise RuntimeError("the reply held no answer")
+
+    try:
+        content = choices[0]["message"]["content"]
+    except (KeyError, TypeError):
+        raise RuntimeError("the reply held no answer") from None
+
+    try:
+        return Batch.model_validate_json(content).questions
+    except ValidationError as err:
+        raise RuntimeError(f"the reply was not the shape expected: {err}") from None

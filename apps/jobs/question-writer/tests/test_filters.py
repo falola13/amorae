@@ -93,7 +93,8 @@ def test_difflib_misses_a_short_rephrase_for_now():
     "What made you smile this week?" against SMILE scores 0.725: below the
     threshold, so it survives, even though a human would call it a repeat.
     Lowering the threshold would start rejecting genuinely different
-    questions. Step 11 replaces difflib with embeddings and flips this test.
+    questions. Catching it needs embeddings rather than difflib, which
+    would flip this test.
     """
     kept, _ = accept([light("What made you smile this week?")], [SMILE])
 

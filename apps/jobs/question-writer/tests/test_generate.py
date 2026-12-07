@@ -1,6 +1,9 @@
+import json
 import random
 
-from question_writer.generate import Audience, build_prompt
+import pytest
+
+from question_writer.generate import Audience, build_prompt, parse_batch
 
 # Fake questions, so the tests don't depend on the real bank.go.
 # Gives "Q0?", "Q1?", ..., "Q59?"
@@ -41,3 +44,48 @@ def test_no_question_is_both_an_example_and_taken():
     assert len(examples) == 18
     assert len(taken) == 40
     assert examples & taken == set()
+
+
+def reply(content: str) -> dict:
+    """A Groq reply with this content, in the shape the real one arrives in."""
+    return {"choices": [{"message": {"content": content}}]}
+
+
+def test_a_good_reply_is_read():
+    questions = parse_batch(
+        reply(json.dumps({"questions": [{"section": "Light", "text": "What now?"}]}))
+    )
+    assert len(questions) == 1
+    assert questions[0].section == "Light"
+    assert questions[0].text == "What now?"
+
+
+@pytest.mark.parametrize(
+    "payload, because",
+    [
+        ({}, "no choices at all"),
+        ({"choices": []}, "an empty choices list"),
+        ({"choices": [{}]}, "a choice with no message"),
+    ],
+)
+def test_a_reply_with_no_answer_is_refused(payload, because):
+    with pytest.raises(RuntimeError, match="no answer"):
+        parse_batch(payload)
+
+
+@pytest.mark.parametrize(
+    "content, because",
+    [
+        ("not json at all", "the model ignored the format"),
+        ('{"questions": "a string"}', "questions is not a list"),
+        ('{"nothing": []}', "the key is missing"),
+        ('{"questions": [{"section": "Light"}]}', "a question with no text"),
+        ('{"questions": [{"section": "Poetry", "text": "What now?"}]}', "an invented section"),
+    ],
+)
+def test_a_malformed_reply_is_refused_whole(content, because):
+    # Not half-read: one bad question refuses the batch rather than quietly
+    # dropping it, so a model answering badly is noticed instead of thinning
+    # the batch without saying so.
+    with pytest.raises(RuntimeError, match="shape expected"):
+        parse_batch(reply(content))
