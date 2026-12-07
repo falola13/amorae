@@ -78,7 +78,7 @@ def main() -> None:
     )
     prompt = build_prompt(existing, args.count, audience, random.Random())
     candidates = generate(
-        prompt, os.environ["GROQ_MODEL"], os.environ["GROQ_API_KEY"]
+        prompt, os.environ["GROQ_MODEL"], os.environ["GROQ_API_KEY"], args.count
     )
     kept, rejected = accept(candidates, existing)
 

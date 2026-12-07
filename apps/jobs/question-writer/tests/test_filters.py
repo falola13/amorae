@@ -1,4 +1,6 @@
-from question_writer.filters import accept, clean
+import pytest
+
+from question_writer.filters import accept, clean, name_like_word
 from question_writer.generate import Question
 
 # One real bank question, used as the "already taken" list.
@@ -99,3 +101,21 @@ def test_difflib_misses_a_short_rephrase_for_now():
     kept, _ = accept([light("What made you smile this week?")], [SMILE])
 
     assert len(kept) == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "How do you see God's hand in the little choices we make?",
+        "What has Scripture's quiet word been to you this week?",
+        "Which of Jesus' sayings do you come back to most often?",
+    ],
+)
+def test_an_allowed_word_stays_allowed_when_it_owns_something(text):
+    # "God" is allowed, so "God's" must be too, or the Faith section loses
+    # good questions every month.
+    assert name_like_word(text) is None
+
+
+def test_a_possessive_name_is_still_caught():
+    assert name_like_word("What would Tolu's mother say about us?") == "Tolu's"
