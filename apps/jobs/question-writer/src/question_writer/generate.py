@@ -14,6 +14,14 @@ TIMEOUT = 120
 # one says what is calling and nothing about who owns it.
 USER_AGENT = "amorae-question-writer"
 
+# A reasoning model spends tokens thinking before it writes a word, and the
+# default budget is about 4k: asking for 20 questions overran it, the JSON
+# stopped mid-string, and Groq refused the lot with json_validate_failed
+# rather than handing back what it had. These numbers come from a real run of
+# 20, which used 4,761 tokens in total, and leave roughly twice that.
+REASONING_BUDGET = 4000
+TOKENS_PER_QUESTION = 200
+
 Section = Literal["Light", "Deep", "Memory", "Future", "Gratitude", "Faith"]
 
 # What the bank will accept. ASK_MAX is deliberately below MAX_LENGTH: the
@@ -146,7 +154,7 @@ def build_prompt(
     )
 
 
-def generate(prompt: str, model: str, api_key: str) -> list[Question]:
+def generate(prompt: str, model: str, api_key: str, count: int) -> list[Question]:
     """Ask the model for a batch of questions.
 
     The key is passed in rather than read here: cli.py is the only module
@@ -159,6 +167,7 @@ def generate(prompt: str, model: str, api_key: str) -> list[Question]:
         {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
+            "max_completion_tokens": REASONING_BUDGET + TOKENS_PER_QUESTION * count,
             # High, because the point is variety: the duplicate checks in
             # filters.py are what keep the batch honest, not a cautious model.
             "temperature": 1.0,
@@ -180,14 +189,26 @@ def generate(prompt: str, model: str, api_key: str) -> list[Question]:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             payload = json.loads(response.read())
     except urllib.error.HTTPError as err:
-        # The body can quote the prompt back, so only the status is kept.
-        # The model's name is not a secret, and a refusal is nearly always a
-        # name that no longer exists.
-        raise RuntimeError(f"{model} answered {err.code}") from None
+        raise RuntimeError(f"{model} answered {err.code}{_why(err)}") from None
     except urllib.error.URLError as err:
         raise RuntimeError(f"could not reach Groq: {err.reason}") from None
 
     return parse_batch(payload)
+
+
+def _why(err: urllib.error.HTTPError) -> str:
+    """Groq's short code for a refusal, in brackets, or nothing.
+
+    Only the code: the rest of the body can quote the prompt back, and
+    failed_generation carries whatever the model had written when it stopped.
+    The code alone is the difference between a dead model name and a budget
+    too small, which is otherwise the same bare 400.
+    """
+    try:
+        code = json.loads(err.read()).get("error", {}).get("code")
+    except (ValueError, AttributeError, OSError):
+        return ""
+    return f" ({code})" if isinstance(code, str) and code else ""
 
 
 def parse_batch(payload: dict) -> list[Question]:

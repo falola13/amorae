@@ -78,9 +78,21 @@ def name_like_word(text: str) -> str | None:
     """
     for word in text.split()[1:]:
         bare = word.strip(string.punctuation)
-        if bare and bare[0].isupper() and bare not in ALLOWED:
+        if bare and bare[0].isupper() and _without_possessive(bare) not in ALLOWED:
             return bare
     return None
+
+
+def _without_possessive(word: str) -> str:
+    """"God's" as "God", so an allowed word stays allowed when it owns something.
+
+    Without this the Faith section loses good questions every month: "God" is
+    allowed but "God's" is not the same string, and the check calls it a name.
+    """
+    for ending in ("'s", "'"):
+        if word.endswith(ending) and len(word) > len(ending):
+            return word[: -len(ending)]
+    return word
 
 
 def rejection(text: str, taken: list[str]) -> str | None:
