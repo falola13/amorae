@@ -66,6 +66,8 @@ export const routes = {
   ourDay: (opts: { preview?: boolean } = {}) => `/together/our-day${q({ preview: opts.preview })}`,
   ourDayLetter: "/together/our-day/letter",
   questions: "/together/questions",
+  // Today's answers, once both are in: the reveal has a screen of its own.
+  questionToday: "/together/questions/today",
   challenges: "/together/challenges",
   challengeNew: "/together/challenges/new",
   challenge: (id: string) => `/together/challenges/${seg(id)}`,

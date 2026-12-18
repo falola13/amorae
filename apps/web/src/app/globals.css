@@ -350,7 +350,7 @@
      --season-soft   a tint, for the chip and the tab bar's pill
      --season-fill   the one filled thing (the countdown card), with
      --season-on-fill  the ink that sits on it
-     --season-stitch the drawn thread: candles, stars, the bar's stitch */
+     --season-stitch the drawn thread: stars, hairlines, the season's marks */
 :root[data-season] {
   --season-text: #1f5a43;
   --season-soft: #e1eee7;
@@ -761,6 +761,13 @@ select:focus-visible,
   outline: 2px solid var(--color-plum);
   outline-offset: 2px;
   border-radius: 8px;
+}
+/* Boxed fields already turn their own edge plum, with a soft halo, when
+   focused (components/ui/fields); a second outline round that edge read as
+   a double border. The rounded corner stays the field's own. */
+:is(input, select)[data-field]:focus-visible {
+  outline: none;
+  border-radius: var(--radius-input);
 }
 
 input::placeholder,

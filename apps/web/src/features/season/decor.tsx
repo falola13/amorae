@@ -69,32 +69,6 @@ export function SnowScene({ className }: { className?: string }) {
   );
 }
 
-/**
- * A thread of gold stitching along the top of the tab bar, the binding of a
- * book sewn shut. Chrome is seen on every screen all month, so the season
- * gets one line here and nothing that hangs, swings or jingles.
- */
-export function SeasonStitch({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 300 2"
-      preserveAspectRatio="none"
-      className={cx("pointer-events-none absolute inset-x-0 top-[2px] h-[2px] w-full", className)}
-    >
-      <path
-        d="M0 1h300"
-        stroke="var(--season-stitch)"
-        strokeWidth={1.3}
-        strokeDasharray="3 4.5"
-        opacity={0.75}
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
 /** The star over the scene, in the card's top corner. */
 export function SeasonStar({ className }: { className?: string }) {
   return (

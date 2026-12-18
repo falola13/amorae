@@ -1,16 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+
+import { Icon } from "@/components/icons";
+import { useEffect, useRef, useState } from "react";
 
 import { BareTextarea, Button, Decode, Para, Seal, StatusMark } from "@/components/ui/kit";
 import { useAnswerQuestion, useReadGuesses, useTodayQuestion } from "@/features/questions/hooks";
 import { VerdictTag } from "@/features/questions/verdict";
-import type { QuestionAnswer, QuestionPrevious } from "@/lib/api/types";
+import type { QuestionAnswer, QuestionEntry, QuestionPrevious } from "@/lib/api/types";
 import { longDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 
 const MAX = 1000;
+
+/* Whether today's answers have been opened on this device: the reveal plays
+   its decode once, and Home stops asking for attention after that. Device
+   storage, not the server: it is about this screen, not about the couple. */
+const openedKey = (question: string) => `amorae:opened:${question}`;
+function hasOpened(question: string): boolean {
+  try {
+    return Boolean(window.localStorage.getItem(openedKey(question)));
+  } catch {
+    return true; // storage unavailable: never nag
+  }
+}
+/** Marks the answers opened; true if this is the first time. */
+function markOpened(question: string): boolean {
+  if (typeof window === "undefined") return false;
+  if (hasOpened(question)) return false;
+  try {
+    window.localStorage.setItem(openedKey(question), "1");
+  } catch {
+    /* storage unavailable: just play */
+  }
+  return true;
+}
 
 /**
  * Today's question, sealed until both of you have written. While you haven't,
@@ -29,25 +54,21 @@ export function QuestionCard({ partner }: { partner: string }) {
     theirs_answered: theyAnswered,
     previous,
     can_guess: canGuess,
-    can_judge: canJudge,
   } = today.data;
 
   if (mine) {
     return (
-      <section aria-label="Today’s question" className="pebble mt-8 p-[22px]">
+      <section
+        id="today-question"
+        aria-label="Today’s question"
+        className="pebble mt-8 scroll-mt-6 p-[22px]"
+      >
         <div className="text-micro uppercase text-stone">Today’s question</div>
         <h2 className="m-0 mt-2 font-text text-section" data-selectable>
           {question}
         </h2>
         {theirs ? (
-          <Both
-            question={question}
-            mine={mine}
-            theirs={theirs}
-            first={first}
-            previous={previous}
-            canJudge={canJudge}
-          />
+          <Both question={question} mine={mine} theirs={theirs} first={first} />
         ) : (
           <Sealed
             question={question}
@@ -64,8 +85,9 @@ export function QuestionCard({ partner }: { partner: string }) {
 
   return (
     <section
+      id="today-question"
       aria-label="Today’s question"
-      className="relative -mx-6 mt-8 bg-paper px-6 pb-6 md:-mx-8 md:px-8"
+      className="relative -mx-6 mt-8 scroll-mt-6 bg-paper px-6 pb-6 md:-mx-8 md:px-8"
     >
       <svg
         className="-mx-6 block h-10 w-[calc(100%+3rem)] md:-mx-8 md:w-[calc(100%+4rem)]"
@@ -272,71 +294,123 @@ function Sealed({
   );
 }
 
-/** You both answered: one line, with the answers a tap away. */
+/** You both answered: one row on Home, opening the reveal on its own screen. */
 function Both({
   question,
   mine,
   theirs,
   first,
-  previous,
-  canJudge,
 }: {
   question: string;
   mine: QuestionAnswer;
   theirs: QuestionAnswer;
   first: string;
-  previous?: QuestionPrevious;
-  canJudge: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  // Decode only the first time these answers open on this device.
-  const [fresh] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const key = `amorae:opened:${question}`;
-    try {
-      if (window.localStorage.getItem(key)) return false;
-      window.localStorage.setItem(key, "1");
-    } catch {
-      /* storage unavailable: just play */
-    }
-    return true;
-  });
+  const opened = hasOpened(question);
+  const guessed = Boolean(mine.guess || theirs.guess);
+  return (
+    <Link
+      href={routes.questionToday}
+      className="press -mx-1 mt-4 flex items-center gap-3.5 rounded-[18px] bg-paper px-4 py-3.5"
+    >
+      {/* Whole until it is opened (the cracking happens on the reveal), then a tick. */}
+      {opened ? <StatusMark done size={28} label="Read" /> : <Seal broken={false} size={36} />}
+      <span className="flex min-w-0 grow flex-col">
+        <span className="font-semibold text-ink">
+          {opened ? "Your answers" : "Your answers are open"}
+        </span>
+        <span className="text-support text-stone">
+          {opened
+            ? `Read them again${guessed ? ", with your guesses" : ""}`
+            : `See what ${first} wrote${guessed ? ", and how close your guesses came" : ""}`}
+        </span>
+      </span>
+      <Icon name="right" size={20} className="shrink-0 text-stone" />
+    </Link>
+  );
+}
+
+/**
+ * Today's answers, opened: their answer breaks its seal and decodes the first
+ * time it is read on this device, then yours, then the guesses and how close
+ * each came, then the last time this question came round.
+ */
+export function TodayReveal({ today, first }: { today: QuestionEntry; first: string }) {
+  const { question, mine, theirs, previous, can_judge: canJudge } = today;
+  const [fresh] = useState(() => markOpened(question));
+  // Seen whole for a beat after the page settles, then broken.
+  const [cracking, setCracking] = useState(false);
+  useEffect(() => {
+    if (!fresh) return;
+    const t = setTimeout(() => setCracking(true), 900);
+    return () => clearTimeout(t);
+  }, [fresh]);
+  if (!mine || !theirs) return null;
   return (
     <>
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-support text-stone">
-          <StatusMark done size={20} label="Answered" />
-          You both answered
-        </span>
-        <Button
-          variant="text"
-          className="-mr-2 w-auto px-2"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? "Hide answers" : "Show answers"}
-        </Button>
-      </div>
-      {open ? (
-        <>
-          <div className="mt-4 flex flex-col gap-1">
-            <span className="text-micro uppercase text-stone">{first}</span>
-            <p
-              className="m-0 flex items-start gap-3 font-text text-bodylg text-ink"
-              data-selectable
-            >
-              <span className="mt-0.5 shrink-0">
-                <Seal broken size={32} />
-              </span>
-              <Decode text={theirs.text} play={fresh} />
-            </p>
-          </div>
-          <Mine question={question} mine={mine} first={first} />
-          <Game mine={mine} theirs={theirs} first={first} canJudge={canJudge} />
-          <LastTime previous={previous} first={first} />
-        </>
-      ) : null}
+      <div className="pt-2 text-micro uppercase text-stone">Today’s question</div>
+      <h1 className="m-0 mt-2 font-text text-title" data-selectable>
+        {question}
+      </h1>
+      <section className="pebble relative mt-9 p-[22px]">
+        {/* The first time, the card arrives sealed like a letter and the seal
+            breaks; it sits on the edge, so nothing moves when it goes. */}
+        {fresh ? (
+          <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
+            <Seal broken={cracking} size={48} />
+          </span>
+        ) : null}
+        <div className="flex flex-col gap-1">
+          <span className="text-micro uppercase text-stone">{first}</span>
+          <p className="m-0 font-text text-bodylg text-ink" data-selectable>
+            <Decode text={theirs.text} play={fresh} />
+          </p>
+        </div>
+        <Mine question={question} mine={mine} first={first} />
+        <Game mine={mine} theirs={theirs} first={first} canJudge={canJudge} />
+        <LastTime previous={previous} first={first} />
+      </section>
     </>
+  );
+}
+
+/**
+ * The one line at the top of Home when today's question is waiting on you:
+ * their answer is in and yours is not, or both are in and you haven't read
+ * them yet. Nothing otherwise; Home is not a list of chores.
+ */
+export function QuestionNotice({ partner }: { partner: string }) {
+  const today = useTodayQuestion();
+  const d = today.data;
+  if (!d) return null;
+  const first = partner.split(" ")[0];
+  let href: string;
+  let head: string;
+  let line: string;
+  if (d.mine && d.theirs) {
+    if (hasOpened(d.question)) return null;
+    href = routes.questionToday;
+    head = "Your answers are open";
+    line = `Read what ${first} wrote.`;
+  } else if (!d.mine && d.theirs_answered) {
+    href = "#today-question";
+    head = `${first} has answered today’s question`;
+    line = "Write yours to open theirs.";
+  } else {
+    return null;
+  }
+  return (
+    <Link
+      href={href}
+      className="press mt-5 flex animate-rise items-center gap-3 rounded-[20px] bg-plum-tint px-4 py-3"
+    >
+      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-plum" />
+      <span className="flex min-w-0 grow flex-col">
+        <span className="text-support font-semibold text-ink">{head}</span>
+        <span className="text-support text-stone">{line}</span>
+      </span>
+      <Icon name="right" size={18} className="shrink-0 text-plum" />
+    </Link>
   );
 }
 
@@ -371,7 +445,15 @@ function Game({
   first: string;
   canJudge: boolean;
 }) {
-  const read = useReadGuesses();
+  const { mutate: readGuesses, isPending, isError } = useReadGuesses();
+  // Opening this screen is the asking: someone is here to read the verdict,
+  // so the guesses go to be read once, without a button to press for it.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!canJudge || asked.current) return;
+    asked.current = true;
+    readGuesses();
+  }, [canJudge, readGuesses]);
   if (!mine.guess && !theirs.guess) return null;
   return (
     <div className="mt-4 flex flex-col gap-4 border-t border-line pt-4">
@@ -384,12 +466,19 @@ function Game({
         </Para>
       )}
       {theirs.guess ? <Guessed who={`${first} thought you’d say`} answer={theirs} /> : null}
-      {canJudge ? (
-        <div>
-          <Button variant="secondary" loading={read.isPending} onClick={() => read.mutate()}>
-            See how close you were
+      {canJudge && isError ? (
+        <div className="flex items-center justify-between gap-3">
+          <Para size="support" className="m-0 text-stone">
+            Couldn’t read your guesses just now.
+          </Para>
+          <Button variant="text" className="-mr-2 w-auto px-2" onClick={() => readGuesses()}>
+            Try again
           </Button>
         </div>
+      ) : canJudge || isPending ? (
+        <Para size="support" className="m-0 animate-pulse text-stone">
+          Reading how close you came…
+        </Para>
       ) : null}
     </div>
   );

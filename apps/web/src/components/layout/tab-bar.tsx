@@ -6,8 +6,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { cx, useGlide } from "@/components/ui/kit";
-import { SeasonStitch } from "@/features/season/decor";
-import { useSeason } from "@/features/season/hooks";
 import { NAV } from "./nav-items";
 
 /** Hides while the on-screen keyboard is up (visualViewport shrinks). */
@@ -26,7 +24,6 @@ function useKeyboardOpen() {
 export function TabBar() {
   const path = usePathname();
   const hidden = useKeyboardOpen();
-  const season = useSeason();
   const current = NAV.findIndex((t) => t.match(path));
   const track = useRef<HTMLDivElement>(null);
   const pill = useGlide(track, Math.max(0, current));
@@ -42,12 +39,6 @@ export function TabBar() {
         aria-label="Primary"
         className="pointer-events-auto relative h-[68px] rounded-[34px] bg-surface shadow-nav"
       >
-        {season ? (
-          // Kept clear of the rounded ends, so the thread never runs off the pebble.
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-9 top-[4px] h-1">
-            <SeasonStitch />
-          </span>
-        ) : null}
         <div ref={track} className="relative flex h-full px-1.5">
           {current >= 0 ? (
             <span

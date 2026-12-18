@@ -35,7 +35,7 @@ import { goalNothingYet } from "@/features/together/goals";
 import { homeChallengeRows } from "@/features/together/challenges";
 import { OnThisDay } from "./on-this-day";
 import { TodaysPrayer } from "./todays-prayer";
-import { QuestionCard } from "./question-card";
+import { QuestionCard, QuestionNotice } from "./question-card";
 import { eventPhase, nowLabel } from "@/features/together/events";
 import {
   useActiveChallenges,
@@ -256,6 +256,8 @@ export function HomeScreen() {
             />
           </div>
         </div>
+        {/* When today's question is waiting on you, say so before anything else. */}
+        {alone ? null : <QuestionNotice partner={partner} />}
         {season ? <SeasonCountdown season={season} /> : null}
       </div>
 

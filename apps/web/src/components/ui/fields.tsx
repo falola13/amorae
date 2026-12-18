@@ -31,10 +31,11 @@ export const Field = forwardRef<
         <input
           ref={ref}
           id={fid}
+          data-field
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${fid}-err` : hint ? `${fid}-hint` : undefined}
           className={cx(
-            "h-[52px] w-full rounded-input border bg-surface px-4 text-[16px] text-ink focus:border-[1.5px] focus:border-plum",
+            "h-[52px] w-full rounded-input border bg-surface px-4 text-[16px] text-ink focus:border-plum focus:ring-4 focus:ring-plum/15",
             error ? "border-[1.5px] border-red" : "border-edge",
             className,
           )}
@@ -79,10 +80,11 @@ export const Select = forwardRef<
       <select
         ref={ref}
         id={fid}
+        data-field
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${fid}-err` : hint ? `${fid}-hint` : undefined}
         className={cx(
-          "h-[52px] w-full appearance-none rounded-input border bg-surface px-4 text-[16px] text-ink focus:border-[1.5px] focus:border-plum",
+          "h-[52px] w-full appearance-none rounded-input border bg-surface px-4 text-[16px] text-ink focus:border-plum focus:ring-4 focus:ring-plum/15",
           error ? "border-[1.5px] border-red" : "border-edge",
           className,
         )}
