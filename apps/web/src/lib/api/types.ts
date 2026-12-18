@@ -80,6 +80,14 @@ export interface PrayerPoint {
   answer_note?: string;
 }
 
+/** A prayer the app drafted for this couple. Not yet a point: ticking adds it to the week. */
+export interface PrayerIdea {
+  title: string;
+  text: string;
+  /** "" or one Bible reference. Never the verse words. */
+  scripture: string;
+}
+
 /** An answered prayer, carrying enough of its week to be placed in time. */
 export interface AnsweredPrayer extends PrayerPoint {
   week_id: string;

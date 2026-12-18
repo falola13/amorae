@@ -1,5 +1,11 @@
 import { apiPath, http } from "@/lib/api/http";
-import type { AnsweredPrayer, PrayerPoint, PrayerWeek, TodayRequests } from "@/lib/api/types";
+import type {
+  AnsweredPrayer,
+  PrayerIdea,
+  PrayerPoint,
+  PrayerWeek,
+  TodayRequests,
+} from "@/lib/api/types";
 
 export const prayersApi = {
   current: () => http.get<PrayerWeek>("/prayers/current").then((r) => r.data),
@@ -25,6 +31,11 @@ export const prayersApi = {
     http
       .patch<PrayerWeek>(apiPath`/prayers/weeks/${weekId}/reflection`, { reflection })
       .then((r) => r.data),
+  /** Ask for drafted prayers. `request` is the person's own words, "" for none. */
+  suggest: (request: string) =>
+    http
+      .post<{ points: PrayerIdea[] }>("/prayers/suggestions", request ? { request } : {})
+      .then((r) => r.data.points),
   todayRequests: () => http.get<TodayRequests>("/prayers/requests/today").then((r) => r.data),
   // PUT: asking again today is an edit, not a second request.
   ask: (text: string) =>

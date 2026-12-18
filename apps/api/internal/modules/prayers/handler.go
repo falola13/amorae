@@ -30,7 +30,19 @@ type service interface {
 }
 
 type Handler struct {
-	svc service
+	svc         service
+	suggestions suggester
+}
+
+// suggester is the part of Suggestions the handler calls.
+type suggester interface {
+	Suggest(ctx context.Context, userID uuid.UUID, request string) ([]PointIdea, error)
+}
+
+// WithSuggestions turns on POST /prayers/suggestions.
+func (h *Handler) WithSuggestions(s suggester) *Handler {
+	h.suggestions = s
+	return h
 }
 
 func NewHandler(svc service) *Handler {
@@ -54,6 +66,9 @@ func (h *Handler) RegisterRoutes(r *httpx.Router) {
 	r.HandleAuthed("DELETE /prayers/requests/today", http.HandlerFunc(h.withdrawRequest))
 	r.HandleAuthed("POST /prayers/requests/today/prayed", http.HandlerFunc(h.prayedForPartner))
 	r.HandleAuthed("DELETE /prayers/requests/today/prayed", http.HandlerFunc(h.unprayedForPartner))
+	if h.suggestions != nil {
+		r.HandleAuthed("POST /prayers/suggestions", http.HandlerFunc(h.suggest))
+	}
 }
 
 // Every write responds with the whole week, so a client never has to

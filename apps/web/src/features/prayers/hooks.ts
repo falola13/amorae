@@ -81,6 +81,7 @@ export const useAnswer = () => useWrite(prayerWrites.answer);
 export const useUnanswer = () => useWrite(prayerWrites.unanswer);
 
 export const useSavePoints = () => useWrite(prayerWrites.savePoints);
+export const useSuggestPrayers = () => useWrite(prayerWrites.suggest);
 export const usePublish = () => useWrite(prayerWrites.publish);
 export const useSaveReflection = () => useWrite(prayerWrites.reflection);
 

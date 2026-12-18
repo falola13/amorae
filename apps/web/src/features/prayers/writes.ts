@@ -1,4 +1,4 @@
-import type { PrayerPoint, PrayerWeek, TodayRequests } from "@/lib/api/types";
+import type { PrayerIdea, PrayerPoint, PrayerWeek, TodayRequests } from "@/lib/api/types";
 import { keys } from "@/lib/query/keys";
 import { defineWrite } from "@/lib/query/mutations";
 import { prayersApi } from "./api";
@@ -22,6 +22,15 @@ export const prayerWrites = {
     mutationFn: (points: PrayerPoint[]) => prayersApi.savePoints(points),
     invalidates: [keys.week],
     idempotent: "sends the whole week, so a replay rewrites the same list rather than appending.",
+  }),
+  // Waits for an answer on screen (a model call, limited per day), so it never queues,
+  // and the sheet shows the server's message itself.
+  suggest: defineWrite<string, PrayerIdea[]>({
+    mutationKey: ["prayers", "suggest"],
+    mutationFn: (request: string) => prayersApi.suggest(request),
+    invalidates: [],
+    handlesError: true,
+    onlineOnly: true,
   }),
   publish: defineWrite<void, PrayerWeek>({
     mutationKey: ["prayers", "publish"],

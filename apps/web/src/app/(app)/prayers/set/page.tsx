@@ -5,7 +5,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCouple } from "@/features/couple/hooks";
 import { daysLabel, isForDay, weekdayOf } from "@/features/prayers/derive";
-import { useHistory, usePublish, useSavePoints, useWeek } from "@/features/prayers/hooks";
+import {
+  useHistory,
+  usePublish,
+  useSavePoints,
+  useSuggestPrayers,
+  useWeek,
+} from "@/features/prayers/hooks";
+import { SuggestSheet } from "@/features/prayers/components/suggest-sheet";
 import { useDragReorder } from "@/features/prayers/use-drag-reorder";
 import { dayName, range } from "@/lib/dates";
 import { routes } from "@/lib/routes";
@@ -26,6 +33,8 @@ export default function SetPrayers() {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   const [saved, setSaved] = useState(true);
+  const [suggesting, setSuggesting] = useState(false);
+  const suggest = useSuggestPrayers();
   // Offers the most recent non-empty week to copy from (Q-26).
   const history = useHistory();
   const previous = history.data?.find((h) => h.points.length > 0);
@@ -113,6 +122,25 @@ export default function SetPrayers() {
                       {previous.points.length === 1
                         ? "Brings its one prayer over. Change or remove it as you like."
                         : `Brings all ${previous.points.length} over. Change or remove any of them.`}
+                    </span>
+                  </span>
+                </button>
+              ) : null}
+              {items.length < MAX ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSuggesting(true);
+                    suggest.mutate("");
+                  }}
+                  disabled={save.isPending}
+                  className="press mt-4 flex w-full items-center gap-3 pebble p-[22px] text-left"
+                >
+                  <Icon name="book" size={20} className="shrink-0 text-stone" />
+                  <span className="flex min-w-0 grow flex-col">
+                    <span className="text-[16px] font-semibold text-ink">Suggest prayers</span>
+                    <span className="text-support text-stone">
+                      Drafted from what you&rsquo;ve shared this week. Pick the ones you want.
                     </span>
                   </span>
                 </button>
@@ -257,6 +285,18 @@ export default function SetPrayers() {
                 </>
               )}
             </div>
+
+            <SuggestSheet
+              suggest={suggest}
+              open={suggesting}
+              onClose={() => {
+                setSuggesting(false);
+                suggest.reset();
+              }}
+              room={MAX - items.length}
+              existing={items.length}
+              onAdd={(added) => commit([...items, ...added])}
+            />
 
             <Sheet
               open={confirm}

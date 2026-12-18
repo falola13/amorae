@@ -205,7 +205,10 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	authHandler := auth.NewHandler(authSvc)
 	couplesHandler := couples.NewHandler(couplesSvc, userSvc)
 	exportHandler := export.NewHandler(userSvc, couplesSvc, consentRepo, now)
-	prayersHandler := prayers.NewHandler(prayersSvc)
+	// Prayer suggestions share the Groq account with challenge ideas.
+	prayerSuggestions := prayers.NewSuggestions(prayersRepo, togetherCouples,
+		prayers.SuggestionModel(cfg.GroqAPIKey, cfg.GroqModel, cfg.AppEnv, log), now, log)
+	prayersHandler := prayers.NewHandler(prayersSvc).WithSuggestions(prayerSuggestions)
 	notificationsHandler := notifications.NewHandler(notificationsSvc)
 
 	// One pass of the worker, on request, for deployments with nowhere to run
