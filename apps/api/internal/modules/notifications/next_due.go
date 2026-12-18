@@ -21,6 +21,8 @@ type seen struct {
 	held []time.Time
 	// A send failed and was released, so it is due again at the next tick.
 	retry bool
+	// When each chore said it would next have something to do.
+	chores []time.Time
 }
 
 // nextDueFrom is the earliest moment after now that a pass could have
@@ -86,6 +88,9 @@ func nextDueFrom(now time.Time, s seen) time.Time {
 		consider(nextClock(now, zone, reminderMorning*60))
 	}
 	for _, at := range s.held {
+		consider(at)
+	}
+	for _, at := range s.chores {
 		consider(at)
 	}
 	return next

@@ -14,6 +14,8 @@ type Budget struct {
 	Prefs     Preferences
 	Timezone  string
 	SentToday int
+	// When they were last sent anything; zero for never.
+	LastSentAt time.Time
 }
 
 // Allows reports whether this kind may be sent to this person now, whether it
@@ -32,6 +34,8 @@ func (b Budget) Allows(kind string, now time.Time) (send bool, keep bool, why st
 		return false, !Perishable(kind), "quiet_hours"
 	case OverCap(b.Prefs, b.SentToday):
 		return false, !Perishable(kind), "daily_cap"
+	case kind == KindChallengeIdea && !b.LastSentAt.IsZero() && now.Sub(b.LastSentAt) < ideaQuietGap:
+		return false, false, "recent_push"
 	}
 	return true, true, ""
 }

@@ -271,10 +271,28 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 			-- Same shape as an event: created_by IS NOT NULL keeps out one whose
 			-- starter is gone, who has nobody to credit. No undo window to wait
 			-- out, so it settles at once (Settles 0).
+			--
+			-- One that began as a proposal never is: the other partner was
+			-- asked instead (below), and saying yes is not news to them.
 			SELECT ch.id, ch.couple_id, ch.created_by, ch.created_at, $7::text AS kind,
 			       ch.title AS subject, ch.started_on, ch.kind = 'mine'
 			FROM challenges ch
-			WHERE ch.created_at >= $1 AND ch.created_by IS NOT NULL
+			WHERE ch.created_at >= $1 AND ch.created_by IS NOT NULL AND ch.proposed_at IS NULL
+			UNION ALL
+			-- An idea one partner took for the two of them, asking the other.
+			-- Only while it is still waiting: one withdrawn or already
+			-- answered before the pass came round asks nothing.
+			SELECT ch.id, ch.couple_id, ch.created_by, ch.proposed_at, $12::text AS kind,
+			       ch.title AS subject, ch.started_on, false
+			FROM challenges ch
+			WHERE ch.proposed_at >= $1 AND ch.created_by IS NOT NULL AND ch.status = 'proposed'
+			UNION ALL
+			-- The answer, from whoever gave it, back to whoever asked.
+			SELECT ch.id, ch.couple_id, ch.responded_by, ch.responded_at,
+			       CASE ch.response WHEN 'accepted' THEN $13::text ELSE $14::text END AS kind,
+			       ch.title AS subject, ch.started_on, false
+			FROM challenges ch
+			WHERE ch.responded_at >= $1 AND ch.responded_by IS NOT NULL AND ch.created_by IS NOT NULL
 			UNION ALL
 			-- A partner asked for prayer today, the first time it is kept.
 			-- created_at doesn't move on an edit, so an edit can't announce twice.
@@ -316,7 +334,10 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 		       COALESCE(p.prayer_requests, true),
 		       COALESCE(p.daily_question, true),
 		       c.timezone, written.starts_on, written.mine,
-		       COALESCE(g.title, written.subject, '')
+		       COALESCE(g.title, written.subject, ''),
+		       CASE WHEN written.kind IN ($12, $13, $14)
+		            THEN (SELECT count(*) FROM challenge_days d WHERE d.challenge_id = written.id)::int
+		            ELSE 0 END
 		FROM written
 		LEFT JOIN goal_progress gpr ON gpr.id = written.id AND written.kind = $4
 		LEFT JOIN goals g ON g.id = gpr.goal_id
@@ -327,7 +348,8 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 		LEFT JOIN notification_preferences p ON p.user_id = u.id
 		WHERE u.id <> written.author_id
 	`, since, KindAppreciation, KindJournal, KindGoal, KindPrayerAnswered, KindEventAdded, KindChallengeStarted,
-		KindLetter, KindPrayerRequest, KindPrayedForYou, KindQuestionAnswered)
+		KindLetter, KindPrayerRequest, KindPrayedForYou, KindQuestionAnswered,
+		KindChallengeProposed, KindChallengeAccepted, KindChallengeDeclined)
 	if err != nil {
 		return nil, fmt.Errorf("finding what they have written: %w", err)
 	}
@@ -340,7 +362,7 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 		if err := rows.Scan(&c.UserID, &c.AuthorID, &c.AuthorName, &c.ItemID, &c.Kind,
 			&c.WrittenAt, &c.Prefs.Appreciation, &c.Prefs.Journal, &c.Prefs.Goals,
 			&c.Prefs.PrayerAnswered, &c.Prefs.PartnerEvents, &c.Prefs.PartnerChallenges,
-			&c.Prefs.PrayerRequests, &c.Prefs.DailyQuestion, &c.Timezone, &startsOn, &c.Mine, &c.Subject); err != nil {
+			&c.Prefs.PrayerRequests, &c.Prefs.DailyQuestion, &c.Timezone, &startsOn, &c.Mine, &c.Subject, &c.Days); err != nil {
 			return nil, fmt.Errorf("scanning something written: %w", err)
 		}
 		if startsOn != nil {
@@ -413,6 +435,41 @@ func (r *PostgresRepository) LiveChallenges(ctx context.Context) ([]ChallengeCan
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("finding challenges to nudge about: %w", err)
+	}
+	return out, nil
+}
+
+// FreshIdeas is every idea that arrived on its own since `since` and is still
+// open, for each person in the couple who has not waved it away. One that was
+// asked for is not announced: whoever asked is looking at it.
+func (r *PostgresRepository) FreshIdeas(ctx context.Context, since, now time.Time) ([]IdeaCandidate, error) {
+	rows, err := r.db.Q(ctx).Query(ctx, `
+		SELECT u.id, s.id, s.title, s.created_at, COALESCE(p.challenge_ideas, true)
+		FROM challenge_suggestions s
+		JOIN couples c ON c.id = s.couple_id AND c.dissolved_at IS NULL
+		JOIN couple_members m ON m.couple_id = c.id AND m.ended_at IS NULL
+		JOIN users u ON u.id = m.user_id
+		LEFT JOIN notification_preferences p ON p.user_id = u.id
+		WHERE s.status = 'open' AND s.source = 'scheduled'
+		  AND s.created_at >= $1 AND s.expires_at > $2
+		  AND NOT EXISTS (SELECT 1 FROM challenge_suggestion_dismissals d
+		                  WHERE d.suggestion_id = s.id AND d.user_id = u.id)
+	`, since, now)
+	if err != nil {
+		return nil, fmt.Errorf("finding new ideas: %w", err)
+	}
+	defer rows.Close()
+
+	var out []IdeaCandidate
+	for rows.Next() {
+		var c IdeaCandidate
+		if err := rows.Scan(&c.UserID, &c.SuggestionID, &c.Title, &c.CreatedAt, &c.Prefs.ChallengeIdeas); err != nil {
+			return nil, fmt.Errorf("scanning a new idea: %w", err)
+		}
+		out = append(out, c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("finding new ideas: %w", err)
 	}
 	return out, nil
 }

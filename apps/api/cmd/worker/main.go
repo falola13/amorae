@@ -21,6 +21,7 @@ import (
 	"github.com/joho/godotenv"
 
 	"github.com/falola13/amorae/apps/api/internal/config"
+	"github.com/falola13/amorae/apps/api/internal/modules/challenges"
 	"github.com/falola13/amorae/apps/api/internal/modules/notifications"
 	"github.com/falola13/amorae/apps/api/internal/platform/database"
 	"github.com/falola13/amorae/apps/api/internal/platform/logger"
@@ -75,6 +76,11 @@ func run() error {
 
 	now := func() time.Time { return time.Now().UTC().Truncate(time.Microsecond) }
 	worker := notifications.NewWorker(notifications.NewPostgresRepository(db), sender, now, log)
+	// The same challenge-idea schedule the API's cron tick runs. Only Run is
+	// ever called here, which needs neither a couple lookup nor a poker.
+	if model := challenges.IdeaModel(cfg.GroqAPIKey, cfg.GroqModel, cfg.AppEnv, log); model != nil {
+		worker.AddChore(challenges.NewIdeas(challenges.NewPostgresRepository(db), nil, model, now, nil, log, nil))
+	}
 
 	log.Info("worker started", "tick", tick)
 	ticker := time.NewTicker(tick)

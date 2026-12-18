@@ -238,6 +238,9 @@ export interface ChallengeDay {
   /** A line about what you did; empty when there isn't one. */
   note?: string;
   partner_note?: string;
+  /** The number you recorded for a count or log day; null until you do. */
+  value?: number | null;
+  partner_value?: number | null;
 }
 
 /** What a day's PATCH can change. */
@@ -245,9 +248,30 @@ export interface ChallengeDayPatch {
   done?: boolean;
   skipped?: boolean;
   note?: string;
+  /** For count and log days: the number for the day (0 up to ten million). */
+  value?: number;
 }
 
-export type ChallengeStatus = "active" | "finished" | "ended";
+/** "proposed" waits on the partner who did not propose it; "declined" was turned down. */
+export type ChallengeStatus = "active" | "finished" | "ended" | "proposed" | "declined";
+
+/** How a day is recorded: ticked, a number that must reach a target, or a number to keep. */
+export type ChallengeMeasure = "check" | "count" | "log";
+
+export type IdeaCategory =
+  | "prayer"
+  | "faith"
+  | "connection"
+  | "health"
+  | "fitness"
+  | "food"
+  | "money"
+  | "home"
+  | "learning"
+  | "rest"
+  | "fun"
+  | "kindness"
+  | "other";
 
 /** Who a challenge is for: both of you, or only the person who made it. */
 export type ChallengeKind = "together" | "mine";
@@ -268,10 +292,49 @@ export interface Challenge {
   starts_in: number;
   /** Whether you may change it: the plan, the title, the start and who is taking part. */
   can_edit: boolean;
+  /** Came from an idea the app suggested. */
+  ai?: boolean;
+  category?: IdeaCategory;
+  measure?: ChallengeMeasure;
+  /** "" for a tick-off challenge; "glasses", "kg", "pages" for a counted one. */
+  unit?: string;
+  /** The number a count day must reach. */
+  daily_target?: number | null;
   days: ChallengeDay[];
   /** Your "looking back" note, once it is over. */
   reflection?: string;
   partner_reflection?: string;
+}
+
+/** An idea the app made up for the two of you, waiting to be tried. */
+export interface ChallengeSuggestion {
+  id: string;
+  title: string;
+  /** One warm line on why it fits you. */
+  why: string;
+  category: IdeaCategory;
+  kind: ChallengeKind;
+  days: number;
+  measure: ChallengeMeasure;
+  unit: string;
+  daily_target: number | null;
+  /** One line (the same every day) or exactly `days` lines. */
+  prompts: string[];
+  created_at: string;
+  expires_at: string;
+  tweaks_left: number;
+}
+
+/** What accepting an idea can change on the way. Anything left out stays as suggested. */
+export interface AcceptSuggestionInput {
+  title?: string;
+  days?: number;
+  unit?: string;
+  daily_target?: number;
+  kind?: ChallengeKind;
+  /** YYYY-MM-DD. */
+  started_on?: string;
+  prompts?: string[];
 }
 
 export type ChallengeCategory = "connection" | "faith" | "service" | "season";
@@ -393,6 +456,8 @@ export interface NotificationPrefs {
   challenges: boolean;
   /** When your partner starts a challenge. */
   partner_challenges: boolean;
+  /** Ideas for a challenge the app thinks would suit you two, as a card and a gentle ping. */
+  challenge_ideas: boolean;
   /** When your partner asks for prayer, or prays for what you asked. */
   prayer_requests: boolean;
   /** When your partner answers today's question. */
@@ -430,6 +495,10 @@ export type NotificationKind =
   | "goal_crossing"
   | "challenge"
   | "challenge_started"
+  | "challenge_idea"
+  | "challenge_proposed"
+  | "challenge_accepted"
+  | "challenge_declined"
   | "prayer_answered"
   | "both_prayed"
   | "both_marked"

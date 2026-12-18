@@ -334,6 +334,34 @@ func ForWritten(c WrittenCandidate, now time.Time) (Notification, bool) {
 			Path:  "/together/challenges/" + c.ItemID.String(),
 			Tag:   KindChallengeStarted,
 		}
+	case KindChallengeProposed:
+		// The other partner took one of the app's ideas for the two of them
+		// and is asking. Same switch as a partner starting one.
+		wanted = c.Prefs.PartnerChallenges
+		message = push.Message{
+			Title: c.AuthorName + " wants to try “" + c.Subject + "”",
+			Body:  fmt.Sprintf("%d days. Tap to say yes or not now.", c.Days),
+			Path:  "/together/challenges/" + c.ItemID.String(),
+			Tag:   KindChallengeProposed,
+		}
+	case KindChallengeAccepted:
+		// The answer, back to whoever asked. Inbox only (InboxOnly): they
+		// will see it next time they look, which is soon enough.
+		wanted = c.Prefs.PartnerChallenges
+		message = push.Message{
+			Title: c.AuthorName + " said yes to “" + c.Subject + "”",
+			Body:  challengeStartedBody(c, now),
+			Path:  "/together/challenges/" + c.ItemID.String(),
+			Tag:   KindChallengeAccepted,
+		}
+	case KindChallengeDeclined:
+		wanted = c.Prefs.PartnerChallenges
+		message = push.Message{
+			Title: c.AuthorName + " said not now to “" + c.Subject + "”",
+			Body:  "Maybe another time.",
+			Path:  "/together/challenges/" + c.ItemID.String(),
+			Tag:   KindChallengeDeclined,
+		}
 	case KindLetter:
 		// That a letter waits, and when it opens — never a word of it. Rides
 		// on the notes switch: it is the same kind of news.
@@ -527,6 +555,41 @@ func ForChallenges(cs []ChallengeCandidate, now time.Time) []Notification {
 	return out
 }
 
+// IdeaCandidate is one person, and an idea the app has just had for their
+// couple that they have not waved away.
+type IdeaCandidate struct {
+	UserID       uuid.UUID
+	SuggestionID uuid.UUID
+	Title        string
+	CreatedAt    time.Time
+	Prefs        Preferences
+}
+
+// ideaPingWindow is how long after an idea arrives it may still be
+// announced. An idea is perishable: one held back (quiet hours, the cap, a
+// push too recently) is simply never announced, and the card is still in the
+// app. The window only covers a pass that failed and is tried again.
+const ideaPingWindow = 30 * time.Minute
+
+// ForIdea is the gentle "an idea for you two", once per idea per person,
+// naming the idea and nothing else.
+func ForIdea(c IdeaCandidate, now time.Time) (Notification, bool) {
+	if !c.Prefs.ChallengeIdeas || now.Before(c.CreatedAt) || !now.Before(c.CreatedAt.Add(ideaPingWindow)) {
+		return Notification{}, false
+	}
+	return Notification{
+		UserID: c.UserID,
+		Kind:   KindChallengeIdea,
+		Key:    c.SuggestionID.String(),
+		Message: push.Message{
+			Title: "An idea for you two",
+			Body:  c.Title,
+			Path:  "/",
+			Tag:   KindChallengeIdea,
+		},
+	}, true
+}
+
 // statusDraft mirrors the prayers module's value without importing it — one
 // string is cheaper to own than a cross-module dependency.
 type weekStatus string
@@ -588,6 +651,8 @@ type WrittenCandidate struct {
 	Timezone string
 	StartsOn time.Time
 	Mine     bool
+	// For a challenge: how many days it has.
+	Days int
 }
 
 // WorkerRepository is what the worker needs of storage.
@@ -602,6 +667,7 @@ type WorkerRepository interface {
 	MemoriesOnThisDay(ctx context.Context) ([]MemoryAnniversaryCandidate, error)
 	EndedEvents(ctx context.Context, now time.Time) ([]EventCandidate, error)
 	GoalsJustMovedOn(ctx context.Context, since time.Time) ([]GoalCrossingCandidate, error)
+	FreshIdeas(ctx context.Context, since, now time.Time) ([]IdeaCandidate, error)
 	BudgetFor(ctx context.Context, userID uuid.UUID, now time.Time) (Budget, error)
 	ClaimSend(ctx context.Context, userID uuid.UUID, kind, key string, at time.Time) (bool, error)
 	ReleaseSend(ctx context.Context, userID uuid.UUID, kind, key string) error
@@ -620,12 +686,22 @@ const pokeTimeout = 60 * time.Second
 // without either of them needing to know how the worker is put together.
 type Poker interface{ Poke() }
 
+// Chore is another module's scheduled work that rides on the worker's pass,
+// so a deployment with nothing but a cron tick still runs it, and runs it
+// just before the notifications it may give rise to are decided. Run does
+// whatever is due as of now and says when it next will have something to do
+// (zero: nothing foreseen), so a quiet tick can stay quiet until then.
+type Chore interface {
+	Run(ctx context.Context, now time.Time) (next time.Time, err error)
+}
+
 // Worker decides who to tell what, and tells them.
 type Worker struct {
 	repo   WorkerRepository
 	sender push.Sender
 	now    func() time.Time
 	log    *slog.Logger
+	chores []Chore
 
 	// running makes one pass exclusive — the cron endpoint and Poke both go
 	// through TryTick, so a pass either drives can never overlap the
@@ -661,6 +737,27 @@ type Worker struct {
 
 func NewWorker(repo WorkerRepository, sender push.Sender, now func() time.Time, log *slog.Logger) *Worker {
 	return &Worker{repo: repo, sender: sender, now: now, log: log}
+}
+
+// AddChore runs c at the start of every pass from now on. Set up before the
+// worker is first driven; it is not safe to add one while a pass runs.
+func (w *Worker) AddChore(c Chore) {
+	w.chores = append(w.chores, c)
+}
+
+// runChores gives each chore its turn. One that fails is logged and left to
+// the next pass: a chore going wrong must never cost anybody a notification.
+func (w *Worker) runChores(ctx context.Context, now time.Time, looked *seen) {
+	for _, c := range w.chores {
+		next, err := c.Run(ctx, now)
+		if err != nil {
+			w.log.Error("a scheduled chore failed", "error", err)
+			continue
+		}
+		if !next.IsZero() {
+			looked.chores = append(looked.chores, next)
+		}
+	}
 }
 
 // TryTick runs one pass if nothing else is already running one, reporting
@@ -856,6 +953,8 @@ func (w *Worker) Tick(ctx context.Context) (int, error) {
 }
 
 func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, error) {
+	w.runChores(ctx, now, looked)
+
 	candidates, err := w.repo.CurrentWeekCandidates(ctx, now)
 	if err != nil {
 		return 0, err
@@ -976,6 +1075,18 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 		}
 	}
 
+	// Last, on purpose: an idea keeps quiet after any other push, and one
+	// sent earlier in this same pass counts.
+	ideas, err := w.repo.FreshIdeas(ctx, now.Add(-ideaPingWindow), now)
+	if err != nil {
+		return 0, err
+	}
+	for _, c := range ideas {
+		if n, ok := ForIdea(c, now); ok {
+			due = append(due, n)
+		}
+	}
+
 	// One budget per person per tick, so a tick cannot spend more than a day
 	// allows by asking the database the same question repeatedly.
 	budgets := map[uuid.UUID]Budget{}
@@ -984,6 +1095,16 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 	for _, n := range due {
 		if ctx.Err() != nil {
 			return sent, ctx.Err()
+		}
+
+		// Written down for them to find, never pushed, so no budget applies
+		// and nothing is spent from one.
+		if InboxOnly(n.Kind) {
+			if _, err := w.deliver(ctx, n, now); err != nil {
+				w.log.Error("recording a notification", "kind", n.Kind, "user", n.UserID, "error", err)
+				looked.retry = true
+			}
+			continue
 		}
 
 		budget, known := budgets[n.UserID]
@@ -1022,6 +1143,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 		if ok {
 			sent++
 			budget.SentToday++
+			budget.LastSentAt = now
 			budgets[n.UserID] = budget
 		}
 	}

@@ -43,6 +43,9 @@ type Repository interface {
 	// SetReflection saves, or with "" removes, one person's reflection on a
 	// challenge that is over.
 	SetReflection(ctx context.Context, coupleID, userID, id uuid.UUID, text string, at time.Time) error
+	// Respond is the answer to a proposal, from the partner it was proposed
+	// to: accept makes it active, otherwise it is declined.
+	Respond(ctx context.Context, coupleID, userID, id uuid.UUID, accept bool, now time.Time) error
 }
 
 type Couples interface {
@@ -171,6 +174,7 @@ func (s *Service) Start(ctx context.Context, userID uuid.UUID, in StartInput) (V
 	}
 
 	var t Template
+	spec := Spec{}
 	if in.Again != "" {
 		if in.Template != "" || in.Custom != nil {
 			return Viewer{}, apperr.Validation(map[string]string{"again": "Choose one of ours, write your own, or do one again."})
@@ -192,6 +196,8 @@ func (s *Service) Start(ctx context.Context, userID uuid.UUID, in StartInput) (V
 		if in.Kind == "" && before.Kind == KindMine && before.CreatedBy == userID {
 			kind = KindMine
 		}
+		// The same shape again: what it counted, and how much made a day.
+		spec.Category, spec.Measure, spec.Unit, spec.DailyTarget = before.Category, before.Measure, before.Unit, before.DailyTarget
 	} else {
 		t, err = templateFor(in)
 		if err != nil {
@@ -199,7 +205,8 @@ func (s *Service) Start(ctx context.Context, userID uuid.UUID, in StartInput) (V
 		}
 	}
 
-	id, err := s.repo.Start(ctx, coupleID, userID, Spec{Template: t, Kind: kind, StartedOn: startedOn}, s.now())
+	spec.Template, spec.Kind, spec.StartedOn = t, kind, startedOn
+	id, err := s.repo.Start(ctx, coupleID, userID, spec, s.now())
 	if err != nil {
 		return Viewer{}, err
 	}
@@ -222,14 +229,22 @@ func templateFor(in StartInput) (Template, error) {
 // a mark, a note, or both. Days open on the calendar, one a day, but a day
 // already open stays open.
 func (s *Service) Mark(ctx context.Context, userID, id uuid.UUID, n int, done, skipped *bool, note *string) (Viewer, error) {
+	return s.MarkValue(ctx, userID, id, n, done, skipped, note, nil)
+}
+
+// MarkValue is Mark with the day's number on a count or log challenge, which
+// decides the mark by itself (ReadEntry).
+func (s *Service) MarkValue(ctx context.Context, userID, id uuid.UUID, n int, done, skipped *bool, note *string, value *float64) (Viewer, error) {
 	coupleID, err := s.couples.CoupleFor(ctx, userID)
 	if err != nil {
 		return Viewer{}, err
 	}
 
-	entry, err := ValidateEntry(done, skipped, note)
-	if err != nil {
-		return Viewer{}, err
+	if value == nil {
+		// Refused before any read when it could never be right.
+		if _, err := ValidateEntry(done, skipped, note); err != nil {
+			return Viewer{}, err
+		}
 	}
 
 	c, err := s.repo.Get(ctx, coupleID, id, s.now())
@@ -241,7 +256,11 @@ func (s *Service) Mark(ctx context.Context, userID, id uuid.UUID, n int, done, s
 		return Viewer{}, ErrNoSuchChallenge
 	}
 	if c.Status != StatusActive {
-		return Viewer{}, ErrOver
+		return Viewer{}, c.notGoing()
+	}
+	entry, err := ReadEntry(c, done, skipped, note, value)
+	if err != nil {
+		return Viewer{}, err
 	}
 	if n < 1 || n > len(c.Days) {
 		return Viewer{}, ErrUnknownDay

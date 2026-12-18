@@ -13,7 +13,7 @@ import "time"
 // have left a rule that can never fire for somebody to later believe.
 func Perishable(kind string) bool {
 	switch kind {
-	case KindChallenge, KindPrayerRequest, KindQuestionAnswered:
+	case KindChallenge, KindPrayerRequest, KindQuestionAnswered, KindChallengeIdea:
 		return true
 	default:
 		return false
@@ -37,6 +37,26 @@ func AskedFor(kind string) bool {
 		return false
 	}
 }
+
+// InboxOnly reports whether a kind is written to the person's inbox and never
+// pushed. It is news they will see when they next look, not worth a buzz, so
+// it is outside the budget altogether and never counts towards it.
+func InboxOnly(kind string) bool {
+	switch kind {
+	case KindChallengeAccepted, KindChallengeDeclined:
+		return true
+	default:
+		return false
+	}
+}
+
+// inboxOnlyKinds is InboxOnly as a list, for the queries that count pushes.
+var inboxOnlyKinds = []string{KindChallengeAccepted, KindChallengeDeclined}
+
+// ideaQuietGap is how long after any push an idea keeps quiet. An idea is the
+// one notification nobody is waiting for, so it never lands on top of
+// another; it is simply not sent, and the card is still there in the app.
+const ideaQuietGap = 3 * time.Hour
 
 // Quiet reports whether now falls inside a person's quiet hours, read in
 // their own zone. A window that wraps midnight is the normal case.

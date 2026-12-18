@@ -142,26 +142,33 @@ func (r *PostgresRepository) BothPrayedWeeks(ctx context.Context, now, since tim
 }
 
 // BudgetFor is everything the gate needs about one person: their quiet
-// hours, their cap, and how much of today they have already had. Counted
-// from midnight where they are, not where the server is.
+// hours, their cap, how much of today they have already had, and when they
+// last had anything. Counted from midnight where they are, not where the
+// server is. Inbox-only kinds were never pushed, so they count for neither.
 func (r *PostgresRepository) BudgetFor(ctx context.Context, userID uuid.UUID, now time.Time) (Budget, error) {
 	var b Budget
+	var last *time.Time
 	err := r.db.Q(ctx).QueryRow(ctx, `
 		SELECT COALESCE(to_char(p.quiet_from, 'HH24:MI'), ''),
 		       COALESCE(to_char(p.quiet_to, 'HH24:MI'), ''),
 		       COALESCE(p.daily_cap, $3),
 		       u.timezone,
 		       (SELECT count(*) FROM notification_sends s
-		         WHERE s.user_id = u.id
+		         WHERE s.user_id = u.id AND s.kind <> ALL ($4)
 		           AND s.sent_at >= date_trunc('day', ($2 AT TIME ZONE u.timezone))
-		                            AT TIME ZONE u.timezone)
+		                            AT TIME ZONE u.timezone),
+		       (SELECT max(s.sent_at) FROM notification_sends s
+		         WHERE s.user_id = u.id AND s.kind <> ALL ($4))
 		FROM users u
 		LEFT JOIN notification_preferences p ON p.user_id = u.id
 		WHERE u.id = $1
-	`, userID, now, defaultDailyCap).Scan(
-		&b.Prefs.QuietFrom, &b.Prefs.QuietTo, &b.Prefs.DailyCap, &b.Timezone, &b.SentToday)
+	`, userID, now, defaultDailyCap, inboxOnlyKinds).Scan(
+		&b.Prefs.QuietFrom, &b.Prefs.QuietTo, &b.Prefs.DailyCap, &b.Timezone, &b.SentToday, &last)
 	if err != nil {
 		return Budget{}, fmt.Errorf("reading a notification budget: %w", err)
+	}
+	if last != nil {
+		b.LastSentAt = *last
 	}
 	return b, nil
 }

@@ -176,6 +176,7 @@ type fakeRepo struct {
 	onThisDay  []MemoryAnniversaryCandidate
 	ended      []EventCandidate
 	moved      []GoalCrossingCandidate
+	ideas      []IdeaCandidate
 	// Zero means an unconfigured person, who gets the defaults.
 	budget   Budget
 	subs     []Subscription
@@ -222,6 +223,9 @@ func (f *fakeRepo) EndedEvents(context.Context, time.Time) ([]EventCandidate, er
 }
 func (f *fakeRepo) MemoriesOnThisDay(context.Context) ([]MemoryAnniversaryCandidate, error) {
 	return f.onThisDay, nil
+}
+func (f *fakeRepo) FreshIdeas(context.Context, time.Time, time.Time) ([]IdeaCandidate, error) {
+	return f.ideas, nil
 }
 func (f *fakeRepo) BudgetFor(_ context.Context, _ uuid.UUID, _ time.Time) (Budget, error) {
 	return f.budget, nil

@@ -64,6 +64,7 @@ type prefsDTO struct {
 	DailyQuestion        bool   `json:"daily_question"`
 	DefaultEventReminder string `json:"default_event_reminder"`
 	Nudges               bool   `json:"nudges"`
+	ChallengeIdeas       bool   `json:"challenge_ideas"`
 }
 
 func toDTO(p Preferences) prefsDTO {
@@ -92,6 +93,7 @@ func toDTO(p Preferences) prefsDTO {
 		DailyQuestion:        p.DailyQuestion,
 		DefaultEventReminder: p.DefaultEventReminder,
 		Nudges:               p.Nudges,
+		ChallengeIdeas:       p.ChallengeIdeas,
 	}
 }
 
@@ -121,6 +123,7 @@ type patchRequest struct {
 	DailyQuestion        *bool   `json:"daily_question"`
 	DefaultEventReminder *string `json:"default_event_reminder"`
 	Nudges               *bool   `json:"nudges"`
+	ChallengeIdeas       *bool   `json:"challenge_ideas"`
 }
 
 // The browser's own PushSubscription.toJSON(), posted as it comes.

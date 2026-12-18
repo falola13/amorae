@@ -26,6 +26,7 @@ import {
   overLabel,
   runningKeys,
 } from "../challenges";
+import { IdeaEntry } from "./idea-entry";
 import { StartChallengeSheet } from "./start-challenge-sheet";
 
 /** The challenges you have finished or ended, newest first. Nothing when there are none. */
@@ -109,6 +110,11 @@ export function ChallengeLibrary({ onBack }: { onBack?: () => void }) {
               {full ? <Para className="mt-2 text-plum">{TOO_MANY}</Para> : null}
             </div>
 
+            {/* First, not after every template: an idea made for the two of
+                them is the most personal thing on this page. */}
+            <div className="mt-5">
+              <IdeaEntry />
+            </div>
             {groupTemplates(all, season).map((g) => (
               <section key={g.category} className="mt-6 flex flex-col">
                 <Micro>{g.label}</Micro>
@@ -139,7 +145,7 @@ export function ChallengeLibrary({ onBack }: { onBack?: () => void }) {
               href={routes.challengeNew}
               aria-disabled={full}
               tabIndex={full ? -1 : undefined}
-              className={`press mt-6 flex min-h-[62px] items-center gap-3.5 border-y border-line text-ink no-underline ${full ? "pointer-events-none opacity-55" : ""}`}
+              className={`press flex min-h-[62px] items-center gap-3.5 border-b border-line text-ink no-underline ${full ? "pointer-events-none opacity-55" : ""}`}
             >
               <Icon name="plus" size={22} className="text-stone" />
               <span className="flex grow flex-col">

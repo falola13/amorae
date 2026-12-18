@@ -5,6 +5,7 @@ package challenges
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -34,6 +35,12 @@ var (
 	ErrBegun = apperr.Conflict("challenge_begun", "It’s already begun — the start can’t move now.")
 	// Together to just-me only while the other partner has not joined in.
 	ErrKindLocked = apperr.Conflict("challenge_kind_locked", "Your partner has already joined in.")
+	// Proposed and not yet answered: nothing to mark or change until it is.
+	ErrAwaitingAnswer = apperr.Conflict("challenge_proposed", "This one is waiting for a yes from your partner.")
+	// More proposals waiting than MaxProposed.
+	ErrTooManyProposed = apperr.Conflict("too_many_proposed", "Two are already waiting for an answer — let those be settled first.")
+	// Only the partner it was proposed to answers it, and only while it waits.
+	ErrNotYoursToAnswer = apperr.Conflict("challenge_not_yours_to_answer", "That one isn’t waiting on you.")
 )
 
 // ErrDayHasMarks is the refusal to drop a day somebody has marked or written
@@ -59,7 +66,30 @@ const (
 	StatusActive   Status = "active"
 	StatusFinished Status = "finished"
 	StatusEnded    Status = "ended"
+	// Proposed is a together challenge one partner took from an idea and the
+	// other has not yet said yes to; declined is one they said not now to.
+	// Neither counts towards MaxActive.
+	StatusProposed Status = "proposed"
+	StatusDeclined Status = "declined"
 )
+
+// MaxProposed is how many proposals a couple can have waiting at once.
+const MaxProposed = 2
+
+// Measure is what marking a day means. Check is done or skipped; count is a
+// number to reach each day (done once it reaches DailyTarget); log is a
+// number simply written down (done once there is one).
+type Measure string
+
+const (
+	MeasureCheck Measure = "check"
+	MeasureCount Measure = "count"
+	MeasureLog   Measure = "log"
+)
+
+// MaxValue is the largest number a day can record: enough for any amount
+// saved in naira, small enough that a typo of six extra zeros is refused.
+const MaxValue = 10_000_000
 
 // Kind is whose a challenge is. "together" is for both of them; "mine" is one
 // person's own — the other can read it, not touch it.
@@ -113,9 +143,17 @@ type Challenge struct {
 	// always agree on it.
 	Today   time.Time
 	EndedAt *time.Time
-	// Who started it; the zero id once that person is gone.
+	// Who started it, or proposed it; the zero id once that person is gone.
 	CreatedBy uuid.UUID
-	Days      []Day
+	// Whether it began as one of the app's ideas.
+	AI       bool
+	Category string
+	Measure  Measure
+	// What the number counts; "" for a check.
+	Unit string
+	// The number a count day is done at; nil for anything else.
+	DailyTarget *float64
+	Days        []Day
 	// What each of them wrote once it was over.
 	Reflections map[uuid.UUID]string
 }
@@ -150,6 +188,15 @@ func (c Challenge) MayTouch(userID uuid.UUID) bool {
 	return c.Kind != KindMine || (c.CreatedBy != uuid.Nil && c.CreatedBy == userID)
 }
 
+// notGoing is the refusal for writing to a challenge that is not active: one
+// still waiting for an answer says so, anything else is over.
+func (c Challenge) notGoing() error {
+	if c.Status == StatusProposed {
+		return ErrAwaitingAnswer
+	}
+	return ErrOver
+}
+
 // anyoneElseMarked is whether somebody other than this person has a mark or
 // a note on any day.
 func (c Challenge) anyoneElseMarked(userID uuid.UUID) bool {
@@ -182,6 +229,9 @@ type Summary struct {
 	Title       string
 	Status      Status
 	Kind        Kind
+	AI          bool
+	Category    string
+	Measure     Measure
 	CreatedBy   uuid.UUID
 	StartedOn   time.Time
 	EndedAt     *time.Time
@@ -198,6 +248,8 @@ type Day struct {
 	Marks map[uuid.UUID]Mark
 	// Each person's own words on the day; absent means none.
 	Notes map[uuid.UUID]string
+	// Each person's number for the day, on a count or log challenge.
+	Values map[uuid.UUID]float64
 }
 
 func (d Day) MarkFor(userID uuid.UUID) (Mark, bool) {
@@ -440,6 +492,21 @@ var templates = []Template{
 
 func Templates() []Template { return templates }
 
+// CategoryOf files a library challenge under one of the idea categories, so
+// the history an idea is chosen from can tell a psalm from a date night. One
+// the couple wrote themselves says nothing about what it is: "other".
+func CategoryOf(t Template) string {
+	switch t.Category {
+	case CategoryConnection:
+		return IdeaConnection
+	case CategoryFaith, CategorySeason:
+		return IdeaFaith
+	case CategoryService:
+		return IdeaKindness
+	}
+	return IdeaOther
+}
+
 func TemplateByKey(key string) (Template, error) {
 	for _, t := range templates {
 		if t.Key == key {
@@ -514,6 +581,10 @@ type Entry struct {
 	ClearMark bool
 	// nil leaves the note alone; "" clears it.
 	Note *string
+	// SetValue with Value writes the day's number; SetValue with a nil Value
+	// takes it away.
+	SetValue bool
+	Value    *float64
 }
 
 // ValidateEntry reads a day request. It needs at least one of done, skipped
@@ -535,6 +606,46 @@ func ValidateEntry(done, skipped *bool, note *string) (Entry, error) {
 		return Entry{}, err
 	}
 	e.Mark, e.SetMark, e.ClearMark = mark, marked, !marked
+	return e, nil
+}
+
+// ReadEntry is ValidateEntry for a day of this challenge, with the number
+// count and log challenges record. A number decides the mark by itself: on a
+// count day it is done once it reaches the target and unmarked below it; on a
+// log day any number is done. Taking a mark back on a count or log day takes
+// its number with it, so "not done" never keeps a figure that said otherwise.
+func ReadEntry(c Challenge, done, skipped *bool, note *string, value *float64) (Entry, error) {
+	if value == nil {
+		e, err := ValidateEntry(done, skipped, note)
+		if err != nil {
+			return Entry{}, err
+		}
+		if e.ClearMark && c.Measure != MeasureCheck && c.Measure != "" {
+			e.SetValue = true
+		}
+		return e, nil
+	}
+	if c.Measure == MeasureCheck || c.Measure == "" {
+		return Entry{}, apperr.Validation(map[string]string{"value": "This one is done or skipped, not counted."})
+	}
+	v := *value
+	if v < 0 || v > MaxValue || math.IsNaN(v) {
+		return Entry{}, apperr.Validation(map[string]string{"value": "Use a number from 0 to 10,000,000."})
+	}
+	var e Entry
+	if note != nil {
+		ne, err := ValidateEntry(nil, nil, note)
+		if err != nil {
+			return Entry{}, err
+		}
+		e.Note = ne.Note
+	}
+	e.SetValue, e.Value = true, &v
+	if c.Measure == MeasureCount && (c.DailyTarget == nil || v < *c.DailyTarget) {
+		e.ClearMark = true
+	} else {
+		e.Mark, e.SetMark = MarkDone, true
+	}
 	return e, nil
 }
 
@@ -609,7 +720,7 @@ func (c Challenge) CheckEdit(me uuid.UUID, e Edit) (Edit, error) {
 		return Edit{}, ErrNoSuchChallenge
 	}
 	if c.Status != StatusActive {
-		return Edit{}, ErrOver
+		return Edit{}, c.notGoing()
 	}
 	if e.Title != nil && *e.Title == c.Title {
 		e.Title = nil
@@ -664,7 +775,7 @@ func (c Challenge) CheckPlan(me uuid.UUID, prompts []string) error {
 		return ErrNoSuchChallenge
 	}
 	if c.Status != StatusActive {
-		return ErrOver
+		return c.notGoing()
 	}
 	for _, d := range c.Days {
 		if d.N > len(prompts) && (len(d.Marks) > 0 || len(d.Notes) > 0) {

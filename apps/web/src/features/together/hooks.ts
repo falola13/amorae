@@ -16,6 +16,8 @@ export const useGoal = (id: string) =>
   useQuery({ queryKey: keys.goal(id), queryFn: () => api.goal(id), enabled: !!id });
 export const useActiveChallenges = () =>
   useQuery({ queryKey: keys.challengeActive, queryFn: api.challengeActive });
+export const useChallengeSuggestion = () =>
+  useQuery({ queryKey: keys.challengeSuggestion, queryFn: api.suggestionCurrent });
 export const useChallengeById = (id: string) =>
   useQuery({
     queryKey: keys.challengeById(id),
@@ -50,6 +52,11 @@ export const useChallengePlan = () => useWrite(w.challengePlan);
 export const useLeaveChallenge = () => useWrite(w.leaveChallenge);
 export const useChallengeDay = () => useWrite(w.challengeDay);
 export const useChallengeReflection = () => useWrite(w.challengeReflection);
+export const useAskForIdea = () => useWrite(w.askForIdea);
+export const useTweakIdea = () => useWrite(w.tweakIdea);
+export const useAcceptIdea = () => useWrite(w.acceptIdea);
+export const useDismissIdea = () => useWrite(w.dismissIdea);
+export const useRespondToChallenge = () => useWrite(w.respondToChallenge);
 export const useAddJournal = () => useWrite(w.addJournal);
 export const useUpdateJournal = () => useWrite(w.updateJournal);
 export const useDeleteJournal = () => useWrite(w.deleteJournal);

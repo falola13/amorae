@@ -20,7 +20,6 @@ import { useCouple } from "@/features/couple/hooks";
 import {
   MAX_CUSTOM_LINE,
   applyLine,
-  isOver,
   isScheduled,
   planChanged,
   planFromText,
@@ -54,7 +53,7 @@ export default function EditChallengePage() {
       }
     >
       {(c) =>
-        c.can_edit && !isOver(c.status) ? (
+        c.can_edit && c.status === "active" ? (
           <EditForm key={c.id} c={c} />
         ) : (
           <>

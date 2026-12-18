@@ -140,6 +140,15 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	challengesRepo := challenges.NewPostgresRepository(db)
 	challengesSvc := challenges.NewService(challengesRepo, togetherCouples, now, notificationsWorker)
 
+	// Challenge ideas: written by the same Groq account as the guess judge
+	// below, and asked for both on demand and now and then on the worker's
+	// pass (a chore, so the cron tick drives it too).
+	ideaModel := challenges.IdeaModel(cfg.GroqAPIKey, cfg.GroqModel, cfg.AppEnv, log)
+	ideas := challenges.NewIdeas(challengesRepo, togetherCouples, ideaModel, now, notificationsWorker, log, nil)
+	if ideaModel != nil {
+		notificationsWorker.AddChore(ideas)
+	}
+
 	milestonesRepo := milestones.NewPostgresRepository(db)
 	milestonesSvc := milestones.NewService(milestonesRepo, togetherCouples, now)
 
@@ -209,7 +218,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	}
 	eventsHandler := events.NewHandler(eventsSvc)
 	goalsHandler := goals.NewHandler(goalsSvc)
-	challengesHandler := challenges.NewHandler(challengesSvc, togetherCouples)
+	challengesHandler := challenges.NewHandler(challengesSvc, togetherCouples).WithIdeas(ideas)
 	milestonesHandler := milestones.NewHandler(milestonesSvc)
 	memoriesHandler := memories.NewHandler(memoriesSvc)
 	journalHandler := journal.NewHandler(journalSvc)

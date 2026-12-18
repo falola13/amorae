@@ -65,6 +65,9 @@ type Preferences struct {
 	QuietTo   string
 	// Most notifications in one local day. 0 means no limit.
 	DailyCap int
+	// Whether the app's challenge ideas are announced to this person, and
+	// pop up for them. On by default.
+	ChallengeIdeas bool
 }
 
 // Defaults are what someone gets before ever opening the screen. Goals and
@@ -94,6 +97,7 @@ func Defaults() Preferences {
 		QuietFrom:            "22:00",
 		QuietTo:              "07:00",
 		DailyCap:             defaultDailyCap,
+		ChallengeIdeas:       true,
 	}
 }
 
@@ -133,6 +137,7 @@ type Patch struct {
 	DailyQuestion        *bool
 	DefaultEventReminder *string
 	Nudges               *bool
+	ChallengeIdeas       *bool
 }
 
 var clockTime = regexp.MustCompile(`^([01][0-9]|2[0-3]):[0-5][0-9]$`)
@@ -176,6 +181,7 @@ func (p Preferences) Apply(patch Patch) (Preferences, error) {
 	setBool(&p.PrayerRequests, patch.PrayerRequests)
 	setBool(&p.DailyQuestion, patch.DailyQuestion)
 	setBool(&p.Nudges, patch.Nudges)
+	setBool(&p.ChallengeIdeas, patch.ChallengeIdeas)
 
 	if patch.QuietFrom != nil || patch.QuietTo != nil {
 		from, to := p.QuietFrom, p.QuietTo
@@ -407,6 +413,13 @@ const (
 	KindPrayedForYou = "prayed_for_you"
 	// Your partner answered today's question; yours is still to write.
 	KindQuestionAnswered = "question_answered"
+	// The app has an idea for a challenge, told to each of them.
+	KindChallengeIdea = "challenge_idea"
+	// One partner took an idea for the two of them and asks the other.
+	KindChallengeProposed = "challenge_proposed"
+	// The answer to that, told back to whoever asked — in the inbox only.
+	KindChallengeAccepted = "challenge_accepted"
+	KindChallengeDeclined = "challenge_declined"
 )
 
 // AllKinds is every kind there is. A kind missing from here is a kind no
@@ -418,7 +431,8 @@ var AllKinds = []string{
 	KindPrayerAnswered, KindBothPrayed, KindBothMarked, KindMemoryOnThisDay,
 	KindEventOver, KindGoalCrossing, KindEventAdded, KindNudge, KindChallengeStarted,
 	KindLetter, KindPrayerRequest, KindPrayedForYou,
-	KindQuestionAnswered,
+	KindQuestionAnswered, KindChallengeIdea, KindChallengeProposed,
+	KindChallengeAccepted, KindChallengeDeclined,
 }
 
 // OccursOn reports whether a date recurs on the given day (same month and

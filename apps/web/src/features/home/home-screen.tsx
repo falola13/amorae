@@ -35,7 +35,9 @@ import { goalNothingYet } from "@/features/together/goals";
 import { homeChallengeRows } from "@/features/together/challenges";
 import { OnThisDay } from "./on-this-day";
 import { TodaysPrayer } from "./todays-prayer";
-import { QuestionCard, QuestionNotice } from "./question-card";
+import { QuestionCard } from "./question-card";
+import { HomeIdea } from "./home-idea";
+import { HomeNotice } from "./home-notice";
 import { eventPhase, nowLabel } from "@/features/together/events";
 import {
   useActiveChallenges,
@@ -256,10 +258,12 @@ export function HomeScreen() {
             />
           </div>
         </div>
-        {/* When today's question is waiting on you, say so before anything else. */}
-        {alone ? null : <QuestionNotice partner={partner} />}
+        {/* When something is waiting on you, say so before anything else: one notice, the most important. */}
+        {alone ? null : <HomeNotice partner={partner} meId={me.id} />}
         {season ? <SeasonCountdown season={season} /> : null}
       </div>
+      {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
+      {alone ? null : <HomeIdea partner={partner} />}
 
       {photoFailed ? (
         <div className="mt-3 flex flex-col gap-1.5">

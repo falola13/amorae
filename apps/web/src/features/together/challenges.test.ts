@@ -6,6 +6,9 @@ import {
   atLimit,
   cheerOn,
   isMarkable,
+  isOver,
+  needsMyAnswer,
+  proposedToMe,
   ownerLabel,
   planChanged,
   planFromText,
@@ -348,5 +351,25 @@ describe("starting", () => {
     expect(startConfirm("together", undefined)).toBe("Day 1 opens today for both of you.");
     expect(startConfirm("mine", undefined)).toBe("Day 1 opens today — just for you.");
     expect(startConfirm("together", "2026-10-05")).toBe("Day 1 opens Monday 5 October.");
+  });
+});
+
+describe("proposed challenges", () => {
+  const mk = (status: Challenge["status"], by: string | null): Challenge =>
+    ({ ...({} as Challenge), id: status + (by ?? ""), status, created_by: by }) as Challenge;
+  it("is waiting on you only when your partner proposed it", () => {
+    expect(needsMyAnswer(mk("proposed", "ben"), "ada")).toBe(true);
+    expect(needsMyAnswer(mk("proposed", "ada"), "ada")).toBe(false);
+    expect(needsMyAnswer(mk("active", "ben"), "ada")).toBe(false);
+  });
+  it("picks the first proposal waiting on you", () => {
+    const list = [mk("active", "ben"), mk("proposed", "ada"), mk("proposed", "ben")];
+    expect(proposedToMe(list, "ada")?.id).toBe("proposedben");
+    expect(proposedToMe(undefined, "ada")).toBeUndefined();
+  });
+  it("does not treat proposed or declined as over", () => {
+    expect(isOver("proposed")).toBe(false);
+    expect(isOver("declined")).toBe(false);
+    expect(isOver("ended")).toBe(true);
   });
 });

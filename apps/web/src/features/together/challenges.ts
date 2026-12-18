@@ -147,8 +147,13 @@ export const runningKeys = (list: readonly Challenge[] | undefined): Set<string>
   );
 
 /** The Together hub's line for challenges. */
-export function challengesLine(list: readonly Challenge[]): string {
-  if (list.length === 0) return "Something short, together";
+export function challengesLine(all: readonly Challenge[]): string {
+  // A proposal waiting on an answer is not running yet.
+  const list = all.filter((c) => c.status === "active");
+  if (list.length === 0)
+    return all.some((c) => c.status === "proposed")
+      ? "An idea is waiting for a yes"
+      : "Something short, together";
   if (list.length === 1)
     return isScheduled(list[0])
       ? `${list[0].title}, ${startsLabel(list[0]).toLowerCase()}`
@@ -162,7 +167,24 @@ export const doneCount = (c: Challenge): { mine: number; partner: number } => ({
   partner: c.days.filter((d) => d.partner_done).length,
 });
 
-export const isOver = (status: ChallengeStatus): boolean => status !== "active";
+/** Finished or ended: the story is closed. A proposed or declined one is not "over" in that sense. */
+export const isOver = (status: ChallengeStatus): boolean =>
+  status === "finished" || status === "ended";
+
+/** Proposed by one of you and not yet answered by the other. */
+export const isProposed = (c: Pick<Challenge, "status">): boolean => c.status === "proposed";
+
+/** A proposal waiting for you: your partner made it, so the answer is yours. */
+export const needsMyAnswer = (
+  c: Pick<Challenge, "status" | "created_by">,
+  meId?: string,
+): boolean => c.status === "proposed" && Boolean(meId) && c.created_by !== meId;
+
+/** The first proposal waiting on you, for the notice at the top of Home. */
+export const proposedToMe = (
+  list: readonly Challenge[] | undefined,
+  meId: string | undefined,
+): Challenge | undefined => (list ?? []).find((c) => needsMyAnswer(c, meId));
 
 export const overLabel = (status: ChallengeStatus): string =>
   status === "ended" ? "Ended early" : "Finished together";

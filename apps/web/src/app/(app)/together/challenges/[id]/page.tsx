@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 
 import { useCouple } from "@/features/couple/hooks";
 import { ChallengeActive } from "@/features/together/components/challenge-active";
+import { ChallengeProposed } from "@/features/together/components/challenge-proposed";
 import { ChallengeFinish } from "@/features/together/components/challenge-finish";
 import { atLimit, isOver } from "@/features/together/challenges";
 import { useActiveChallenges, useChallengeById } from "@/features/together/hooks";
@@ -30,7 +31,7 @@ export default function ChallengeDetail() {
         back="Challenges"
         backHref={routes.challenges}
         right={
-          ch.data?.can_edit && !isOver(ch.data.status) ? (
+          ch.data?.can_edit && ch.data.status === "active" ? (
             <Link
               href={routes.challengeEdit(ch.data.id)}
               className="press flex h-11 items-center px-3 text-[16px] font-medium text-plum no-underline"
@@ -52,6 +53,8 @@ export default function ChallengeDetail() {
         {(c) =>
           isOver(c.status) ? (
             <ChallengeFinish c={c} partner={partner} canStartAnother={roomToStart} />
+          ) : c.status === "proposed" || c.status === "declined" ? (
+            <ChallengeProposed c={c} partner={partner} meId={couple.data?.me.id} />
           ) : (
             <ChallengeActive c={c} partner={partner} />
           )

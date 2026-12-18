@@ -25,7 +25,8 @@ func NewPostgresRepository(db *database.DB) *PostgresRepository {
 // the most recently started of them.
 const latestQuery = `
 	SELECT ch.id, ch.couple_id, ch.template, ch.title, ch.status, ch.kind, ch.started_on,
-	       ($2 AT TIME ZONE c.timezone)::date, ch.ended_at, ch.created_by
+	       ($2 AT TIME ZONE c.timezone)::date, ch.ended_at, ch.created_by,
+	       ch.ai, ch.category, ch.measure, ch.unit, ch.daily_target
 	FROM challenges ch
 	JOIN couples c ON c.id = ch.couple_id
 	WHERE ch.couple_id = $1
@@ -35,7 +36,8 @@ const latestQuery = `
 
 const getQuery = `
 	SELECT ch.id, ch.couple_id, ch.template, ch.title, ch.status, ch.kind, ch.started_on,
-	       ($3 AT TIME ZONE c.timezone)::date, ch.ended_at, ch.created_by
+	       ($3 AT TIME ZONE c.timezone)::date, ch.ended_at, ch.created_by,
+	       ch.ai, ch.category, ch.measure, ch.unit, ch.daily_target
 	FROM challenges ch
 	JOIN couples c ON c.id = ch.couple_id
 	WHERE ch.couple_id = $1 AND ch.id = $2
@@ -49,11 +51,12 @@ func (r *PostgresRepository) Latest(ctx context.Context, coupleID uuid.UUID, now
 	return c, err
 }
 
-// Active reads each of the couple's active challenges, oldest started first.
-// At most MaxActive, so one read apiece is cheap enough.
+// Active reads each of the couple's active challenges, and the proposals
+// waiting for an answer, oldest first. At most MaxActive per person plus
+// MaxProposed, so one read apiece is cheap enough.
 func (r *PostgresRepository) Active(ctx context.Context, coupleID uuid.UUID, now time.Time) ([]Challenge, error) {
 	rows, err := r.db.Q(ctx).Query(ctx, `
-		SELECT id FROM challenges WHERE couple_id = $1 AND status = 'active' ORDER BY created_at, id
+		SELECT id FROM challenges WHERE couple_id = $1 AND status IN ('active', 'proposed') ORDER BY created_at, id
 	`, coupleID)
 	if err != nil {
 		return nil, fmt.Errorf("listing active challenges: %w", err)
@@ -98,7 +101,8 @@ func (r *PostgresRepository) load(ctx context.Context, query string, args ...any
 	var c Challenge
 	var createdBy *uuid.UUID
 	err := r.db.Q(ctx).QueryRow(ctx, query, args...).Scan(
-		&c.ID, &c.CoupleID, &c.Template, &c.Title, &c.Status, &c.Kind, &c.StartedOn, &c.Today, &c.EndedAt, &createdBy)
+		&c.ID, &c.CoupleID, &c.Template, &c.Title, &c.Status, &c.Kind, &c.StartedOn, &c.Today, &c.EndedAt, &createdBy,
+		&c.AI, &c.Category, &c.Measure, &c.Unit, &c.DailyTarget)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Challenge{}, err
 	}
@@ -124,6 +128,7 @@ func (r *PostgresRepository) load(ctx context.Context, query string, args ...any
 		}
 		d.Marks = map[uuid.UUID]Mark{}
 		d.Notes = map[uuid.UUID]string{}
+		d.Values = map[uuid.UUID]float64{}
 		at[d.ID] = len(c.Days)
 		c.Days = append(c.Days, d)
 	}
@@ -133,7 +138,7 @@ func (r *PostgresRepository) load(ctx context.Context, query string, args ...any
 	}
 
 	marks, err := r.db.Q(ctx).Query(ctx, `
-		SELECT p.day_id, p.user_id, p.mark, p.note
+		SELECT p.day_id, p.user_id, p.mark, p.note, p.value
 		FROM challenge_progress p
 		JOIN challenge_days d ON d.id = p.day_id
 		WHERE d.challenge_id = $1
@@ -147,7 +152,8 @@ func (r *PostgresRepository) load(ctx context.Context, query string, args ...any
 		var dayID, userID uuid.UUID
 		var mark *Mark
 		var note string
-		if err := marks.Scan(&dayID, &userID, &mark, &note); err != nil {
+		var value *float64
+		if err := marks.Scan(&dayID, &userID, &mark, &note, &value); err != nil {
 			return Challenge{}, fmt.Errorf("scanning challenge progress: %w", err)
 		}
 		if mark != nil {
@@ -155,6 +161,9 @@ func (r *PostgresRepository) load(ctx context.Context, query string, args ...any
 		}
 		if note != "" {
 			c.Days[at[dayID]].Notes[userID] = note
+		}
+		if value != nil {
+			c.Days[at[dayID]].Values[userID] = *value
 		}
 	}
 	if err := marks.Err(); err != nil {
@@ -185,10 +194,12 @@ func (r *PostgresRepository) load(ctx context.Context, query string, args ...any
 }
 
 // Past counts "done" from each side without needing to know who the partner
-// is: it is anyone else's, and a couple is two people.
+// is: it is anyone else's, and a couple is two people. A proposal that was
+// withdrawn or turned down never began, so it is not part of what they did.
 func (r *PostgresRepository) Past(ctx context.Context, coupleID, userID uuid.UUID) ([]Summary, error) {
 	rows, err := r.db.Q(ctx).Query(ctx, `
-		SELECT ch.id, ch.template, ch.title, ch.status, ch.kind, ch.created_by, ch.started_on, ch.ended_at,
+		SELECT ch.id, ch.template, ch.title, ch.status, ch.kind, ch.ai, ch.category, ch.measure,
+		       ch.created_by, ch.started_on, ch.ended_at,
 		       (SELECT count(*) FROM challenge_days d WHERE d.challenge_id = ch.id)::int,
 		       (SELECT count(*) FROM challenge_progress p
 		          JOIN challenge_days d ON d.id = p.day_id
@@ -197,7 +208,8 @@ func (r *PostgresRepository) Past(ctx context.Context, coupleID, userID uuid.UUI
 		          JOIN challenge_days d ON d.id = p.day_id
 		         WHERE d.challenge_id = ch.id AND p.user_id <> $2 AND p.mark = 'done')::int
 		FROM challenges ch
-		WHERE ch.couple_id = $1 AND ch.status <> 'active'
+		WHERE ch.couple_id = $1 AND ch.status IN ('finished', 'ended')
+		  AND (ch.proposed_at IS NULL OR ch.response = 'accepted')
 		ORDER BY ch.ended_at DESC NULLS LAST, ch.id DESC
 	`, coupleID, userID)
 	if err != nil {
@@ -209,7 +221,8 @@ func (r *PostgresRepository) Past(ctx context.Context, coupleID, userID uuid.UUI
 	for rows.Next() {
 		var s Summary
 		var createdBy *uuid.UUID
-		if err := rows.Scan(&s.ID, &s.Template, &s.Title, &s.Status, &s.Kind, &createdBy, &s.StartedOn, &s.EndedAt,
+		if err := rows.Scan(&s.ID, &s.Template, &s.Title, &s.Status, &s.Kind, &s.AI, &s.Category, &s.Measure,
+			&createdBy, &s.StartedOn, &s.EndedAt,
 			&s.Days, &s.MyDone, &s.PartnerDone); err != nil {
 			return nil, fmt.Errorf("scanning a past challenge: %w", err)
 		}
@@ -230,6 +243,19 @@ type Spec struct {
 	Template  Template
 	Kind      Kind
 	StartedOn *time.Time
+	// StatusProposed waits for the other partner's yes; anything else is
+	// active at once. A proposal to nobody (no partner) is simply active.
+	Status Status
+	// From an idea: AI is set, and Suggestion is the idea it was taken from,
+	// closed in the same write so it cannot be taken twice.
+	AI         bool
+	Suggestion *uuid.UUID
+	// "" files it by its template (CategoryOf).
+	Category string
+	// "" is a check.
+	Measure     Measure
+	Unit        string
+	DailyTarget *float64
 }
 
 // Today is the couple's own date as of `now`.
@@ -327,24 +353,56 @@ func (r *PostgresRepository) Start(ctx context.Context, coupleID, createdBy uuid
 		return uuid.UUID{}, fmt.Errorf("generating challenge id: %w", err)
 	}
 	t := s.Template
+	category := s.Category
+	if category == "" {
+		category = CategoryOf(t)
+	}
+	measure := s.Measure
+	if measure == "" {
+		measure = MeasureCheck
+	}
 
 	err = r.db.InTx(ctx, func(ctx context.Context) error {
 		if err := r.lockCouple(ctx, coupleID); err != nil {
 			return err
 		}
-		mine, err := r.activeFor(ctx, coupleID, createdBy)
-		if err != nil {
-			return err
-		}
-		if mine >= MaxActive {
-			return ErrTooMany
-		}
-		if s.Kind != KindMine {
-			if err := r.partnerRoom(ctx, coupleID, createdBy); err != nil {
+		proposing := s.Status == StatusProposed && s.Kind == KindTogether
+		if proposing {
+			partner, _, err := r.partnerOf(ctx, coupleID, createdBy)
+			if err != nil {
 				return err
 			}
+			proposing = partner != uuid.Nil
 		}
-		if t.Key != CustomKey {
+		status := StatusActive
+		if proposing {
+			// A proposal counts for nobody until it is answered, so the
+			// cap it meets is how many are waiting, not how many are going.
+			status = StatusProposed
+			var waiting int
+			if err := r.db.Q(ctx).QueryRow(ctx, `
+				SELECT count(*)::int FROM challenges WHERE couple_id = $1 AND status = 'proposed'
+			`, coupleID).Scan(&waiting); err != nil {
+				return fmt.Errorf("counting proposals: %w", err)
+			}
+			if waiting >= MaxProposed {
+				return ErrTooManyProposed
+			}
+		} else {
+			mine, err := r.activeFor(ctx, coupleID, createdBy)
+			if err != nil {
+				return err
+			}
+			if mine >= MaxActive {
+				return ErrTooMany
+			}
+			if s.Kind != KindMine {
+				if err := r.partnerRoom(ctx, coupleID, createdBy); err != nil {
+					return err
+				}
+			}
+		}
+		if t.Key != CustomKey && !proposing {
 			var running bool
 			if err := r.db.Q(ctx).QueryRow(ctx, `
 				SELECT EXISTS (
@@ -362,12 +420,19 @@ func (r *PostgresRepository) Start(ctx context.Context, coupleID, createdBy uuid
 
 		// started_on uses the couple's local timezone, not the UTC instant,
 		// so a midnight-ish start lands on the right day.
+		var proposedAt *time.Time
+		if proposing {
+			proposedAt = &now
+		}
 		if _, err := r.db.Q(ctx).Exec(ctx, `
-			INSERT INTO challenges (id, couple_id, template, title, kind, started_on, created_by, created_at, updated_at)
-			SELECT $1, c.id, $3, $4, $8, COALESCE($7::date, ($5 AT TIME ZONE c.timezone)::date), $6, $5, $5
+			INSERT INTO challenges (id, couple_id, template, title, kind, started_on, created_by, created_at, updated_at,
+			                        status, ai, category, measure, unit, daily_target, proposed_at)
+			SELECT $1, c.id, $3, $4, $8, COALESCE($7::date, ($5 AT TIME ZONE c.timezone)::date), $6, $5, $5,
+			       $9, $10, $11, $12, $13, $14, $15
 			FROM couples c
 			WHERE c.id = $2
-		`, id, coupleID, t.Key, t.Title, now, createdBy, s.StartedOn, string(s.Kind)); err != nil {
+		`, id, coupleID, t.Key, t.Title, now, createdBy, s.StartedOn, string(s.Kind),
+			string(status), s.AI, category, string(measure), s.Unit, s.DailyTarget, proposedAt); err != nil {
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
 				return ErrAlreadyRunning
@@ -386,12 +451,64 @@ func (r *PostgresRepository) Start(ctx context.Context, coupleID, createdBy uuid
 				return fmt.Errorf("adding challenge day: %w", err)
 			}
 		}
+		if s.Suggestion != nil {
+			return r.takeSuggestion(ctx, coupleID, *s.Suggestion, id, now)
+		}
 		return nil
 	})
 	if err != nil {
 		return uuid.UUID{}, err
 	}
 	return id, nil
+}
+
+// Respond answers a proposal: yes makes it active from its start day or
+// today, whichever is later; not now keeps it as declined. Only the partner
+// it was proposed to can answer, and a yes needs room on both sides, the same
+// as starting a together challenge would.
+func (r *PostgresRepository) Respond(ctx context.Context, coupleID, userID, id uuid.UUID, accept bool, now time.Time) error {
+	return r.db.InTx(ctx, func(ctx context.Context) error {
+		if err := r.lockCouple(ctx, coupleID); err != nil {
+			return err
+		}
+		c, err := r.lockChallenge(ctx, coupleID, id, now)
+		if err != nil {
+			return err
+		}
+		if c.Status != StatusProposed || c.CreatedBy == userID {
+			return ErrNotYoursToAnswer
+		}
+		if !accept {
+			if _, err := r.db.Q(ctx).Exec(ctx, `
+				UPDATE challenges
+				SET status = 'declined', ended_at = $2, updated_at = $2,
+				    response = 'declined', responded_by = $3, responded_at = $2
+				WHERE id = $1
+			`, id, now, userID); err != nil {
+				return fmt.Errorf("declining challenge: %w", err)
+			}
+			return nil
+		}
+		mine, err := r.activeFor(ctx, coupleID, userID)
+		if err != nil {
+			return err
+		}
+		if mine >= MaxActive {
+			return ErrTooMany
+		}
+		if err := r.partnerRoom(ctx, coupleID, userID); err != nil {
+			return err
+		}
+		if _, err := r.db.Q(ctx).Exec(ctx, `
+			UPDATE challenges
+			SET status = 'active', started_on = GREATEST(started_on, $4::date), updated_at = $2,
+			    response = 'accepted', responded_by = $3, responded_at = $2
+			WHERE id = $1
+		`, id, now, userID, c.Today); err != nil {
+			return fmt.Errorf("accepting challenge: %w", err)
+		}
+		return nil
+	})
 }
 
 // lockChallenge locks one of the couple's challenges for the rest of the
@@ -579,20 +696,22 @@ func (r *PostgresRepository) Record(ctx context.Context, coupleID, userID, id uu
 		}
 		changesMark := e.SetMark || e.ClearMark
 		if _, err := r.db.Q(ctx).Exec(ctx, `
-			INSERT INTO challenge_progress (day_id, user_id, mark, marked_at, note)
-			VALUES ($1, $2, $3::challenge_mark, $4, COALESCE($5::text, ''))
+			INSERT INTO challenge_progress (day_id, user_id, mark, marked_at, note, value)
+			VALUES ($1, $2, $3::challenge_mark, $4, COALESCE($5::text, ''), $8::double precision)
 			ON CONFLICT (day_id, user_id) DO UPDATE SET
 				mark      = CASE WHEN $6::boolean THEN EXCLUDED.mark ELSE challenge_progress.mark END,
 				marked_at = CASE WHEN $6::boolean AND EXCLUDED.mark IS NOT NULL
 				                 THEN EXCLUDED.marked_at ELSE challenge_progress.marked_at END,
-				note      = COALESCE($5::text, challenge_progress.note)
-		`, dayID, userID, mark, at, e.Note, changesMark); err != nil {
+				note      = COALESCE($5::text, challenge_progress.note),
+				value     = CASE WHEN $7::boolean THEN EXCLUDED.value ELSE challenge_progress.value END
+		`, dayID, userID, mark, at, e.Note, changesMark, e.SetValue, e.Value); err != nil {
 			return fmt.Errorf("saving challenge day: %w", err)
 		}
-		// Neither a mark nor a note left: there is nothing to keep a row for.
+		// Neither a mark, a note nor a number left: there is nothing to keep
+		// a row for.
 		if _, err := r.db.Q(ctx).Exec(ctx, `
 			DELETE FROM challenge_progress
-			WHERE day_id = $1 AND user_id = $2 AND mark IS NULL AND note = ''
+			WHERE day_id = $1 AND user_id = $2 AND mark IS NULL AND note = '' AND value IS NULL
 		`, dayID, userID); err != nil {
 			return fmt.Errorf("clearing challenge day: %w", err)
 		}
@@ -604,11 +723,14 @@ func (r *PostgresRepository) Record(ctx context.Context, coupleID, userID, id uu
 	})
 }
 
+// End leaves an active challenge, or withdraws a proposal — which only the
+// partner who made it can do; the other answers it instead (Respond).
 func (r *PostgresRepository) End(ctx context.Context, coupleID, userID, id uuid.UUID, at time.Time) error {
 	tag, err := r.db.Q(ctx).Exec(ctx, `
 		UPDATE challenges SET status = 'ended', ended_at = $2, updated_at = $2
-		WHERE id = $1 AND couple_id = $3 AND status = 'active'
-		  AND (kind = 'together' OR created_by = $4)
+		WHERE id = $1 AND couple_id = $3
+		  AND ((status = 'active' AND (kind = 'together' OR created_by = $4))
+		       OR (status = 'proposed' AND created_by = $4))
 	`, id, at, coupleID, userID)
 	if err != nil {
 		return fmt.Errorf("leaving challenge: %w", err)

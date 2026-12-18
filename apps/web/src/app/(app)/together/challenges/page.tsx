@@ -29,8 +29,10 @@ export default function Challenges() {
           </Main>
         }
       >
-        {(list) =>
-          list.length === 0 ? (
+        {(all) => {
+          // A declined one is kept on its own page but is not running, so it is not listed.
+          const list = all.filter((c) => c.status !== "declined");
+          return list.length === 0 ? (
             <ChallengeLibrary />
           ) : browsing ? (
             <ChallengeLibrary onBack={() => setBrowsing(false)} />
@@ -38,10 +40,11 @@ export default function Challenges() {
             <ChallengeRunning
               list={list}
               partner={partner}
+              meId={couple.data?.me.id}
               onStartAnother={() => setBrowsing(true)}
             />
-          )
-        }
+          );
+        }}
       </QueryState>
     </>
   );

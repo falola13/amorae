@@ -47,6 +47,10 @@ type Config struct {
 	// partner came to what the other said. Both or neither — a key with no
 	// model named is a guess at a model name, and model names expire.
 	//
+	// The same pair writes challenge ideas, from challenge and goal titles
+	// only (challenges.Brief); in development without them a short built-in
+	// list stands in, and in production ideas are simply unavailable.
+	//
 	// Leaving these empty is the safe default and costs only the reading:
 	// the game itself plays without them. Setting them sends the question,
 	// one answer and one guess to Groq (never names, ids or dates). Zero

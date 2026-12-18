@@ -154,6 +154,7 @@ export default function NotificationSettings() {
               {row(p, "challenges", "Challenge reminders")}
               {row(p, "daily_question", `When ${partner} answers today’s question`)}
               {row(p, "partner_challenges", `When ${partner} starts a challenge`)}
+              {row(p, "challenge_ideas", "Challenge ideas for you two")}
               {row(p, "together", "When you both finish something")}
               {row(p, "memories", "A moment from this day last year", true)}
             </Section>

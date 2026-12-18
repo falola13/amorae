@@ -18,6 +18,8 @@ export const keys = {
   challenge: ["challenge"] as const,
   /** Every running challenge, oldest first. */
   challengeActive: ["challenge", "active"] as const,
+  /** The open idea for the couple, or null. */
+  challengeSuggestion: ["challenge", "suggestion"] as const,
   challengeTemplates: ["challenge", "templates"] as const,
   challengePast: ["challenge", "past"] as const,
   /** Prefix of every challengeById key. */

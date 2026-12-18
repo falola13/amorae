@@ -66,6 +66,9 @@ func (r *fakeRepo) SetReflection(_ context.Context, _, _, _ uuid.UUID, text stri
 	r.reflects = append(r.reflects, text)
 	return nil
 }
+func (r *fakeRepo) Respond(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, bool, time.Time) error {
+	return nil
+}
 
 type fakeCouples struct{ id uuid.UUID }
 

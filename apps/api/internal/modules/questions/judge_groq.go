@@ -1,32 +1,27 @@
 package questions
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
 	"strings"
-	"time"
+
+	"github.com/falola13/amorae/apps/api/internal/platform/groq"
 )
 
-// This is the only place in Amorae where anything the couple wrote leaves
-// this machine, so it is worth being plain about what goes and what does not.
+// This is one of two places in Amorae where anything the couple wrote leaves
+// this machine (the other is challenge ideas, which sends challenge and goal
+// titles only), so it is worth being plain about what goes and what does not.
 //
 // Goes: the question as asked, one answer, and the guess that was aiming at
 // it. Does not go: who wrote either of them, their names, their ids, the
 // couple, the date, or any other day's words. The model is handed three
 // pieces of text with no way to tell whose they are.
 //
-// Zero data retention is a setting on the Groq account under Data Controls,
-// not something a request can ask for — sending the key does not turn it on.
-// Turn it on there before putting a key in the environment.
+// Zero data retention is a setting on the Groq account, not on a request; see
+// package groq.
 
 const (
-	groqURL     = "https://api.groq.com/openai/v1/chat/completions"
-	groqTimeout = 20 * time.Second
-
 	// Short, because the note is one line under a verdict and a model given
 	// room will write a paragraph.
 	maxNoteRunes = 120
@@ -61,33 +56,11 @@ never invent anything neither of them wrote.`
 // a key and a model are both configured; everywhere else the judge is nil
 // and the game plays without a reading.
 type Groq struct {
-	key    string
-	model  string
-	client *http.Client
+	client *groq.Client
 }
 
 func NewGroq(key, model string) *Groq {
-	return &Groq{key: key, model: model, client: &http.Client{Timeout: groqTimeout}}
-}
-
-type groqMessage struct {
-	Role    string `json:"role"`
-	Content string `json:"content"`
-}
-
-type groqRequest struct {
-	Model          string        `json:"model"`
-	Messages       []groqMessage `json:"messages"`
-	Temperature    float64       `json:"temperature"`
-	ResponseFormat struct {
-		Type string `json:"type"`
-	} `json:"response_format"`
-}
-
-type groqResponse struct {
-	Choices []struct {
-		Message groqMessage `json:"message"`
-	} `json:"choices"`
+	return &Groq{client: groq.New(key, model)}
 }
 
 // SaidReading is a reading as the model worded it, before anything is
@@ -120,54 +93,16 @@ func (g *Groq) Read(ctx context.Context, rounds []Round) ([]Reading, error) {
 			i+1, r.Question, r.Answer, r.Guess)
 	}
 
-	var body groqRequest
-	body.Model = g.model
-	body.Temperature = 0.3
-	body.ResponseFormat.Type = "json_object"
-	body.Messages = []groqMessage{
+	content, err := g.client.JSON(ctx, []groq.Message{
 		{Role: "system", Content: judgeSystem},
 		{Role: "user", Content: strings.TrimSpace(user.String())},
-	}
-
-	encoded, err := json.Marshal(body)
-	if err != nil {
-		return nil, fmt.Errorf("building the reading request: %w", err)
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, groqURL, bytes.NewReader(encoded))
-	if err != nil {
-		return nil, fmt.Errorf("building the reading request: %w", err)
-	}
-	req.Header.Set("Authorization", "Bearer "+g.key)
-	req.Header.Set("Content-Type", "application/json")
-
-	res, err := g.client.Do(req)
+	}, 0.3)
 	if err != nil {
 		return nil, fmt.Errorf("asking for a reading: %w", err)
 	}
-	defer res.Body.Close()
-	// Capped: a wrong URL can answer with something very large, and none of
-	// it is worth reading.
-	raw, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
-	if err != nil {
-		return nil, fmt.Errorf("reading the reply: %w", err)
-	}
-	if res.StatusCode != http.StatusOK {
-		// The body can quote the prompt back, so only the status is kept.
-		// The model's name is configuration, not anything the couple wrote,
-		// and a refusal is nearly always a name that no longer exists.
-		return nil, fmt.Errorf("%s answered %d", g.model, res.StatusCode)
-	}
-
-	var reply groqResponse
-	if err := json.Unmarshal(raw, &reply); err != nil {
-		return nil, fmt.Errorf("the reply was not the shape expected: %w", err)
-	}
-	if len(reply.Choices) == 0 {
-		return nil, fmt.Errorf("the reply held no answer")
-	}
 
 	var payload readingsPayload
-	if err := json.Unmarshal([]byte(reply.Choices[0].Message.Content), &payload); err != nil {
+	if err := json.Unmarshal([]byte(content), &payload); err != nil {
 		return nil, fmt.Errorf("the reading was not JSON: %w", err)
 	}
 	return ParseReadings(payload.Readings, len(rounds))

@@ -375,30 +375,42 @@ export function TodayReveal({ today, first }: { today: QuestionEntry; first: str
 }
 
 /**
- * The one line at the top of Home when today's question is waiting on you:
+ * The notice for today's question when it is waiting on you (HomeNotice decides whether it
+ * is the one shown):
  * their answer is in and yours is not, or both are in and you haven't read
- * them yet. Nothing otherwise; Home is not a list of chores.
+ * them yet. Null otherwise; Home is not a list of chores.
  */
-export function QuestionNotice({ partner }: { partner: string }) {
+export function useQuestionNotice(partner: string): Notice | null {
   const today = useTodayQuestion();
   const d = today.data;
   if (!d) return null;
   const first = partner.split(" ")[0];
-  let href: string;
-  let head: string;
-  let line: string;
   if (d.mine && d.theirs) {
     if (hasOpened(d.question)) return null;
-    href = routes.questionToday;
-    head = "Your answers are open";
-    line = `Read what ${first} wrote.`;
-  } else if (!d.mine && d.theirs_answered) {
-    href = "#today-question";
-    head = `${first} has answered today’s question`;
-    line = "Write yours to open theirs.";
-  } else {
-    return null;
+    return {
+      href: routes.questionToday,
+      head: "Your answers are open",
+      line: `Read what ${first} wrote.`,
+    };
   }
+  if (!d.mine && d.theirs_answered) {
+    return {
+      href: "#today-question",
+      head: `${first} has answered today’s question`,
+      line: "Write yours to open theirs.",
+    };
+  }
+  return null;
+}
+
+/** One slim plum row at the top of Home: what needs you, and where it goes. */
+export interface Notice {
+  href: string;
+  head: string;
+  line: string;
+}
+
+export function NoticeRow({ href, head, line }: Notice) {
   return (
     <Link
       href={href}

@@ -26,6 +26,8 @@ import {
   pickSuggestions,
   runningKeys,
 } from "../challenges";
+import { amount } from "../ideas";
+import { MeasureSummary } from "./measure-summary";
 import { StartChallengeSheet } from "./start-challenge-sheet";
 
 function Side({
@@ -33,24 +35,34 @@ function Side({
   done,
   skipped,
   note,
+  value,
+  unit,
 }: {
   who: string;
   done?: boolean;
   skipped?: boolean;
   note?: string;
+  value?: number | null;
+  unit?: string;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <span className="text-support font-semibold text-stone">{who}</span>
       <span className={cx("text-[14px]", done ? "font-semibold text-ink" : "text-stone")}>
-        {done ? "Did it" : skipped ? "Skipped" : "Not marked"}
+        {typeof value === "number"
+          ? `${amount(value, unit ?? "")}${done ? "" : " · short of it"}`
+          : done
+            ? "Did it"
+            : skipped
+              ? "Skipped"
+              : "Not marked"}
       </span>
       {note ? <span className="break-words text-[15px] leading-snug text-ink">{note}</span> : null}
     </div>
   );
 }
 
-function DayRow({ d, partner }: { d: ChallengeDay; partner: string }) {
+function DayRow({ d, partner, unit }: { d: ChallengeDay; partner: string; unit: string }) {
   return (
     <li className="flex flex-col gap-2 border-b border-line py-3.5">
       <span className="flex flex-col">
@@ -60,9 +72,18 @@ function DayRow({ d, partner }: { d: ChallengeDay; partner: string }) {
         <span className="text-[16px] font-medium text-ink">{d.text}</span>
       </span>
       <div className="grid grid-cols-2 gap-4">
-        <Side who="You" done={d.done} skipped={d.skipped} note={d.note} />
+        <Side
+          who="You"
+          done={d.done}
+          skipped={d.skipped}
+          note={d.note}
+          value={d.value}
+          unit={unit}
+        />
         <Side
           who={partner}
+          value={d.partner_value}
+          unit={unit}
           done={d.partner_done}
           skipped={d.partner_skipped}
           note={d.partner_note}
@@ -123,6 +144,7 @@ export function ChallengeFinish({
             ? `It ended early. You marked ${counts.mine} of ${c.days.length}, ${partner} ${counts.partner}.`
             : `${c.days.length} days. You marked ${counts.mine}, ${partner} ${counts.partner}.`}
       </Para>
+      <MeasureSummary c={c} partner={partner} mine={markable} />
       <div className="mt-3 flex flex-col gap-1.5">
         <div>
           <Button
@@ -148,7 +170,7 @@ export function ChallengeFinish({
 
       <ol className="m-0 mt-5 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
         {c.days.map((d) => (
-          <DayRow key={d.n} d={d} partner={partner} />
+          <DayRow key={d.n} d={d} partner={partner} unit={c.unit ?? ""} />
         ))}
       </ol>
 

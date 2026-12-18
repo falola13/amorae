@@ -21,9 +21,19 @@ type service interface {
 	Start(ctx context.Context, userID uuid.UUID, in StartInput) (Viewer, error)
 	Edit(ctx context.Context, userID, id uuid.UUID, in EditInput) (Viewer, error)
 	ReplacePlan(ctx context.Context, userID, id uuid.UUID, prompts []string) (Viewer, error)
-	Mark(ctx context.Context, userID, id uuid.UUID, n int, done, skipped *bool, note *string) (Viewer, error)
+	MarkValue(ctx context.Context, userID, id uuid.UUID, n int, done, skipped *bool, note *string, value *float64) (Viewer, error)
 	Leave(ctx context.Context, userID, id uuid.UUID) error
 	Reflect(ctx context.Context, userID, id uuid.UUID, text string) (Viewer, error)
+	Respond(ctx context.Context, userID, id uuid.UUID, accept bool) (Viewer, error)
+}
+
+// ideasService is what the idea routes need; see Ideas.
+type ideasService interface {
+	Current(ctx context.Context, userID uuid.UUID) (Suggestion, bool, error)
+	Ask(ctx context.Context, userID uuid.UUID) (Suggestion, error)
+	Tweak(ctx context.Context, userID, id uuid.UUID, request string) (Suggestion, error)
+	Accept(ctx context.Context, userID, id uuid.UUID, in AcceptInput) (Viewer, error)
+	Dismiss(ctx context.Context, userID, id uuid.UUID) error
 }
 
 // partners answers which of a couple's two members is not the caller, for labeling marks "theirs".
@@ -34,10 +44,17 @@ type partners interface {
 type Handler struct {
 	svc      service
 	partners partners
+	ideas    ideasService
 }
 
 func NewHandler(svc service, p partners) *Handler {
 	return &Handler{svc: svc, partners: p}
+}
+
+// WithIdeas adds the idea routes. Without it they are not registered.
+func (h *Handler) WithIdeas(ideas ideasService) *Handler {
+	h.ideas = ideas
+	return h
 }
 
 func (h *Handler) RegisterRoutes(r *httpx.Router) {
@@ -58,6 +75,17 @@ func (h *Handler) RegisterRoutes(r *httpx.Router) {
 	r.HandleAuthed("DELETE /challenges/{id}", http.HandlerFunc(h.leave))
 	r.HandleAuthed("DELETE /challenges/current", http.HandlerFunc(h.leaveCurrent))
 	r.HandleAuthed("PATCH /challenges/current/days/{n}", http.HandlerFunc(h.markCurrentDay))
+	r.HandleAuthed("POST /challenges/{id}/respond", http.HandlerFunc(h.respondTo))
+
+	if h.ideas != nil {
+		// suggestions/current is literal, so it wins over suggestions/{id}
+		// as it does over {id} above.
+		r.HandleAuthed("GET /challenges/suggestions/current", http.HandlerFunc(h.currentSuggestion))
+		r.HandleAuthed("POST /challenges/suggestions", http.HandlerFunc(h.askSuggestion))
+		r.HandleAuthed("POST /challenges/suggestions/{id}/tweak", http.HandlerFunc(h.tweakSuggestion))
+		r.HandleAuthed("POST /challenges/suggestions/{id}/accept", http.HandlerFunc(h.acceptSuggestion))
+		r.HandleAuthed("POST /challenges/suggestions/{id}/dismiss", http.HandlerFunc(h.dismissSuggestion))
+	}
 }
 
 // The shape in apps/web/src/lib/api/types.ts. done/skipped/note are the
@@ -74,6 +102,9 @@ type dayDTO struct {
 	PartnerSkipped bool   `json:"partner_skipped,omitempty"`
 	Note           string `json:"note"`
 	PartnerNote    string `json:"partner_note"`
+	// The day's number on a count or log challenge; null when none.
+	Value        *float64 `json:"value"`
+	PartnerValue *float64 `json:"partner_value"`
 }
 
 type challengeDTO struct {
@@ -90,6 +121,13 @@ type challengeDTO struct {
 	// Whether the caller may change it: still going, and theirs to touch.
 	CanEdit   bool    `json:"can_edit"`
 	CreatedBy *string `json:"created_by"`
+	// Whether it came from one of the app's ideas, what it is about, and
+	// what marking a day means (check, count or log).
+	AI          bool     `json:"ai"`
+	Category    string   `json:"category"`
+	Measure     string   `json:"measure"`
+	Unit        string   `json:"unit"`
+	DailyTarget *float64 `json:"daily_target"`
 	// Only once it is over, and only when there is something written.
 	Reflection        string   `json:"reflection,omitempty"`
 	PartnerReflection string   `json:"partner_reflection,omitempty"`
@@ -102,6 +140,9 @@ type summaryDTO struct {
 	Template    string  `json:"template"`
 	Status      string  `json:"status"`
 	Kind        string  `json:"kind"`
+	AI          bool    `json:"ai"`
+	Category    string  `json:"category"`
+	Measure     string  `json:"measure"`
 	CreatedBy   *string `json:"created_by"`
 	StartedOn   string  `json:"started_on"`
 	EndedAt     *string `json:"ended_at"`
@@ -131,7 +172,14 @@ func toDTO(v Viewer) challengeDTO {
 		TodayN:    v.TodayN(),
 		StartsIn:  v.StartsIn(),
 		CanEdit:   v.CanEdit(),
+		AI:        v.AI,
+		Category:  v.Category,
+		Measure:   string(v.Measure),
+		Unit:      v.Unit,
 		Days:      make([]dayDTO, 0, len(v.Days)),
+	}
+	if v.Measure == MeasureCount {
+		out.DailyTarget = v.DailyTarget
 	}
 	if v.CreatedBy != uuid.Nil {
 		id := v.CreatedBy.String()
@@ -155,9 +203,18 @@ func toDTO(v Viewer) challengeDTO {
 			PartnerSkipped: theirs == MarkSkipped,
 			Note:           d.Notes[v.Me],
 			PartnerNote:    d.Notes[v.Partner],
+			Value:          valueOf(d, v.Me),
+			PartnerValue:   valueOf(d, v.Partner),
 		})
 	}
 	return out
+}
+
+func valueOf(d Day, userID uuid.UUID) *float64 {
+	if v, ok := d.Values[userID]; ok {
+		return &v
+	}
+	return nil
 }
 
 func instant(t *time.Time) *string {
@@ -182,9 +239,10 @@ type startRequest struct {
 }
 
 type markRequest struct {
-	Done    *bool   `json:"done"`
-	Skipped *bool   `json:"skipped"`
-	Note    *string `json:"note"`
+	Done    *bool    `json:"done"`
+	Skipped *bool    `json:"skipped"`
+	Note    *string  `json:"note"`
+	Value   *float64 `json:"value"`
 }
 
 type editRequest struct {
@@ -274,7 +332,8 @@ func (h *Handler) past(w http.ResponseWriter, r *http.Request) {
 			createdBy = &id
 		}
 		out = append(out, summaryDTO{
-			ID: s.ID.String(), Title: s.Title, Template: s.Template, Status: string(s.Status), Kind: string(s.Kind), CreatedBy: createdBy,
+			ID: s.ID.String(), Title: s.Title, Template: s.Template, Status: string(s.Status), Kind: string(s.Kind),
+			AI: s.AI, Category: s.Category, Measure: string(s.Measure), CreatedBy: createdBy,
 			StartedOn: s.StartedOn.Format(time.DateOnly), EndedAt: instant(s.EndedAt),
 			Days: s.Days, MyDone: s.MyDone, PartnerDone: s.PartnerDone,
 		})
@@ -411,7 +470,7 @@ func (h *Handler) mark(w http.ResponseWriter, r *http.Request, userID, id uuid.U
 		httpx.Error(w, r, err)
 		return
 	}
-	v, err := h.svc.Mark(r.Context(), userID, id, n, req.Done, req.Skipped, req.Note)
+	v, err := h.svc.MarkValue(r.Context(), userID, id, n, req.Done, req.Skipped, req.Note, req.Value)
 	h.respond(w, r, v, err, http.StatusOK)
 }
 

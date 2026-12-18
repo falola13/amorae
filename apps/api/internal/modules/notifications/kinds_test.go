@@ -22,6 +22,13 @@ func TestEveryKindHasBeenDecidedAbout(t *testing.T) {
 		KindChallenge:        true,
 		KindPrayerRequest:    true,
 		KindQuestionAnswered: true,
+		// An idea nobody was waiting for: not sent later, the card remains.
+		KindChallengeIdea: true,
+	}
+	// Never pushed at all, so neither side of the budget applies to them.
+	inboxOnly := map[string]bool{
+		KindChallengeAccepted: true,
+		KindChallengeDeclined: true,
 	}
 
 	for _, kind := range AllKinds {
@@ -36,6 +43,9 @@ func TestEveryKindHasBeenDecidedAbout(t *testing.T) {
 			// both would be a contradiction nobody would notice.
 			if AskedFor(kind) && Perishable(kind) {
 				t.Error("asked for and perishable: the second can never apply")
+			}
+			if got := InboxOnly(kind); got != inboxOnly[kind] {
+				t.Errorf("InboxOnly = %v, want %v — decide whether it is ever pushed", got, inboxOnly[kind])
 			}
 		})
 	}
@@ -53,7 +63,9 @@ func TestAllKindsIsComplete(t *testing.T) {
 	}
 	// Grows whenever a kind is added; the count is the reminder to add it to
 	// AllKinds as well.
-	if len(AllKinds) != 22 {
+	// 26: challenge ideas brought challenge_idea, challenge_proposed, and the
+	// two inbox-only answers, challenge_accepted and challenge_declined.
+	if len(AllKinds) != 26 {
 		t.Errorf("AllKinds has %d kinds; if that is right, update this and say why", len(AllKinds))
 	}
 }

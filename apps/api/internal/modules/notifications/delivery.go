@@ -53,6 +53,10 @@ func Deliver(
 	if err := repo.RecordInbox(ctx, n.UserID, n.Kind, n.Message.Title, n.Message.Body, n.Message.Path, now); err != nil {
 		log.Warn("could not record a notification in the inbox", "error", err)
 	}
+	// The inbox is all an inbox-only kind ever gets.
+	if InboxOnly(n.Kind) {
+		return true, nil
+	}
 
 	release := func(cause error) error {
 		if err := repo.ReleaseSend(ctx, n.UserID, n.Kind, n.Key); err != nil {

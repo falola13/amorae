@@ -4,6 +4,8 @@ import type {
   Challenge,
   ChallengeDayPatch,
   ChallengePatch,
+  ChallengeSuggestion,
+  AcceptSuggestionInput,
   ChallengePast,
   ChallengeTemplate,
   StartChallengeInput,
@@ -71,6 +73,27 @@ export const togetherApi = {
   /** Only once it is over; empty text removes it. */
   challengeReflection: (id: string, text: string) =>
     http.put<Challenge>(apiPath`/challenges/${id}/reflection`, { text }).then((r) => r.data),
+
+  /** The open idea for the two of you that you have not turned down; null when there is none. */
+  suggestionCurrent: () =>
+    http
+      .get<ChallengeSuggestion | null>("/challenges/suggestions/current")
+      .then((r) => r.data ?? null),
+  /** Ask for an idea now. Replaces the open one; the API limits how many a day. */
+  suggestionGenerate: () =>
+    http.post<ChallengeSuggestion>("/challenges/suggestions", {}).then((r) => r.data),
+  /** Ask in words for a change; the same idea comes back, rewritten. */
+  suggestionTweak: (id: string, request: string) =>
+    http
+      .post<ChallengeSuggestion>(apiPath`/challenges/suggestions/${id}/tweak`, { request })
+      .then((r) => r.data),
+  suggestionAccept: (id: string, input: AcceptSuggestionInput) =>
+    http.post<Challenge>(apiPath`/challenges/suggestions/${id}/accept`, input).then((r) => r.data),
+  suggestionDismiss: (id: string) =>
+    http.post(apiPath`/challenges/suggestions/${id}/dismiss`, {}).then(() => undefined),
+  /** Say yes or not now to a challenge your partner proposed. */
+  challengeRespond: (id: string, accept: boolean) =>
+    http.post<Challenge>(apiPath`/challenges/${id}/respond`, { accept }).then((r) => r.data),
 
   journal: () => http.get<JournalEntry[]>("/journal").then((r) => r.data),
   addJournal: (tag: JournalEntry["tag"], text: string, key?: string) =>

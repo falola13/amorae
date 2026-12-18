@@ -29,7 +29,10 @@ import {
   ownerLabel,
   progressLabel,
 } from "../challenges";
+import { amount, countProgress, isMeasured } from "../ideas";
 import { ChallengeNoteSheet } from "./challenge-note-sheet";
+import { DayValueInput } from "./day-value";
+import { MeasureSummary } from "./measure-summary";
 
 const chip = "press h-9 rounded-full px-3.5 text-[14px] font-semibold";
 
@@ -42,6 +45,8 @@ function DayItem({
   onDone,
   onSkip,
   onNote,
+  onValue,
+  valueBusy,
 }: {
   d: ChallengeDay;
   c: Challenge;
@@ -52,7 +57,20 @@ function DayItem({
   onDone: () => void;
   onSkip: () => void;
   onNote: () => void;
+  /** Saves the number for a count or log day. */
+  onValue: (value: number) => void;
+  valueBusy: boolean;
 }) {
+  const measured = isMeasured(c.measure);
+  const unit = c.unit ?? "";
+  const target = c.measure === "count" ? c.daily_target : null;
+  // What each of you got, in the day's own terms: "5 / 8 glasses" or "82 kg".
+  const shown = (v: number | null | undefined): string | null =>
+    typeof v !== "number"
+      ? null
+      : target != null
+        ? countProgress(v, target, unit)
+        : amount(v, unit);
   const isToday = d.n === c.today_n;
   const catchUp = isCatchUp(d, c.today_n);
   const marked = d.done || d.skipped;
@@ -94,7 +112,14 @@ function DayItem({
       </div>
 
       {/* Label only, never a control: you can see the partner's status but not change it (DEC-30). */}
-      {d.partner_done || d.partner_skipped ? (
+      {measured && shown(d.value) ? (
+        <span className="pl-9 text-support font-semibold text-ink">You: {shown(d.value)}</span>
+      ) : null}
+      {measured && shown(d.partner_value) ? (
+        <span className="pl-9 text-support font-semibold text-stone">
+          {partner}: {shown(d.partner_value)}
+        </span>
+      ) : d.partner_done || d.partner_skipped ? (
         <span className="pl-9 text-support font-semibold text-stone">
           {partner} {d.partner_done ? "did" : "skipped"}
         </span>
@@ -113,9 +138,28 @@ function DayItem({
         </p>
       ) : null}
 
+      {d.open && markable && measured && !d.skipped ? (
+        <div className="flex flex-col gap-1 pl-9">
+          <DayValueInput
+            key={d.value ?? "none"}
+            saved={d.value}
+            unit={unit}
+            label={`${unit || "Number"} for day ${d.n}`}
+            busy={valueBusy}
+            onSave={onValue}
+          />
+        </div>
+      ) : null}
+
       {d.open && markable ? (
         <div className="flex flex-wrap gap-1 pl-9">
-          {!d.done ? (
+          {measured ? (
+            d.done ? (
+              <button type="button" onClick={onNote} className={cx(chip, "text-stone")}>
+                {d.note ? "Edit note" : "Add a note"}
+              </button>
+            ) : null
+          ) : !d.done ? (
             <button type="button" onClick={onDone} className={cx(chip, "bg-plum-tint text-plum")}>
               {catchUp ? "Catch up" : "Done"}
             </button>
@@ -151,6 +195,8 @@ export function ChallengeActive({ c, partner }: { c: Challenge; partner: string 
   const todayOpen = markable && todayDay && !todayDay.done && !todayDay.skipped ? todayDay : null;
   const noted = noting ? c.days.find((d) => d.n === noting.n) : undefined;
 
+  const measured = isMeasured(c.measure);
+  const saveValue = (n: number, value: number) => set.mutate({ id: c.id, n, patch: { value } });
   const skip = (n: number) => set.mutate({ id: c.id, n, patch: { skipped: true } });
   const save = (note: string) => {
     if (!noting) return;
@@ -196,6 +242,7 @@ export function ChallengeActive({ c, partner }: { c: Challenge; partner: string 
               ? "Nothing to do yet. Day 1 opens when it starts."
               : "One small thing a day. Skip any day you need to."}
         </Para>
+        <MeasureSummary c={c} partner={partner} mine={markable} />
         <ol className="m-0 mt-5 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
           {c.days.map((d) => (
             <DayItem
@@ -208,6 +255,8 @@ export function ChallengeActive({ c, partner }: { c: Challenge; partner: string 
               onDone={() => setNoting({ n: d.n, marking: true })}
               onSkip={() => skip(d.n)}
               onNote={() => setNoting({ n: d.n, marking: false })}
+              onValue={(v) => saveValue(d.n, v)}
+              valueBusy={set.isPending}
             />
           ))}
         </ol>
@@ -216,9 +265,11 @@ export function ChallengeActive({ c, partner }: { c: Challenge; partner: string 
         <BottomActions>
           {todayOpen ? (
             <>
-              <Button icon="check" onClick={() => setNoting({ n: todayOpen.n, marking: true })}>
-                I did today&rsquo;s
-              </Button>
+              {measured ? null : (
+                <Button icon="check" onClick={() => setNoting({ n: todayOpen.n, marking: true })}>
+                  I did today&rsquo;s
+                </Button>
+              )}
               <Button variant="text" onClick={() => skip(todayOpen.n)}>
                 Skip today
               </Button>

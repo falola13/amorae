@@ -210,6 +210,8 @@ WITH items AS (
 	JOIN couples c ON c.id = ch.couple_id
 	LEFT JOIN users u ON u.id = ch.created_by
 	WHERE ch.couple_id = $1 AND ch.status IN ('finished', 'ended') AND ch.ended_at IS NOT NULL
+	  -- A proposal withdrawn before it was answered never began.
+	  AND (ch.proposed_at IS NULL OR ch.response = 'accepted')
 
 	UNION ALL
 

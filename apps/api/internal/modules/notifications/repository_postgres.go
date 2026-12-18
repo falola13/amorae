@@ -33,14 +33,14 @@ func (r *PostgresRepository) PreferencesFor(ctx context.Context, userID uuid.UUI
 		       partner_challenges, prayer_requests, daily_question,
 		       COALESCE(to_char(quiet_from, 'HH24:MI'), ''),
 		       COALESCE(to_char(quiet_to, 'HH24:MI'), ''),
-		       daily_cap
+		       daily_cap, challenge_ideas
 		FROM notification_preferences WHERE user_id = $1
 	`, userID).Scan(&p.NewWeek, &p.PrayerReminder, &reminder, &p.EventReminders,
 		&p.ImportantDates, &p.Appreciation, &p.Journal, &p.Goals, &p.Challenges,
 		&p.PrayerAnswered, &p.Together, &p.Memories, &p.GoalMilestones,
 		&p.EventFollowups, &p.PartnerEvents, &p.DefaultEventReminder, &p.Nudges,
 		&p.PartnerChallenges, &p.PrayerRequests, &p.DailyQuestion,
-		&p.QuietFrom, &p.QuietTo, &p.DailyCap)
+		&p.QuietFrom, &p.QuietTo, &p.DailyCap, &p.ChallengeIdeas)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Defaults(), false, nil
 	}
@@ -61,10 +61,10 @@ func (r *PostgresRepository) SavePreferences(ctx context.Context, userID uuid.UU
 			 prayer_answered, together, memories, goal_milestones,
 			 event_followups, partner_events, default_event_reminder, nudges,
 			 partner_challenges, prayer_requests, daily_question,
-			 quiet_from, quiet_to, daily_cap, created_at, updated_at)
+			 quiet_from, quiet_to, daily_cap, created_at, updated_at, challenge_ideas)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
 		        $15, $16, $17, $18, $19, $20, $21,
-		        NULLIF($22, '')::time, NULLIF($23, '')::time, $24, $25, $25)
+		        NULLIF($22, '')::time, NULLIF($23, '')::time, $24, $25, $25, $26)
 		ON CONFLICT (user_id) DO UPDATE SET
 			new_week = EXCLUDED.new_week,
 			prayer_reminder = EXCLUDED.prayer_reminder,
@@ -89,12 +89,13 @@ func (r *PostgresRepository) SavePreferences(ctx context.Context, userID uuid.UU
 			quiet_from = EXCLUDED.quiet_from,
 			quiet_to = EXCLUDED.quiet_to,
 			daily_cap = EXCLUDED.daily_cap,
+			challenge_ideas = EXCLUDED.challenge_ideas,
 			updated_at = EXCLUDED.updated_at
 	`, userID, p.NewWeek, p.PrayerReminder, p.ReminderTime, p.EventReminders,
 		p.ImportantDates, p.Appreciation, p.Journal, p.Goals, p.Challenges,
 		p.PrayerAnswered, p.Together, p.Memories, p.GoalMilestones,
 		p.EventFollowups, p.PartnerEvents, p.DefaultEventReminder, p.Nudges,
-		p.PartnerChallenges, p.PrayerRequests, p.DailyQuestion, p.QuietFrom, p.QuietTo, p.DailyCap, at); err != nil {
+		p.PartnerChallenges, p.PrayerRequests, p.DailyQuestion, p.QuietFrom, p.QuietTo, p.DailyCap, at, p.ChallengeIdeas); err != nil {
 		return fmt.Errorf("saving notification preferences: %w", err)
 	}
 	return nil

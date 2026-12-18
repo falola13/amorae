@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/kit";
 import { ChallengeNoteSheet } from "@/features/together/components/challenge-note-sheet";
 import { homeChallengeRows } from "@/features/together/challenges";
 import { useActiveChallenges, useChallengeDay } from "@/features/together/hooks";
+import { DayValueInput } from "@/features/together/components/day-value";
+import { amount, countProgress, isMeasured } from "@/features/together/ideas";
 import { routes } from "@/lib/routes";
 
 /** Today's open, unmarked prompt for each running challenge (at most three), one row each.
@@ -57,13 +59,37 @@ export function HomeChallengeCard({
                 >
                   {c.title} · Day {day.n}: {day.text}
                 </Link>
-                <Button
-                  variant="secondary"
-                  icon="check"
-                  onClick={() => setNoting({ id: c.id, n: day.n })}
-                >
-                  Done
-                </Button>
+                {isMeasured(c.measure) ? (
+                  <div className="flex flex-col gap-1.5">
+                    {typeof day.value === "number" ? (
+                      <span className="text-support font-semibold text-stone">
+                        {c.measure === "count" && c.daily_target != null
+                          ? countProgress(day.value, c.daily_target, c.unit ?? "")
+                          : amount(day.value, c.unit ?? "")}
+                      </span>
+                    ) : c.measure === "count" && c.daily_target != null ? (
+                      <span className="text-support font-semibold text-stone">
+                        {countProgress(0, c.daily_target, c.unit ?? "")}
+                      </span>
+                    ) : null}
+                    <DayValueInput
+                      key={`${c.id}-${day.n}-${day.value ?? "none"}`}
+                      saved={day.value}
+                      unit={c.unit ?? ""}
+                      label={`${c.unit || "Number"} for ${c.title}`}
+                      busy={set.isPending}
+                      onSave={(value) => set.mutate({ id: c.id, n: day.n, patch: { value } })}
+                    />
+                  </div>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    icon="check"
+                    onClick={() => setNoting({ id: c.id, n: day.n })}
+                  >
+                    Done
+                  </Button>
+                )}
               </li>
             ))}
           </ul>

@@ -3,6 +3,8 @@ import type {
   Challenge,
   ChallengeDayPatch,
   ChallengePatch,
+  ChallengeSuggestion,
+  AcceptSuggestionInput,
   Event,
   JournalEntry,
   Memory,
@@ -225,6 +227,44 @@ export const togetherWrites = {
       qc.setQueryData<Challenge[]>(keys.challengeActive, (list) => list?.map(mark));
       qc.setQueryData<Challenge>(keys.challengeById(id), (c) => (c ? mark(c) : c));
     },
+  }),
+  // Each of these four waits for an answer on screen (a model call, or a decision that sends
+  // something to the partner), and the sheet shows the server's message itself.
+  askForIdea: defineWrite<void, ChallengeSuggestion>({
+    mutationKey: ["challenge", "idea-ask"],
+    mutationFn: () => api.suggestionGenerate(),
+    invalidates: [keys.challengeSuggestion],
+    handlesError: true,
+    onlineOnly: true,
+  }),
+  tweakIdea: defineWrite({
+    mutationKey: ["challenge", "idea-tweak"],
+    mutationFn: ({ id, request }: { id: string; request: string }) =>
+      api.suggestionTweak(id, request),
+    invalidates: [keys.challengeSuggestion],
+    handlesError: true,
+    onlineOnly: true,
+  }),
+  acceptIdea: defineWrite({
+    mutationKey: ["challenge", "idea-accept"],
+    mutationFn: ({ id, input }: { id: string; input: AcceptSuggestionInput }) =>
+      api.suggestionAccept(id, input),
+    invalidates: [keys.challengeSuggestion, ...CHALLENGE_STATE],
+    handlesError: true,
+    onlineOnly: true,
+  }),
+  dismissIdea: defineWrite({
+    mutationKey: ["challenge", "idea-dismiss"],
+    mutationFn: (id: string) => api.suggestionDismiss(id),
+    invalidates: [keys.challengeSuggestion],
+    idempotent: "turning down an idea twice leaves it turned down.",
+  }),
+  respondToChallenge: defineWrite({
+    mutationKey: ["challenge", "respond"],
+    mutationFn: ({ id, accept }: { id: string; accept: boolean }) =>
+      api.challengeRespond(id, accept),
+    invalidates: CHALLENGE_STATE,
+    onlineOnly: true,
   }),
   challengeReflection: defineWrite({
     mutationKey: ["challenge", "reflection"],
