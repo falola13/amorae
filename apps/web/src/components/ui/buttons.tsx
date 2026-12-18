@@ -10,8 +10,8 @@ import { cx } from "./cx";
 export type Variant = "primary" | "secondary" | "text" | "danger" | "quiet";
 
 export const VARIANT: Record<Variant, string> = {
-  primary: "h-[54px] w-full rounded-btn bg-plum text-surface",
-  secondary: "h-[54px] w-full rounded-btn border border-edge bg-transparent text-ink",
+  primary: "h-14 w-full rounded-btn bg-plum font-bold text-surface shadow-lift",
+  secondary: "h-14 w-full rounded-btn bg-surface text-ink shadow-lift ring-1 ring-inset ring-line",
   text: "h-11 w-full rounded-btn bg-transparent text-plum",
   danger: "h-11 w-full rounded-btn bg-transparent text-red",
   // Ink, not plum: the step-through controls (Previous / Next / Keep it) sit
@@ -22,7 +22,7 @@ export const VARIANT: Record<Variant, string> = {
 
 // Width lives in VARIANT, so `quiet` can be content-sized without fighting a w-full here.
 export const BASE =
-  "press inline-flex items-center justify-center gap-2 text-[16px] font-semibold disabled:opacity-100 disabled:bg-faint disabled:text-stone";
+  "press inline-flex items-center justify-center gap-2 text-[16px] font-semibold disabled:opacity-100 disabled:bg-faint disabled:text-stone disabled:shadow-none";
 
 export function buttonClass(variant: Variant = "primary", className?: string) {
   return cx(BASE, VARIANT[variant], className);

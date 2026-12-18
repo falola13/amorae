@@ -50,7 +50,9 @@ export default function HistoryDetail() {
               <div className="pt-3">
                 <Micro>{range(w.week_start, w.week_end)}</Micro>
               </div>
-              <Title className="mt-2">{setterSentence(w, couple.data?.me.id, partner)}</Title>
+              <Title size="display" className="mt-2">
+                {setterSentence(w, couple.data?.me.id, partner)}
+              </Title>
               <Para className="mt-1.5">
                 {prayerCount(w.points.length)}. You prayed {w.my_completed.length}, {partner} prayed{" "}
                 {w.partner_completed.length}.
@@ -60,7 +62,7 @@ export default function HistoryDetail() {
                   <DaysRow days={w.days} today={w.today} partnerName={partner} />
                 </div>
               ) : null}
-              <ol className="m-0 mt-[18px] list-none border-t border-line p-0">
+              <ol className="m-0 mt-6 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
                 {w.points.map((p, i) => (
                   <li key={p.id} className="flex min-h-[64px] gap-4 border-b border-line py-3">
                     <span className="tabular w-[22px] pt-[3px] text-support font-semibold text-stone">
@@ -75,7 +77,7 @@ export default function HistoryDetail() {
                   </li>
                 ))}
               </ol>
-              <section className="mb-4 mt-5 flex flex-col gap-1.5 rounded-card border border-line bg-surface px-[18px] pb-2 pt-4">
+              <section className="pebble mb-4 mt-5 flex flex-col gap-1.5 px-[22px] pb-3 pt-[22px]">
                 <Micro>Your reflection</Micro>
                 {editing ? (
                   <>

@@ -23,6 +23,7 @@ const PUBLIC = [
   "/icons/",
   "/splash/",
   "/brand/",
+  "/season/",
   "/manifest.webmanifest",
   "/sw.js",
   "/robots.txt",

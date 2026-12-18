@@ -200,7 +200,7 @@ function EventComposer({
             )}
           />
         ) : null}
-        <div className="mt-[18px] flex flex-col border-t border-line">
+        <div className="pebble mt-6 flex flex-col px-[22px] py-1 [&>*:last-child]:border-b-0">
           <Controller
             name="date"
             control={control}

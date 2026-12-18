@@ -182,7 +182,7 @@ export default function Memories() {
       <TopBar back="Our story" backHref={routes.story} />
       <Main>
         <div className="pt-2">
-          <Title>Memories</Title>
+          <Title size="display">Memories</Title>
         </div>
         {photoFailed ? (
           <div className="mt-3 flex flex-col gap-1.5">

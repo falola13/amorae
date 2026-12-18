@@ -5,24 +5,28 @@
    names and never raw colours. The older aliases (bg-elevated, fg, accent,
    danger, success) stay so existing components keep working. */
 @theme {
-  --color-bg: #f5f1ea;
-  --color-paper: #ece5d9;
-  --color-surface: #fcfaf5;
-  --color-ink: #261f1c;
-  --color-stone: #645a51;
-  --color-line: #dcd2c4;
-  --color-edge: #8a7f72;
-  --color-faint: #e2d9cb;
-  --color-photo: #e4dacb;
+  --color-bg: #fbf6ef;
+  --color-paper: #f3ebe1;
+  --color-surface: #fffdf9;
+  --color-ink: #24201f;
+  --color-stone: #6e6460;
+  --color-line: #eadfd3;
+  --color-edge: #8a7e78;
+  --color-faint: #ede3d8;
+  --color-photo: #efe5da;
   --color-plum: #5b2a4a;
   --color-plum-dark: #44203a;
-  --color-plum-tint: #efe3e8;
-  --color-green: #3b5e44;
-  --color-green-tint: #e1e7da;
+  --color-plum-tint: #f2e5ec;
+  /* Ember: Hearth's warm second colour. The fill is for drawn things and
+     small marks (the heart filling, a dot); text uses ember-ink (4.7:1). */
+  --color-ember: #e07a4f;
+  --color-ember-ink: #b04e28;
+  --color-green: #2f5e45;
+  --color-green-tint: #e1eee6;
   --color-amber: #77500f;
   --color-amber-tint: #f2e5ca;
-  --color-red: #963829;
-  --color-red-tint: #f4e2dc;
+  --color-red: #9a3524;
+  --color-red-tint: #f6e1da;
   /* Only for an occasion (the anniversary): a thread of gold, never body text. */
   --color-gold: #836226;
   /* The season's colour (features/season): evergreen through Advent, the
@@ -33,17 +37,17 @@
   --color-snow: #8fa4b1;
 
   /* Aliases kept for the original template components. */
-  --color-bg-elevated: #fcfaf5;
-  --color-fg: #261f1c;
-  --color-fg-muted: #645a51;
-  --color-border: #dcd2c4;
+  --color-bg-elevated: #fffdf9;
+  --color-fg: #24201f;
+  --color-fg-muted: #6e6460;
+  --color-border: #eadfd3;
   --color-accent: #5b2a4a;
   --color-accent-hover: #44203a;
-  --color-accent-fg: #fcfaf5;
-  --color-danger: #963829;
-  --color-danger-bg: #f4e2dc;
-  --color-success: #3b5e44;
-  --color-success-bg: #e1e7da;
+  --color-accent-fg: #fffdf9;
+  --color-danger: #9a3524;
+  --color-danger-bg: #f6e1da;
+  --color-success: #2f5e45;
+  --color-success-bg: #e1eee6;
 
   /* Dark mode. Q-21 held this back until every text pair could be checked in
      both themes; it is checked now, by measuring the rendered contrast of
@@ -89,11 +93,11 @@
   --text-title: 30px;
   --text-title--line-height: 1.15;
   --text-title--letter-spacing: -0.015em;
-  --text-title--font-weight: 450;
-  --text-display: 40px;
+  --text-title--font-weight: 500;
+  --text-display: 38px;
   --text-display--line-height: 1.08;
   --text-display--letter-spacing: -0.02em;
-  --text-display--font-weight: 400;
+  --text-display--font-weight: 480;
 
   /* Paper tooth. The brand is printed matter — warm stock, one plum ink — and
      a flat fill is the one thing paper never is. A single greyscale noise tile,
@@ -101,14 +105,13 @@
      where you stop reading it as texture and start reading the surface as
      something. Dark mode carries its own, weaker: the same speck reads louder
      on a near-black screen. */
-  --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23g)' opacity='0.055'/></svg>");
+  --grain: none;
 
-  /* The crispness of paper: corners are cut, not moulded. Photos take 2px
-     (rounded-xs). */
-  --radius-input: 8px;
-  --radius-btn: 10px;
-  --radius-card: 6px;
-  --radius-sheet: 20px;
+  /* Hearth is soft to the touch: actions are pills, cards are pebbles. */
+  --radius-input: 16px;
+  --radius-btn: 9999px;
+  --radius-card: 24px;
+  --radius-sheet: 32px;
 
   --animate-breathe: breathe 1.8s ease-in-out infinite;
   --animate-rise: rise 0.24s ease-out both;
@@ -292,131 +295,160 @@
 /* The dark values for the tokens above. They sit outside @theme because
    @theme writes the :root defaults and this overrides them; see the note
    in @theme for why the same names carry both themes. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-bg: #191512;
-    --color-paper: #211c18;
-    --color-surface: #28221d;
-    --color-ink: #efe7db;
-    --color-stone: #ada193;
-    --color-line: #38312a;
-    --color-edge: #776b5e;
-    --color-faint: #3a332c;
-    --color-photo: #2e2822;
-    --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23g)' opacity='0.04'/></svg>");
-    --color-plum: #b4899f;
-    --color-plum-dark: #cba6ba;
-    --color-plum-tint: #3b2634;
-    --color-green: #9dc8a4;
-    --color-green-tint: #213128;
-    --color-amber: #e3b66b;
-    --color-amber-tint: #382c17;
-    --color-red: #ee9c8e;
-    --color-red-tint: #3e231e;
-    --color-bg-elevated: #28221d;
-    --color-fg: #efe7db;
-    --color-fg-muted: #ada193;
-    --color-border: #38312a;
-    --color-accent: #b4899f;
-    --color-accent-hover: #cba6ba;
-    --color-accent-fg: #28221d;
-    --color-danger: #ee9c8e;
-    --color-danger-bg: #3e231e;
-    --color-success: #9dc8a4;
-    --color-success-bg: #213128;
-    --color-gold: #ddbe7e;
-    --color-season: #9cc6ad;
-    --color-berry: #e0828b;
-    --color-snow: rgba(255, 255, 255, 0.75);
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #171114;
+  --color-paper: #2c2127;
+  --color-surface: #231a1f;
+  --color-ink: #f6eee7;
+  --color-stone: #b9aca4;
+  --color-line: #3a2d34;
+  --color-edge: #7f6f77;
+  --color-faint: #3a2d34;
+  --color-photo: #2e2329;
+  --grain: none;
+  --color-plum: #e6b6cf;
+  --color-plum-dark: #f0cde0;
+  --color-plum-tint: #3b2632;
+  --color-ember: #f0956b;
+  --color-ember-ink: #f2a07c;
+  --color-green: #9dc8a4;
+  --color-green-tint: #213128;
+  --color-amber: #e3b66b;
+  --color-amber-tint: #382c17;
+  --color-red: #ee9c8e;
+  --color-red-tint: #3e231e;
+  --color-bg-elevated: #231a1f;
+  --color-fg: #f6eee7;
+  --color-fg-muted: #b9aca4;
+  --color-border: #3a2d34;
+  --color-accent: #e6b6cf;
+  --color-accent-hover: #f0cde0;
+  --color-accent-fg: #2a1420;
+  --color-danger: #ee9c8e;
+  --color-danger-bg: #3e231e;
+  --color-success: #9dc8a4;
+  --color-success-bg: #213128;
+  --color-gold: #ddbe7e;
+  --color-season: #9cc6ad;
+  --color-berry: #e0828b;
+  --color-snow: rgba(255, 255, 255, 0.75);
 }
 
-/* The seasons, Advent to Epiphany. Set on <html> by features/season. The
-   whole of December reads as Christmas: warmer stock, evergreen labels, a
-   gold bookmark, candlelight at the top of every screen, and the drawn
-   things in features/season/decor (the garland, the sprig, the snow). From
-   Christmas Day the labels turn gold and the light gets warmer. Plum stays
-   the colour of every action.
+/* ---------- The seasons ----------
+   One table: every special season is a row of the same tokens, set on <html>
+   by features/season (data-season) and gone the day it ends. Nothing else in
+   the app names a season's colour, so adding one is a block here plus its
+   dates in features/season/derive.ts.
 
-   Only the screen itself takes the light, not the sheets or the tab bar.
-   Before the anniversary's blocks, which have the same specificity (hence
-   :where), so its day wins if it ever falls inside the season. */
+   Restraint is the rule. Plum stays the colour of every action, all year.
+   A season only changes the quiet things: the stock warms a shade, small
+   capitals and chips take its ink, the tab bar's pill takes its tint, a gold
+   stitch runs along the bar, and a low light sits at the top of the screen.
+
+     --season-text   its ink for words (>= 4.5:1 on its own stock)
+     --season-soft   a tint, for the chip and the tab bar's pill
+     --season-fill   the one filled thing (the countdown card), with
+     --season-on-fill  the ink that sits on it
+     --season-stitch the drawn thread: candles, stars, the bar's stitch */
 :root[data-season] {
-  --color-bg: #f6efe3;
-  --color-surface: #fdf9f1;
-  --color-bg-elevated: #fdf9f1;
-  --season-glow: rgba(214, 160, 64, 0.16);
-  /* Every hairline in the app warms towards gold, so a screen with no
-     ornament on it still belongs to the season. */
-  --color-line: #e3d4b7;
-  --color-faint: #ece0c9;
-  /* The season's filled surface and the ink that sits on it: evergreen
-     through Advent, a deep berry from Christmas Day. Used by the countdown
-     and by the one action on a screen. */
-  --season-fill: #2e5641;
+  --season-text: #1f5a43;
+  --season-soft: #e1eee7;
+  --season-fill: #1f5a43;
   --season-on-fill: #fbf6ec;
-  /* The snow lying along the foot of a filled card. Page-coloured in the
-     light, a pale wash in the dark, where solid cream would glare. */
+  --season-stitch: #c9973b;
+  /* Snow lying along the foot of a filled card, and the house in it. */
   --season-drift: #fbf6ec;
-  /* The house and the firs standing in the drift: more solid than the snow
-     itself, so they still read where the drift is only a wash. */
   --season-scene: #fbf6ec;
-  /* The season on the page's own stock: text actions, never a fill. */
-  --season-text: #2e5641;
+  --color-season: var(--season-text);
 }
+/* Advent: violet ink, candlelight. */
+:root[data-season="advent"] {
+  --color-bg: #faf4ec;
+  --season-text: #5a3a7a;
+  --season-soft: #ece4f3;
+  --season-fill: #3f2a5c;
+}
+/* Christmas to Epiphany: evergreen and champagne gold, a warmer light. */
 :root[data-season="christmastide"] {
-  /* The season's ink, for words: gold taken down far enough to carry 12px
-     capitals on a wash of itself (4.3:1 at the gold proper, 5.5 here). The
-     gold itself is untouched — it is the thread and the drawn things, which
-     are not read. Dark mode needs no step: there, gold is already light. */
-  --color-season: #6f5420;
-  --season-glow: rgba(214, 160, 64, 0.24);
-  --season-fill: #8a2f38;
-  --season-text: #8a2f38;
+  --color-bg: #faf4ea;
+  --season-text: #1f5a43;
+  --season-soft: #e1eee7;
+  --season-fill: #1f5a43;
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-season] {
-    --color-bg: #1b1611;
-    --color-surface: #2a231b;
-    --color-bg-elevated: #2a231b;
-    --season-glow: rgba(230, 180, 90, 0.1);
-    --color-line: #4b4030;
-    --color-faint: #3b3227;
-    --season-fill: #2b4a35;
-    --season-on-fill: #f6ecd9;
-    --season-drift: rgba(246, 236, 217, 0.22);
-    --season-scene: rgba(246, 236, 217, 0.5);
-    --season-text: #9cc6ad;
-  }
-  :root[data-season="christmastide"] {
-    --color-season: var(--color-gold);
-    --season-glow: rgba(230, 180, 90, 0.14);
-    --season-fill: #74262f;
-    --season-text: #e3949d;
-  }
+/* Valentine's week: rose on blush. */
+:root[data-season="valentine"] {
+  --color-bg: #fcf5f2;
+  --season-text: #a3294f;
+  --season-soft: #f7e3ea;
+  --season-fill: #8c2444;
+  --season-stitch: #d9869f;
 }
-/* The one action on a screen wears the season. Plum is the year-round colour
-   for actions; for these few weeks it steps aside, and gold stays an accent
-   rather than becoming a third button colour. Disabled is left alone. */
-:root[data-season] [data-variant="primary"]:not(:disabled) {
-  background-color: var(--season-fill);
-  color: var(--season-on-fill);
+/* Holy Week: ash and stone, no light. The quietest week of the year. */
+:root[data-season="holyweek"] {
+  --color-bg: #f6f3ef;
+  --season-text: #5e5468;
+  --season-soft: #ece8ee;
+  --season-fill: #4a4253;
+  --season-stitch: #9c93a6;
 }
+/* Easter: sunrise. */
+:root[data-season="easter"] {
+  --color-bg: #fdf8f0;
+  --season-text: #9a4f0e;
+  --season-soft: #fbebd9;
+  --season-fill: #7f4512;
+  --season-stitch: #e0a24a;
+}
+:root[data-theme="dark"][data-season] {
+  --color-bg: #171114;
+  --season-on-fill: #fbf6ec;
+  --season-drift: rgb(246 236 217 / 0.22);
+  --season-scene: rgb(246 236 217 / 0.5);
+  --season-stitch: #d9b26a;
+}
+:root[data-theme="dark"][data-season="advent"] {
+  --season-text: #c9b3e3;
+  --season-soft: #2f2540;
+  --season-fill: #3f2a5c;
+}
+:root[data-theme="dark"][data-season="christmastide"] {
+  --season-text: #9cc6ad;
+  --season-soft: #1e3329;
+  --season-fill: #24503d;
+}
+:root[data-theme="dark"][data-season="valentine"] {
+  --season-text: #f0a3bb;
+  --season-soft: #3d1f2a;
+  --season-fill: #7a2240;
+  --season-stitch: #e89ab2;
+}
+:root[data-theme="dark"][data-season="holyweek"] {
+  --season-text: #c8bed3;
+  --season-soft: #2d2932;
+  --season-fill: #3e3746;
+  --season-stitch: #8e859a;
+}
+:root[data-theme="dark"][data-season="easter"] {
+  --season-text: #f2b27a;
+  --season-soft: #3a2a18;
+  --season-fill: #7d420f;
+  --season-stitch: #e8b060;
+}
+/* Where the tokens land. */
 :root[data-season] [data-variant="text"]:not(:disabled) {
   color: var(--season-text);
 }
 :root[data-season] .text-micro.uppercase {
-  color: var(--color-season);
+  color: var(--season-text);
 }
-:root[data-season] [data-ribbon] {
-  background-color: var(--color-gold);
+:root[data-season] [data-season-pill] {
+  background-color: var(--season-soft);
 }
-/* A day prayed lights like a candle on the wreath: through the season the
-   week's progress is gold rather than plum. Only the default segments —
-   a caller's own colour still means what it meant (components/ui/rows). */
+/* A day prayed lights like a candle: the week's progress takes the thread's
+   colour. Only the default segments; a caller's own colour keeps its meaning. */
 :root[data-season] [data-seg="done"] {
-  background-color: var(--color-gold);
+  background-color: var(--season-stitch);
 }
 @keyframes amorae-snow {
   0% {
@@ -434,25 +466,153 @@
     transform: translate3d(var(--drift, 0px), 300px, 0);
   }
 }
-:root[data-season] :where([data-screen]).grain {
-  background-image:
-    var(--grain), radial-gradient(120% 420px at 50% -140px, var(--season-glow), transparent 70%);
-  background-size:
-    120px 120px,
-    100% 100%;
-  background-repeat: repeat, no-repeat;
+/* The Christmas backdrop (features/season/backdrop): one photographed
+   arrangement, a day frame and a night frame, tall for phones and wide from
+   md up. Backgrounds rather than <img> so only the frame in use is fetched.
+   Masks fade the photo's paper into the app's, so there is never a seam. */
+.season-art {
+  position: absolute;
+  top: 0;
+  /* Out to the edge of the page, not of the column: the column is centred
+     in what the side rail (--rail, set by AppShell) leaves of a page at most
+     1280px wide, so the gap to that edge is half the difference. The branch
+     comes in from the edge of the world. */
+  right: min(0px, calc((100% - (min(100vw, 1280px) - var(--rail, 0px))) / 2));
+  background-repeat: no-repeat;
+  background-image: url("/season/christmas-tall-light.webp");
+  background-size: 100% auto;
+  background-position: top right;
+  aspect-ratio: 1080 / 1920;
+  --glint-x: 70.2%;
+  --glint-y: 29.3%;
+  animation: fade-in 1.1s ease-out both;
 }
-/* A sheet on a phone covers the screen and its candlelight with it, so it
-   carries its own: lower and tighter, because it is a hand's width of paper
-   and not a page. The tab bar still takes none — it shares the page's stock,
-   and a light on it would read as a seam. */
-:root[data-season] :where([data-sheet]).grain {
-  background-image:
-    var(--grain), radial-gradient(140% 200px at 50% -40px, var(--season-glow), transparent 70%);
-  background-size:
-    120px 120px,
-    100% 100%;
-  background-repeat: repeat, no-repeat;
+:root[data-theme="dark"] .season-art {
+  background-image: url("/season/christmas-tall-dark.webp");
+  --glint-x: 72.4%;
+  --glint-y: 30.8%;
+}
+/* Welcome and sign-in: the whole arrangement above the words, fading out
+   well before the headline. */
+.season-art--hero {
+  width: min(100%, 560px);
+  mask-image: linear-gradient(to bottom, #000 38%, transparent 58%);
+}
+/* Home: the frame is lifted so the bauble hangs beside the greeting, clear
+   of the name and above the first card; the branch's base runs off the top
+   of the window as it does off the top of the photograph. */
+.season-art--corner {
+  width: 64%;
+  max-width: 300px;
+  translate: 0 -9%;
+  mask-image:
+    linear-gradient(to bottom, #000 38%, transparent 50%),
+    linear-gradient(to left, #000 62%, transparent 96%);
+  mask-composite: intersect;
+}
+/* Icon buttons that sit over the art get a frosted chip of the page's own
+   paper, so they stay legible against the branch. */
+:root:is([data-season="advent"], [data-season="christmastide"]) [data-over-art] > :is(a, button) {
+  background: color-mix(in srgb, var(--color-bg) 74%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--elev-pebble);
+}
+@media (min-width: 768px) {
+  .season-art--corner {
+    max-width: 280px;
+    translate: 0 -12%;
+  }
+}
+/* Past 1280px the page stops and the window goes on: fade the right edge
+   too, so the arrangement never ends on a line. */
+@media (min-width: 1300px) {
+  .season-art--corner {
+    mask-image:
+      linear-gradient(to bottom, #000 38%, transparent 50%),
+      linear-gradient(to left, transparent, #000 18%, #000 62%, transparent 96%);
+  }
+  .season-art--sprig {
+    mask-image:
+      linear-gradient(to bottom, #000 20%, transparent 34%),
+      linear-gradient(to left, transparent, #000 18%, #000 55%, transparent 92%);
+  }
+}
+/* Everywhere else: only the tip of the branch, small and quiet. */
+.season-art--sprig {
+  width: 46%;
+  max-width: 260px;
+  opacity: 0.9;
+  mask-image:
+    linear-gradient(to bottom, #000 20%, transparent 34%),
+    linear-gradient(to left, #000 55%, transparent 92%);
+  mask-composite: intersect;
+}
+.season-art--sprig .season-art__glint {
+  display: none;
+}
+/* From a tablet up the sign-in column sits left of centre, so the art is
+   pinned to the window itself. */
+@media (min-width: 768px) {
+  .season-art--hero {
+    position: fixed;
+    right: 0;
+    width: min(70vw, 560px);
+  }
+}
+/* On a landscape tablet or a desk, sign-in is a composed spread: the wide
+   frame fills the window and the column of words sits in its empty paper on
+   the left. (A portrait tablet keeps the tall frame, at a fixed size.) */
+@media (min-width: 768px) and (min-aspect-ratio: 5/4) {
+  .season-art--hero {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    background-image: url("/season/christmas-wide-light.webp");
+    background-size: cover;
+    background-position: right center;
+    mask-image: none;
+  }
+  :root[data-theme="dark"] .season-art--hero {
+    background-image: url("/season/christmas-wide-dark.webp");
+  }
+  .season-art--hero .season-art__glint {
+    display: none;
+  }
+}
+/* The one thing that moves: now and then light crosses the bauble. */
+.season-art__glint {
+  position: absolute;
+  left: var(--glint-x);
+  top: var(--glint-y);
+  width: 7%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0c.5 4.6 1.4 5.5 6 6-4.6.5-5.5 1.4-6 6-.5-4.6-1.4-5.5-6-6 4.6-.5 5.5-1.4 6-6z' fill='%23fffaf0'/%3E%3C/svg%3E");
+  opacity: 0;
+  animation: season-glint 9s ease-in-out 2.5s infinite;
+}
+@keyframes season-glint {
+  0%,
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  90% {
+    opacity: 0.9;
+    transform: scale(1) rotate(40deg);
+  }
+}
+/* Direction A asks for paper with a little tooth: for the season the app's
+   own paper takes a fine grain, to match the photographed paper. Fixed to
+   the window, so the page and the column over it share one sheet. */
+:root[data-season="advent"]:not([data-theme="dark"]) :where(body, [data-screen]),
+:root[data-season="christmastide"]:not([data-theme="dark"]) :where(body, [data-screen]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)' opacity='0.045'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  background-attachment: fixed;
 }
 
 /* The anniversary. For one day the whole app takes a warmer stock — blush
@@ -477,23 +637,21 @@
   --color-bg-elevated: #fffaf8;
   --occasion-glow: rgba(214, 112, 146, 0.2);
 }
-@media (prefers-color-scheme: dark) {
-  :root[data-occasion="anniversary"] {
-    --color-bg: #1a1113;
-    --color-paper: #22171a;
-    --color-surface: #281b1f;
-    --color-line: #3b2a2f;
-    --color-faint: #47323a;
-    --color-photo: #33242a;
-    --color-plum: #f1b6cd;
-    --color-plum-dark: #f8d3e1;
-    --color-plum-tint: #46242f;
-    --color-accent: #f1b6cd;
-    --color-accent-hover: #f8d3e1;
-    --color-border: #3b2a2f;
-    --color-bg-elevated: #281b1f;
-    --occasion-glow: rgba(214, 112, 146, 0.16);
-  }
+:root[data-theme="dark"][data-occasion="anniversary"] {
+  --color-bg: #1a1113;
+  --color-paper: #22171a;
+  --color-surface: #281b1f;
+  --color-line: #3b2a2f;
+  --color-faint: #47323a;
+  --color-photo: #33242a;
+  --color-plum: #f1b6cd;
+  --color-plum-dark: #f8d3e1;
+  --color-plum-tint: #46242f;
+  --color-accent: #f1b6cd;
+  --color-accent-hover: #f8d3e1;
+  --color-border: #3b2a2f;
+  --color-bg-elevated: #281b1f;
+  --occasion-glow: rgba(214, 112, 146, 0.16);
 }
 /* And the type: every screen's headings take the occasion's serif, and the
    small capitals turn gold, so the day reads differently everywhere — not
@@ -526,8 +684,8 @@
   --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   /* The anniversary's display face: headlines and numerals only, never body text. */
   --font-serif: var(--font-occasion), "Cormorant Garamond", Georgia, serif;
-  /* The text serif: anything a person wrote, and the headings. */
-  --font-text: var(--font-newsreader), Georgia, serif;
+  /* The text serif (Fraunces, soft): anything a person wrote, and the headings. */
+  --font-text: var(--font-fraunces), Georgia, serif;
 }
 
 :root {
@@ -539,14 +697,14 @@
 /* Ink at 40% would be a cream veil on a dark page; the dark scrim dims with
    the page's own stock instead, so it darkens in both themes. After the light
    value so it wins. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --scrim: color-mix(in srgb, var(--color-bg) 72%, transparent);
-  }
+:root[data-theme="dark"] {
+  --scrim: color-mix(in srgb, var(--color-bg) 72%, transparent);
 }
 
 html {
   background-color: var(--color-bg);
+  /* Seasonal art reaches the window's edge; never let it widen the page. */
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -755,6 +913,162 @@ button {
 @utility draw-check {
   stroke-dasharray: 32;
   stroke-dashoffset: 32;
+}
+
+/* ---------- Hearth: depth and motion ----------
+   Raised things carry a warm, plum-tinted shadow rather than a hairline: a
+   pebble (cards), a lift (small controls) and the floating tab bar. The
+   values live in custom properties so the night swaps them for deeper,
+   neutral shadows that still read on a near-black page. */
+:root {
+  --elev-pebble: 0 1px 2px rgb(91 42 74 / 0.06), 0 18px 36px -20px rgb(91 42 74 / 0.28);
+  --elev-lift: 0 1px 2px rgb(91 42 74 / 0.08), 0 8px 18px -10px rgb(91 42 74 / 0.3);
+  --elev-nav: 0 2px 4px rgb(91 42 74 / 0.06), 0 22px 40px -16px rgb(91 42 74 / 0.38);
+}
+:root[data-theme="dark"] {
+  --elev-pebble: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --elev-lift: 0 6px 16px -8px rgb(0 0 0 / 0.6);
+  --elev-nav: 0 20px 40px -14px rgb(0 0 0 / 0.8);
+}
+@utility shadow-pebble {
+  box-shadow: var(--elev-pebble);
+}
+@utility shadow-lift {
+  box-shadow: var(--elev-lift);
+}
+@utility shadow-nav {
+  box-shadow: var(--elev-nav);
+}
+/* A raised card: the one way Hearth groups things. */
+@utility pebble {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elev-pebble);
+}
+
+/* Fraunces at its softest: rounded terminals, the warmth of the look. */
+.font-text {
+  font-variation-settings: "SOFT" 100;
+}
+
+@keyframes slosh {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-10px);
+  }
+}
+@keyframes seal-left {
+  to {
+    transform: translate(-22px, 10px) rotate(-28deg);
+    opacity: 0;
+  }
+}
+@keyframes seal-right {
+  to {
+    transform: translate(22px, 10px) rotate(28deg);
+    opacity: 0;
+  }
+}
+@keyframes flap-flip {
+  0% {
+    transform: rotateX(0);
+  }
+  50% {
+    transform: rotateX(-90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+@keyframes knob-squash {
+  0% {
+    width: 22px;
+  }
+  40% {
+    width: 30px;
+  }
+  100% {
+    width: 22px;
+  }
+}
+@keyframes knob-squash-b {
+  0% {
+    width: 22px;
+  }
+  40% {
+    width: 30px;
+  }
+  100% {
+    width: 22px;
+  }
+}
+@keyframes progress-run {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(0.92, 1.08);
+  }
+  60% {
+    transform: scale(1.05, 0.95);
+  }
+}
+@keyframes draw-on {
+  from {
+    stroke-dashoffset: var(--len, 120);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sun-rise {
+  from {
+    transform: translateY(26px);
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(26px);
+  }
+}
+@keyframes heart-draw {
+  from {
+    stroke-dashoffset: 120;
+  }
+}
+/* The night arriving: the new theme spreads out from the switch like ink. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: ink-wipe 0.7s cubic-bezier(0.6, 0, 0.25, 1);
+}
+@keyframes ink-wipe {
+  from {
+    clip-path: circle(0 at var(--wipe-x, 50%) var(--wipe-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--wipe-x, 50%) var(--wipe-y, 50%));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

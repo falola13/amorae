@@ -267,14 +267,13 @@ function WorkingOn() {
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="m-0 font-text text-section italic">Working on</h2>
       </div>
-      <div className="-mr-6 mt-3 flex overflow-x-auto md:-mr-8">
-        {active.map((g, i) => (
+      <div className="-mr-6 -ml-1 mt-3 flex gap-3 overflow-x-auto px-1 pb-5 pt-1 md:-mr-8">
+        {active.map((g) => (
           <Link
             key={g.id}
             href={routes.goal(g.id)}
             className={cx(
-              "press flex w-[150px] shrink-0 flex-col py-1 pr-4 text-ink no-underline",
-              i > 0 && "border-l border-line pl-4",
+              "press pebble flex w-[164px] shrink-0 flex-col p-4 text-ink no-underline",
             )}
           >
             <span className="mb-3 font-text text-bodylg leading-[1.25]">{g.title}</span>
@@ -430,7 +429,7 @@ function History() {
           Everything you’ve done together, newest first.
         </Para>
         {/* "Jump to" keeps its place at the right end; only the tabs scroll. */}
-        <div className="-mx-6 mt-4 flex md:-mx-8">
+        <div className="mt-4 flex items-center gap-1">
           <Tabs
             label="Filter"
             options={FILTERS}
@@ -439,7 +438,7 @@ function History() {
               setFilter(f);
               setMonth(undefined);
             }}
-            className="min-w-0 grow pl-3.5 md:pl-5.5"
+            className="min-w-0 grow"
           />
           <button
             type="button"
@@ -505,8 +504,8 @@ function History() {
               <div className="flex flex-col pb-4">
                 {groups.map((g, gi) => (
                   // A chapter per month: a heavy ink rule and the month in the serif.
-                  <section key={`${g.month}-${gi}`} className="mt-10">
-                    <div className="flex items-baseline justify-between border-t-[1.5px] border-ink pt-3">
+                  <section key={`${g.month}-${gi}`} className="mt-12">
+                    <div className="flex items-baseline justify-between">
                       <h2 className="m-0 flex items-center gap-2 font-text text-title">
                         {monthName(g.items[0].date)}
                         {/* The month that holds Christmas keeps its star, so

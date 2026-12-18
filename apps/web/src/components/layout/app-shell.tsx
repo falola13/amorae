@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (focused) return <>{children}</>;
   // Phone: column + bottom tab bar. Tablet/desktop: side nav + wider column.
   return (
-    <div className="mx-auto flex w-full max-w-[1280px]">
+    <div className="mx-auto flex w-full max-w-[1280px] md:[--rail:88px] lg:[--rail:236px]">
       <SideNav />
       {/* min-w-0 so the column measures the space left by the nav, not the viewport. */}
       <div className="flex min-w-0 flex-1 justify-center">

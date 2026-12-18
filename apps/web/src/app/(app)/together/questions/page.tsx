@@ -20,7 +20,7 @@ export default function PastQuestions() {
       <TopBar back="Our space" backHref={routes.together} />
       <Main>
         <div className="pt-2">
-          <Title>Past questions</Title>
+          <Title size="display">Past questions</Title>
         </div>
         <QueryState queries={[past]} loading={<Skeleton />}>
           {(data) => {

@@ -32,7 +32,7 @@ export default function Events() {
       <TopBar back="Our space" backHref={routes.together} />
       <Main>
         <div className="pt-2">
-          <Title>Events</Title>
+          <Title size="display">Events</Title>
         </div>
         <QueryState queries={[events]} loading={<Skeleton />}>
           {(eventsData) => {

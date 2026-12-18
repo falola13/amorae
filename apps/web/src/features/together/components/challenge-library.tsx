@@ -39,7 +39,7 @@ export function PastChallenges() {
       {(past.data ?? []).length > 0 ? (
         <section className="mt-8 flex flex-col pb-6">
           <Micro>Past challenges</Micro>
-          <ol className="m-0 mt-1 list-none border-t border-line p-0">
+          <ol className="m-0 mt-1 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
             {(past.data ?? []).map((p) => (
               <li key={p.id} className="border-b border-line">
                 <Link
@@ -101,7 +101,7 @@ export function ChallengeLibrary({ onBack }: { onBack?: () => void }) {
               </div>
             ) : null}
             <div className="pt-2">
-              <Title>A challenge together</Title>
+              <Title size="display">A challenge together</Title>
               <Para className="mt-1.5">
                 A few days of small things, one a day. You each mark your own, and either of you can
                 skip a day without it counting against anything.
@@ -112,7 +112,7 @@ export function ChallengeLibrary({ onBack }: { onBack?: () => void }) {
             {groupTemplates(all, season).map((g) => (
               <section key={g.category} className="mt-6 flex flex-col">
                 <Micro>{g.label}</Micro>
-                <ol className="m-0 mt-1 list-none border-t border-line p-0">
+                <ol className="m-0 mt-1 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
                   {g.templates.map((t) => (
                     <li key={t.key} className="border-b border-line">
                       <button

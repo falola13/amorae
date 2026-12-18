@@ -17,7 +17,7 @@ export function OnThisDay({ todayIso }: { todayIso: string }) {
   return (
     <Link
       href={routes.memories}
-      className="press mt-8 flex flex-col border-y border-line py-4 text-ink no-underline"
+      className="press pebble mt-8 flex flex-col p-[22px] text-ink no-underline"
     >
       <Micro>{yearsAgoLabel(yearsAgo)}</Micro>
       <span className="mt-2 font-text text-section">{m.title}</span>

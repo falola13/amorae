@@ -73,7 +73,7 @@ export default function Milestones() {
       <TopBar back="Our space" backHref={routes.together} />
       <Main>
         <div className="pt-2">
-          <Title>Milestones</Title>
+          <Title size="display">Milestones</Title>
         </div>
         <QueryState queries={[ms, couple, me]} loading={<Skeleton />}>
           {(milestones, coupleData, meData) => {

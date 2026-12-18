@@ -43,7 +43,7 @@ export default function CreateCouplePage() {
           <Title>Start a space for the two of you</Title>
           <Para>You&rsquo;ll get one private invitation to send your partner.</Para>
         </div>
-        <div className="flex flex-col border-t border-line">
+        <div className="pebble flex flex-col px-[18px] [&>:last-child]:border-b-0">
           <Fact
             icon="users"
             title="Always exactly two"

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { BareTextarea, Button, Para, StatusMark } from "@/components/ui/kit";
+import { BareTextarea, Button, Decode, Para, Seal, StatusMark } from "@/components/ui/kit";
 import { useAnswerQuestion, useReadGuesses, useTodayQuestion } from "@/features/questions/hooks";
 import { VerdictTag } from "@/features/questions/verdict";
 import type { QuestionAnswer, QuestionPrevious } from "@/lib/api/types";
@@ -34,7 +34,7 @@ export function QuestionCard({ partner }: { partner: string }) {
 
   if (mine) {
     return (
-      <section aria-label="Today’s question" className="mt-8 border-y border-line py-5">
+      <section aria-label="Today’s question" className="pebble mt-8 p-[22px]">
         <div className="text-micro uppercase text-stone">Today’s question</div>
         <h2 className="m-0 mt-2 font-text text-section" data-selectable>
           {question}
@@ -255,9 +255,12 @@ function Sealed({
 }) {
   return (
     <>
-      <Para size="support" className="mt-2">
-        Sealed until {first} answers
-      </Para>
+      <div className="mt-2 flex items-center gap-3">
+        <Seal broken={false} size={44} />
+        <Para size="support" className="m-0">
+          Sealed until {first} answers
+        </Para>
+      </div>
       {mine.guess ? (
         <Para size="support" className="mt-1 text-stone">
           Your guess is in too. It opens with the answers.
@@ -286,6 +289,18 @@ function Both({
   canJudge: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Decode only the first time these answers open on this device.
+  const [fresh] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const key = `amorae:opened:${question}`;
+    try {
+      if (window.localStorage.getItem(key)) return false;
+      window.localStorage.setItem(key, "1");
+    } catch {
+      /* storage unavailable: just play */
+    }
+    return true;
+  });
   return (
     <>
       <div className="mt-2 flex items-center justify-between gap-3">
@@ -304,10 +319,16 @@ function Both({
       </div>
       {open ? (
         <>
-          <div className="mt-2 flex flex-col gap-1 border-t border-line pt-4">
+          <div className="mt-4 flex flex-col gap-1">
             <span className="text-micro uppercase text-stone">{first}</span>
-            <p className="m-0 font-text text-bodylg text-ink" data-selectable>
-              {theirs.text}
+            <p
+              className="m-0 flex items-start gap-3 font-text text-bodylg text-ink"
+              data-selectable
+            >
+              <span className="mt-0.5 shrink-0">
+                <Seal broken size={32} />
+              </span>
+              <Decode text={theirs.text} play={fresh} />
             </p>
           </div>
           <Mine question={question} mine={mine} first={first} />

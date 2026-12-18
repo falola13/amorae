@@ -29,6 +29,7 @@ import {
   Skeleton,
   Title,
   TopBar,
+  Odometer,
 } from "@/components/ui/kit";
 
 // Strips non-digits from the free-typed input, then reuses progressSchema's amount validation.
@@ -89,11 +90,13 @@ export default function GoalDetail() {
                 <div className="pt-3">
                   <Micro>{range(g.start_date, g.end_date)}</Micro>
                 </div>
-                <Title className="mt-2">{g.title}</Title>
+                <Title size="display" className="mt-2">
+                  {g.title}
+                </Title>
                 {g.why ? <Para className="mt-1.5">{g.why}</Para> : null}
                 <section className="mt-6 flex flex-col gap-3">
                   <div className="flex items-baseline gap-2">
-                    <span className="tabular text-display tracking-[-0.03em]">{fmt(total)}</span>
+                    <Odometer value={fmt(total)} className="text-display tracking-[-0.03em]" />
                     <span className="text-[15px] text-stone">of {fmt(g.target)}</span>
                   </div>
                   <Bar pct={pct} label={`${fmt(total)} of ${fmt(g.target)}`} />

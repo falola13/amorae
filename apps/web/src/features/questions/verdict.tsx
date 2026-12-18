@@ -1,6 +1,7 @@
 "use client";
 
 import { cx } from "@/components/ui/cx";
+import { SplitFlap } from "@/components/ui/kit";
 import type { QuestionAnswer, QuestionVerdict } from "@/lib/api/types";
 
 /**
@@ -20,9 +21,10 @@ export function VerdictTag({ answer, className }: { answer: QuestionAnswer; clas
   const v = VERDICTS[answer.verdict];
   return (
     <span className={cx("flex flex-wrap items-center gap-x-2.5 gap-y-1", className)}>
-      <span className={cx("lining rounded-full px-2.5 py-1 text-micro uppercase", v.tone)}>
-        {v.label}
-      </span>
+      <SplitFlap
+        text={v.label.toUpperCase()}
+        tileClassName="h-9 w-7 bg-ink text-surface text-[18px]"
+      />
       {answer.note ? <span className="text-support text-stone">{answer.note}</span> : null}
     </span>
   );

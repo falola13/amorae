@@ -205,7 +205,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setChangingEmail(true)}
-                    className="press flex h-[54px] items-center justify-between gap-3 border-y border-line text-left text-[16px] font-medium text-ink"
+                    className="press pebble flex h-[54px] w-full items-center justify-between gap-3 px-[18px] text-left text-[16px] font-medium text-ink"
                   >
                     <span className="flex min-w-0 flex-col">
                       <span className="text-support font-semibold text-stone">Email</span>
@@ -222,7 +222,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setChangingPassword(true)}
-                    className="press flex h-[54px] items-center justify-between border-y border-line text-left text-[16px] font-medium text-ink"
+                    className="press pebble flex h-[54px] w-full items-center justify-between px-[18px] text-left text-[16px] font-medium text-ink"
                   >
                     Password
                     <span className="text-[15px] font-semibold text-plum">Change</span>

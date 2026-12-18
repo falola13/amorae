@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
@@ -6,6 +7,7 @@ import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-registra
 import { Providers } from "@/components/providers";
 import { brand } from "@/lib/brand";
 import { startupImages } from "@/lib/pwa/startup-images";
+import { THEME_BOOT } from "@/lib/theme-boot";
 
 import "./globals.css";
 
@@ -16,15 +18,15 @@ const manrope = localFont({
   display: "swap",
 });
 
-// The text serif: headings and anything the couple wrote. Both axes are
-// variable (opsz 6–72, wght 200–800); with font-optical-sizing on (globals.css)
-// the browser picks the cut for each size.
-const newsreader = localFont({
-  src: [
-    { path: "../fonts/newsreader-latin-variable.woff2", weight: "200 800", style: "normal" },
-    { path: "../fonts/newsreader-latin-italic-variable.woff2", weight: "200 800", style: "italic" },
-  ],
-  variable: "--font-newsreader",
+// The text serif: headings and anything the couple wrote. Fraunces, with its
+// SOFT axis for rounded terminals and opsz so each size gets its own cut.
+// next/font downloads it at build time and serves it from this origin, so the
+// offline PWA shell still needs no third-party request.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["SOFT", "opsz"],
+  variable: "--font-fraunces",
   display: "swap",
 });
 
@@ -98,8 +100,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${newsreader.variable} ${occasionSerif.variable}`}
+      className={`${manrope.variable} ${fraunces.variable} ${occasionSerif.variable}`}
+      // The theme script below sets data-theme before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Before first paint, so a night reader never sees a flash of day.
+            Mirrors lib/theme.ts: the saved choice, else the phone's. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body className="flex min-h-dvh flex-col bg-bg font-sans text-ink antialiased">
         <Providers>{children}</Providers>
         <ServiceWorkerRegistrar />

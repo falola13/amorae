@@ -47,14 +47,14 @@ function PrayerMode() {
   if (quiet) return <QuietPrayer timer={timer} />;
 
   const loading = (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col grain bg-paper px-8 pt-24">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col bg-paper px-8 pt-24">
       <Skeleton />
     </div>
   );
   // No tab bar in prayer mode, so the notice needs its own back link. The
   // notice sits between rules, so it reads on the paper as it is.
   const frame = (notice: ReactNode) => (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col gap-2 grain bg-paper px-6 pt-24">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col gap-2 bg-paper px-6 pt-24">
       {notice}
       <LinkButton href={routes.prayers} variant="text">
         Back to prayers

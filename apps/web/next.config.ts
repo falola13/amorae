@@ -16,7 +16,8 @@ const securityHeaders = [
 // An open app compares it with /api/version to learn a newer deploy exists —
 // sw.js only changes when its VERSION is bumped by hand, so a new worker is
 // not a signal that the app changed.
-const buildId = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.COMMIT_REF ?? `local-${Date.now()}`;
+const buildId =
+  process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.COMMIT_REF ?? `local-${Date.now()}`;
 
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD_ID: buildId },

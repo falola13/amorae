@@ -89,7 +89,7 @@ export default function SetPrayers() {
               <div className="pt-3">
                 <Micro>{range(w.week_start, w.week_end)}</Micro>
               </div>
-              <h1 className="m-0 mt-2 text-[30px] font-semibold leading-[1.18] tracking-[-0.022em]">
+              <h1 className="m-0 mt-2 font-text text-display">
                 {mine ? "It’s your week." : "This week’s prayers"}
               </h1>
               <Para className="mt-1.5">
@@ -104,7 +104,7 @@ export default function SetPrayers() {
                   type="button"
                   onClick={startFromLast}
                   disabled={save.isPending}
-                  className="press mt-4 flex w-full items-center gap-3 rounded-input border border-edge px-4 py-3 text-left"
+                  className="press mt-4 flex w-full items-center gap-3 pebble p-[22px] text-left"
                 >
                   <Icon name="copy" size={20} className="shrink-0 text-stone" />
                   <span className="flex min-w-0 grow flex-col">
@@ -117,7 +117,7 @@ export default function SetPrayers() {
                   </span>
                 </button>
               ) : null}
-              <ol className="m-0 mt-6 list-none border-t border-line p-0" {...drag.listProps}>
+              <ol className="pebble m-0 mt-6 list-none px-[22px] py-1" {...drag.listProps}>
                 {items.map((p, i) => {
                   const body = (
                     <>
@@ -135,7 +135,7 @@ export default function SetPrayers() {
                       className={cx(
                         "flex min-h-[72px] items-center gap-3 border-b border-line",
                         drag.held?.index === i
-                          ? "relative z-10 rounded-btn border-transparent bg-surface"
+                          ? "relative z-10 rounded-input border-transparent bg-surface shadow-lift"
                           : "transition-transform duration-150",
                       )}
                       style={
@@ -192,13 +192,13 @@ export default function SetPrayers() {
                   </li>
                 )}
               </ol>
-              <section className="mt-8 border-t border-line pt-5">
+              <section className="mt-10">
                 <p className="m-0 text-support font-semibold text-stone">This week</p>
                 <Para className="mt-1 text-stone">
                   What&rsquo;s set for each day &mdash; a prayer with no days chosen shows up on all
                   of them.
                 </Para>
-                <ol className="m-0 mt-3 list-none p-0">
+                <ol className="pebble m-0 mt-3 list-none px-[22px] py-2">
                   {w.days.map((day) => {
                     const weekday = weekdayOf(day.date);
                     const dayItems = items.filter((p) => isForDay(p, weekday));
@@ -209,7 +209,7 @@ export default function SetPrayers() {
                         key={day.date}
                         className={cx(
                           "flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-b-0",
-                          isToday && "-mx-3 rounded-btn bg-plum-tint px-3",
+                          isToday && "-mx-3 rounded-input bg-plum-tint px-3",
                         )}
                       >
                         <div className="flex min-w-0 grow flex-col gap-0.5 py-1">

@@ -25,7 +25,7 @@ function RunningCard({ c, partner }: { c: Challenge; partner: string }) {
     <li className="list-none">
       <Link
         href={routes.challenge(c.id)}
-        className="press flex flex-col gap-2 rounded-card border border-line bg-surface px-5 py-[18px] text-ink no-underline"
+        className="press flex flex-col gap-2 pebble p-[22px] text-ink no-underline"
       >
         <span className="flex items-center gap-3">
           <span className="flex min-w-0 grow flex-col gap-0.5">
@@ -67,7 +67,7 @@ export function ChallengeRunning({
   return (
     <Main>
       <div className="pt-2">
-        <Title>Running now</Title>
+        <Title size="display">Running now</Title>
         <Para className="mt-1.5">One small thing a day. Skip any day you need to.</Para>
       </div>
       <ol className="m-0 mt-4 flex list-none flex-col gap-3 p-0">

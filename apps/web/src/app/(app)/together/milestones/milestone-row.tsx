@@ -52,7 +52,7 @@ export function MilestoneRow({
       className={cx(
         "flex min-h-[76px] items-center gap-4",
         // Today is a change of paper, not a gradient: a tone band marks a different kind of row.
-        isToday ? "-mx-3 rounded-card bg-paper px-3" : !last && "border-b border-line",
+        isToday ? "-mx-3 rounded-input bg-paper px-3" : !last && "border-b border-line",
       )}
     >
       <span className="flex w-10 shrink-0 flex-col items-center gap-0.5">

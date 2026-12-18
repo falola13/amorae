@@ -186,7 +186,9 @@ export function ChallengeActive({ c, partner }: { c: Challenge; partner: string 
             {owner ? ` · ${owner}` : ""}
           </Micro>
         </div>
-        <Title className="mt-2">{c.title}</Title>
+        <Title size="display" className="mt-2">
+          {c.title}
+        </Title>
         <Para className="mt-1.5">
           {!markable
             ? cheerOn(partner)
@@ -194,7 +196,7 @@ export function ChallengeActive({ c, partner }: { c: Challenge; partner: string 
               ? "Nothing to do yet. Day 1 opens when it starts."
               : "One small thing a day. Skip any day you need to."}
         </Para>
-        <ol className="m-0 mt-4 list-none border-t border-line p-0">
+        <ol className="m-0 mt-5 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
           {c.days.map((d) => (
             <DayItem
               key={d.n}

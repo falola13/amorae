@@ -84,7 +84,7 @@ export function SeasonStitch({ className }: { className?: string }) {
     >
       <path
         d="M0 1h300"
-        stroke="var(--color-gold)"
+        stroke="var(--season-stitch)"
         strokeWidth={1.3}
         strokeDasharray="3 4.5"
         opacity={0.75}

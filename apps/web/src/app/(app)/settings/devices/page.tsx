@@ -40,9 +40,13 @@ export default function Devices() {
                 away; this one stays.
               </Para>
             </div>
-            <div className="mt-6 flex flex-col border-t border-line">
-              {list.map((session) => (
-                <SessionRow key={session.created_at + session.device} session={session} />
+            <div className="pebble mt-6 flex flex-col px-[18px] py-1">
+              {list.map((session, i) => (
+                <SessionRow
+                  key={session.created_at + session.device}
+                  session={session}
+                  last={i === list.length - 1}
+                />
               ))}
             </div>
             {others > 0 ? (
@@ -86,12 +90,14 @@ export default function Devices() {
   );
 }
 
-function SessionRow({ session }: { session: SessionInfo }) {
+function SessionRow({ session, last }: { session: SessionInfo; last?: boolean }) {
   const used = session.last_used_at
     ? `Last used ${timeAgo(session.last_used_at)}`
     : "Not used since";
   return (
-    <div className="flex min-h-[62px] flex-col justify-center gap-0.5 border-b border-line py-3">
+    <div
+      className={`flex min-h-[62px] flex-col justify-center gap-0.5 py-3${last ? "" : " border-b border-line"}`}
+    >
       <div className="flex items-center gap-2">
         <span className="text-[16px] font-medium text-ink">{session.device}</span>
         {session.current ? <Micro tone="plum">This device</Micro> : null}

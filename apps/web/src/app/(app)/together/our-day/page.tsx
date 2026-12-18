@@ -85,9 +85,7 @@ function NoAnniversary() {
   return (
     <div className="flex grow flex-col justify-center gap-3.5 pb-12">
       <Icon name="heart" size={28} strokeWidth={1.4} className="text-plum" />
-      <h1 className="m-0 text-[26px] font-semibold leading-tight tracking-[-0.02em]">
-        Your anniversary will live here
-      </h1>
+      <h1 className="m-0 font-text text-display">Your anniversary will live here</h1>
       <Para size="lg">
         Once you’ve been together a year, this page becomes your day: letters to each other, and the
         year you had. Add the day you started if it isn’t set.

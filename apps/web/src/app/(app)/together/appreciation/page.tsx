@@ -18,7 +18,7 @@ import { iso, relativeDay } from "@/lib/dates";
 import { useOnline } from "@/lib/query/offline";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
-import { BareTextarea, ComposeBar, Micro, Toast, cx } from "@/components/ui/kit";
+import { BareTextarea, ComposeBar, Micro, Toast } from "@/components/ui/kit";
 
 type AppreciationFormInput = z.infer<typeof appreciationSchema>;
 
@@ -93,23 +93,20 @@ export default function Appreciation() {
         </button>
       </form>
       <section className="mt-7 flex grow flex-col px-6">
-        <Micro className="pb-0.5">Between you, lately</Micro>
-        {(list.data ?? []).map((a, i, arr) => (
-          <div
-            key={a.id}
-            className={cx(
-              "flex flex-col gap-1 py-3.5",
-              i < arr.length - 1 && "border-b border-line",
-            )}
-          >
-            <div className="text-support font-semibold text-stone">
-              From {a.from_id === me?.id ? "you" : partner} &middot; {relativeDay(a.date, todayIso)}
+        <Micro className="pb-3">Between you, lately</Micro>
+        <div className="flex flex-col gap-3">
+          {(list.data ?? []).map((a) => (
+            <div key={a.id} className="pebble flex flex-col gap-1 p-[22px]">
+              <div className="text-support font-semibold text-stone">
+                From {a.from_id === me?.id ? "you" : partner} &middot;{" "}
+                {relativeDay(a.date, todayIso)}
+              </div>
+              <div className="text-body leading-[1.55]" data-selectable>
+                {a.text}
+              </div>
             </div>
-            <div className="text-body leading-[1.55]" data-selectable>
-              {a.text}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
         {list.data && list.data.length === 0 ? (
           <div className="py-3.5 text-support text-stone">Nothing yet. Say the first one.</div>
         ) : null}

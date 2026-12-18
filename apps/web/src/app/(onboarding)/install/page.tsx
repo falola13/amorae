@@ -32,7 +32,7 @@ function Step({
         <span className="text-bodylg font-semibold">{title}</span>
         <span className="text-support text-stone">{text}</span>
       </span>
-      <span className="flex h-11 w-11 items-center justify-center rounded-input border border-line bg-surface">
+      <span className="flex h-11 w-11 items-center justify-center rounded-input bg-paper">
         <Icon name={icon} size={22} />
       </span>
     </li>
@@ -78,7 +78,7 @@ export default function InstallPage() {
           </Para>
         </div>
         {ios || !prompt ? (
-          <ol className="m-0 list-none border-y border-line p-0">
+          <ol className="pebble m-0 list-none px-[18px] py-1">
             <Step n="01" icon="share" title="Tap Share" text="In Safari’s toolbar, below." />
             <Step
               n="02"

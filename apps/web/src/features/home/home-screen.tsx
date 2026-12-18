@@ -151,7 +151,7 @@ export function HomeScreen() {
           // Ruled above and below rather than boxed: there is only one leaf a screen.
           <Link
             href={routes.event(todays.id)}
-            className="press mt-2 flex items-center gap-4 border-y border-line py-4 text-ink no-underline"
+            className="press pebble mt-2 flex items-center gap-4 px-[22px] py-[18px] text-ink no-underline"
           >
             <span className="flex grow flex-col gap-0.5">
               <Micro>{partOfDay(todays.start_time)}</Micro>
@@ -234,7 +234,7 @@ export function HomeScreen() {
               {alone ? me.display_name : `${me.display_name} & ${partner}`}
             </h1>
           </div>
-          <div className="-mr-2 flex items-center gap-1">
+          <div data-over-art className="-mr-2 flex items-center gap-1">
             <Link
               href={routes.inbox}
               aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
@@ -300,7 +300,7 @@ export function HomeScreen() {
       {alone ? (
         <>
           {/* The one raised leaf: the thing someone is waiting on. */}
-          <div className="mt-8 flex flex-col items-start rounded-card border border-line bg-surface px-5 py-5">
+          <div className="pebble mt-8 flex flex-col items-start p-[22px]">
             <Micro>Just you, so far</Micro>
             <h2 className="m-0 mt-2 font-text text-section">Amorae is for two.</h2>
             <Para className="mt-1.5">
@@ -360,7 +360,7 @@ function AnsweredNow({
   const at = latest.answered_at ? new Date(latest.answered_at) : null;
   const when = at ? ` · ${time12(`${at.getHours()}:${at.getMinutes()}`)}` : "";
   return (
-    <div className="mt-6 flex flex-col items-start border-t border-line py-4">
+    <div className="mt-6 flex flex-col items-start py-4">
       <span className="text-micro font-semibold uppercase text-green">Answered today</span>
       <h2 className="m-0 mt-2 font-text text-title">{latest.title}</h2>
       {latest.answer_note ? (
@@ -441,7 +441,7 @@ function Celebrations({
         // Today's date, set between rules in the serif rather than on a
         // gradient card: an everyday screen keeps everyday stock.
         return (
-          <div key={m.id} className="flex flex-col items-start border-y border-line py-5">
+          <div key={m.id} className="pebble flex flex-col items-start p-[22px]">
             <h2 className="m-0 font-text text-title text-ink">{title}</h2>
             {sub ? <Para className="mt-1">{sub}</Para> : null}
           </div>
@@ -452,7 +452,7 @@ function Celebrations({
         // the largest thing here, in ink (plum would be decoration).
         <Link
           href={routes.milestones}
-          className="press grid grid-cols-[auto_1fr] items-center gap-x-4 border-y border-line py-4 text-ink no-underline"
+          className="press pebble grid grid-cols-[auto_1fr] items-center gap-x-4 px-[22px] py-[18px] text-ink no-underline"
         >
           <span className="lining font-text text-[64px] font-light leading-[0.9] tracking-[-0.03em]">
             {next.days}
@@ -591,9 +591,7 @@ function WeekPrompt({
     <div
       className={cx(
         "flex flex-col items-start",
-        raised
-          ? "mt-8 rounded-card border border-line bg-surface px-5 py-5"
-          : "mt-3 border-y border-line py-4",
+        raised ? "pebble mt-8 p-[22px]" : "pebble mt-3 p-[22px]",
       )}
     >
       <Micro className="lining">{range(w.week_start, w.week_end)}</Micro>

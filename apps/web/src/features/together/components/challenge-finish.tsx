@@ -113,7 +113,9 @@ export function ChallengeFinish({
           {owner ? ` · ${owner}` : ""}
         </Micro>
       </div>
-      <Title className="mt-2">{c.title}</Title>
+      <Title size="display" className="mt-2">
+        {c.title}
+      </Title>
       <Para className="mt-1.5">
         {!markable
           ? `${c.status === "ended" ? "It ended early. " : ""}${partner} marked ${counts.partner} of ${c.days.length}. ${cheerOn(partner)}`
@@ -144,7 +146,7 @@ export function ChallengeFinish({
         {!canStartAnother ? <Micro>{TOO_MANY}</Micro> : null}
       </div>
 
-      <ol className="m-0 mt-4 list-none border-t border-line p-0">
+      <ol className="m-0 mt-5 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
         {c.days.map((d) => (
           <DayRow key={d.n} d={d} partner={partner} />
         ))}
@@ -174,7 +176,7 @@ export function ChallengeFinish({
           </div>
         ) : null}
         {c.partner_reflection ? (
-          <div className="mt-3 flex flex-col gap-1 rounded-card border border-line bg-surface px-4 py-3.5">
+          <div className="mt-3 flex flex-col gap-1 pebble p-[22px]">
             <Micro>{partner} looking back</Micro>
             <Para>{c.partner_reflection}</Para>
           </div>
@@ -184,7 +186,7 @@ export function ChallengeFinish({
       {suggestions.length > 0 ? (
         <section className="mt-8 flex flex-col pb-6">
           <Micro>Start another</Micro>
-          <ol className="m-0 mt-1 list-none border-t border-line p-0">
+          <ol className="m-0 mt-1 list-none pebble px-[22px] py-1 [&>li:last-child]:border-b-0">
             {suggestions.map((t) => (
               <li key={t.key} className="border-b border-line">
                 <button

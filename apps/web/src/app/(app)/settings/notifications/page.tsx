@@ -99,7 +99,7 @@ export default function NotificationSettings() {
               />
             ) : push.state === "default" ? (
               // Permission is requested here, with context, since the browser only asks once (FR-NOTF-006).
-              <div className="mt-4 flex flex-col items-start gap-3 border-y border-line py-4">
+              <div className="pebble mt-4 flex flex-col items-start gap-3 p-[22px]">
                 <div className="flex flex-col gap-1">
                   <div className="text-[16px] font-semibold text-ink">
                     Turn on notifications to receive these

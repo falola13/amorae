@@ -52,7 +52,7 @@ function When({ event, canEdit }: { event: Event; canEdit: boolean }) {
     patch.mutate({ id: event.id, patch: { [field]: value } });
 
   return (
-    <div className="mt-5 flex flex-col border-t border-line">
+    <div className="pebble mt-5 flex flex-col px-[22px] py-1 [&>*:last-child]:border-b-0">
       <PickRow
         icon="clock"
         label="Starts"

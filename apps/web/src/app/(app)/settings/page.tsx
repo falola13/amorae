@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
@@ -9,6 +9,7 @@ import {
   Button,
   Para,
   Section,
+  Segmented,
   Sheet,
   SettingRow,
   Skeleton,
@@ -26,6 +27,7 @@ import { usePausedCount } from "@/lib/query/offline";
 import { clearSignedInState } from "@/lib/query/persist";
 import { longDate, time12 } from "@/lib/dates";
 import { routes } from "@/lib/routes";
+import { useTheme } from "@/lib/theme";
 import { useInstall } from "@/lib/pwa/install";
 
 export default function SettingsPage() {
@@ -37,6 +39,8 @@ export default function SettingsPage() {
   const install = useInstall();
   const seasons = useSeasonsOn();
   const snow = useSnowOn();
+  const theme = useTheme();
+  const tap = useRef<{ x: number; y: number } | null>(null);
   const qc = useQueryClient();
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   const paired = Boolean(couple.data);
@@ -124,6 +128,40 @@ export default function SettingsPage() {
             />
           ) : null}
         </Section>
+        <Section label="Appearance" className="mt-[26px]">
+          {/* The wipe starts where the finger landed; Segmented's onChange carries only the value. */}
+          <div
+            className="border-b border-line py-3"
+            onPointerDownCapture={(e) => {
+              tap.current = { x: e.clientX, y: e.clientY };
+            }}
+          >
+            <Segmented
+              label="Appearance"
+              value={theme.choice}
+              onChange={(v) => theme.setChoice(v, tap.current ?? undefined)}
+              options={[
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Night" },
+                { value: "system", label: "Match phone" },
+              ]}
+            />
+          </div>
+          {/* On this device only: one of you can keep it plain. */}
+          <div
+            className={`flex h-[54px] items-center gap-3.5 text-[16px] font-medium${seasons ? " border-b border-line" : ""}`}
+          >
+            <Icon name="gift" size={22} className="text-stone" />
+            <span className="grow">Seasonal touches</span>
+            <Switch checked={seasons} onChange={setSeasonsOn} label="Seasonal touches" />
+          </div>
+          {seasons ? (
+            <div className="flex h-[54px] items-center gap-3.5 pl-9 text-[16px] font-medium">
+              <span className="grow">Falling snow</span>
+              <Switch checked={snow} onChange={setSnowOn} label="Falling snow" />
+            </div>
+          ) : null}
+        </Section>
         <Section label="App" className="mt-[26px]">
           <SettingRow
             icon="phone"
@@ -131,18 +169,6 @@ export default function SettingsPage() {
             value={install.standalone ? "Installed" : "Not yet"}
             href={routes.install}
           />
-          {/* On this device only: one of you can keep it plain. */}
-          <div className="flex h-[54px] items-center gap-3.5 border-b border-line text-[16px] font-medium">
-            <Icon name="gift" size={22} className="text-stone" />
-            <span className="grow">Seasonal look</span>
-            <Switch checked={seasons} onChange={setSeasonsOn} label="Seasonal look" />
-          </div>
-          {seasons ? (
-            <div className="flex h-[54px] items-center gap-3.5 border-b border-line pl-9 text-[16px] font-medium">
-              <span className="grow">Falling snow</span>
-              <Switch checked={snow} onChange={setSnowOn} label="Falling snow" />
-            </div>
-          ) : null}
           {/* Was a "Coming soon" row that went nowhere; the policy is what exists. */}
           <SettingRow icon="lock" label="Privacy" href={routes.privacy} last />
         </Section>

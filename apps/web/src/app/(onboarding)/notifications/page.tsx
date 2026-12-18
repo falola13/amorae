@@ -49,7 +49,7 @@ export default function NotificationPermissionPage() {
           <Title>Stay close to what you&rsquo;ve planned</Title>
           <Para>A few calm reminders about your shared life, and nothing else. For example:</Para>
         </div>
-        <div className="flex flex-col border-t border-line">
+        <div className="pebble flex flex-col px-[18px] [&>:last-child]:border-b-0">
           <Preview when="On Sundays" text="Your new prayer week is ready." />
           {/* Notification shows only the plan's name and time (FR-NOTF-005.AC2). */}
           <Preview
@@ -58,7 +58,7 @@ export default function NotificationPermissionPage() {
           />
           <Preview
             when="When your partner shares something"
-            text="Adeola added something to your shared journal."
+            text="Ada added something to your shared journal."
           />
         </div>
         <Para size="support">You choose which ones you get, anytime, in Settings.</Para>

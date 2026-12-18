@@ -41,7 +41,7 @@ export function Row({
     </>
   );
   const cls = cx(
-    "press flex min-h-[62px] w-full items-center gap-3.5 py-2 text-left no-underline",
+    "press flex min-h-[62px] w-full items-center gap-3.5 py-2.5 text-left no-underline",
     !last && "border-b border-line",
     className,
   );
@@ -72,14 +72,15 @@ export function Section({
   trailing?: ReactNode;
 }) {
   return (
-    <section className={cx("flex flex-col", className)}>
-      {/* An italic serif head, the way a book heads a section. Uppercase tracked
-          labels are folios (Micro), not titles. */}
-      <div className="flex items-baseline justify-between gap-3 pb-1">
-        <h2 className="m-0 font-text text-section italic text-ink">{label}</h2>
+    <section className={cx("flex flex-col gap-2.5", className)}>
+      {/* Hearth: a small serif head, then the rows on one raised pebble. */}
+      <div className="flex items-baseline justify-between gap-3 px-1">
+        <h2 className="m-0 font-text text-[20px] font-[500] tracking-[-0.01em] text-ink">
+          {label}
+        </h2>
         {trailing}
       </div>
-      {children}
+      <div className="pebble px-[18px] py-1">{children}</div>
     </section>
   );
 }
@@ -219,27 +220,31 @@ export function Switch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="press flex h-11 w-12 shrink-0 items-center bg-transparent p-0"
+      className="press group flex h-11 w-[52px] shrink-0 items-center bg-transparent p-0"
     >
-      {/* Off is the faint track with an edge ring (≥3:1), on is plum; the knob's
-          side says the same thing, so the state never rests on colour. */}
+      {/* Off is the faint track with an edge ring (>=3:1), on is plum; the knob's
+          side says the same thing, so the state never rests on colour. The knob
+          stretches as it travels, like a drop of something thick. */}
       <span
         className={cx(
-          "flex h-7 w-12 items-center rounded-full transition-colors duration-200",
+          "relative flex h-[30px] w-[52px] items-center rounded-full transition-colors duration-300",
           checked ? "bg-plum" : "bg-faint ring-1 ring-inset ring-edge",
         )}
       >
         <span
           className={cx(
-            "h-[22px] w-[22px] rounded-full bg-surface transition-[margin] duration-200",
-            checked ? "ml-[23px]" : "ml-[3px] ring-1 ring-edge",
+            "absolute top-1 h-[22px] w-[22px] rounded-full bg-surface shadow-lift",
+            // Two names for one stretch, so each flip restarts it without a remount.
+            checked
+              ? "left-[26px] animate-[knob-squash_.32s_cubic-bezier(.3,.7,.2,1)]"
+              : "left-1 animate-[knob-squash-b_.32s_cubic-bezier(.3,.7,.2,1)]",
           )}
+          style={{ transition: "left .32s cubic-bezier(.3,.7,.2,1.15)" }}
         />
       </span>
     </button>
   );
 }
-
 /** A labelled on/off preference: label left, Switch right. */
 export function SwitchRow({
   label,

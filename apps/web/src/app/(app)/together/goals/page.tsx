@@ -25,7 +25,7 @@ function GoalRow({ g }: { g: Goal }) {
   return (
     <Link
       href={routes.goal(g.id)}
-      className="press flex items-center gap-3.5 border-b border-line py-[18px] text-ink no-underline"
+      className="press pebble flex items-center gap-3.5 p-[22px] text-ink no-underline"
     >
       <span className="flex grow flex-col gap-0.5">
         <span className="text-bodylg font-semibold tracking-[-0.01em]">{g.title}</span>
@@ -55,7 +55,7 @@ export default function Goals() {
       <TopBar back="Our story" backHref={routes.story} />
       <Main>
         <div className="pt-2">
-          <Title>Goals</Title>
+          <Title size="display">Goals</Title>
         </div>
         <QueryState queries={[goals]} loading={<Skeleton />}>
           {(goalsData) => {
@@ -78,13 +78,13 @@ export default function Goals() {
             return (
               <>
                 <Para className="mt-1.5">What we&rsquo;re working toward, together.</Para>
-                <section className="mt-3 flex flex-col">
+                <section className="mt-4 flex flex-col gap-3">
                   {active.map((g) => (
                     <GoalRow key={g.id} g={g} />
                   ))}
                 </section>
                 {done.length ? (
-                  <section className="mb-4 mt-[22px] flex flex-col">
+                  <section className="mb-4 mt-8 flex flex-col gap-3">
                     <Micro>Finished</Micro>
                     {done.map((g) => (
                       <GoalRow key={g.id} g={g} />

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { Initial, LinkButton, Section, Segments } from "@/components/ui/kit";
+import { Initial, LinkButton, LiquidHeart, Section, Segments } from "@/components/ui/kit";
 import { setterWord, todaysPoints } from "@/features/prayers/derive";
 import { SeasonReading } from "@/features/season/components";
 import type { Season } from "@/features/season/derive";
@@ -70,14 +70,17 @@ export function TodaysPrayer({
             </div>
             {total > 0 ? <Segments total={total} done={done} height={4} /> : null}
           </div>
-          <div className="mt-4">
-            <LinkButton href={routes.prayerMode()}>
+          <div className="mt-4 flex items-center gap-3">
+            <LinkButton href={routes.prayerMode()} className="grow">
               {total === 0 || done >= total
                 ? "Open prayer mode"
                 : done === 0
                   ? "Begin praying"
                   : "Continue praying"}
             </LinkButton>
+            <span className="shrink-0 text-plum" aria-hidden="true">
+              <LiquidHeart full={total > 0 && done >= total} size={30} />
+            </span>
           </div>
           <div className="mt-3 flex items-center gap-2 text-support text-stone">
             <Initial

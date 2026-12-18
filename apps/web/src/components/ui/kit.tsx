@@ -9,3 +9,4 @@ export * from "./choice";
 export * from "./states";
 export * from "./ornament";
 export { cx } from "./cx";
+export * from "./motion";

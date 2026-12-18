@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/api/errors";
 import type { AnsweredPrayer, Event, Memory } from "@/lib/api/types";
-import { answeredToday, isAlone, onThisDay, todayEvent, upcomingEvents, yearsAgoLabel } from "./derive";
+import {
+  answeredToday,
+  isAlone,
+  onThisDay,
+  todayEvent,
+  upcomingEvents,
+  yearsAgoLabel,
+} from "./derive";
 
 const apiError = (code: string) => new ApiError(409, code, "");
 

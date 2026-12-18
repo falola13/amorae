@@ -235,7 +235,7 @@ function EditForm({ c }: { c: Challenge }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-2 rounded-card border border-line bg-surface px-4 py-4">
+        <div className="flex flex-col gap-2 pebble p-[22px]">
           <Field
             label="Make every day the same"
             value={line}

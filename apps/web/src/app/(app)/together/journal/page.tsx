@@ -20,7 +20,6 @@ import {
   Skeleton,
   Title,
   TopBar,
-  cx,
 } from "@/components/ui/kit";
 
 export default function Journal() {
@@ -40,7 +39,7 @@ export default function Journal() {
       <TopBar back="Our story" backHref={routes.story} />
       <Main>
         <div className="pt-2">
-          <Title>Journal</Title>
+          <Title size="display">Journal</Title>
         </div>
         <QueryState queries={[journal]} loading={<Skeleton />}>
           {(entries) => {
@@ -61,15 +60,9 @@ export default function Journal() {
             return (
               <>
                 <Para className="mt-1.5">A shared notebook, only for the two of you.</Para>
-                <div className="mt-2 flex flex-col pb-4">
-                  {entries.map((j, i) => (
-                    <article
-                      key={j.id}
-                      className={cx(
-                        "flex flex-col gap-2 py-[18px]",
-                        i < entries.length - 1 && "border-b border-line",
-                      )}
-                    >
+                <div className="mt-4 flex flex-col gap-3 pb-4">
+                  {entries.map((j) => (
+                    <article key={j.id} className="pebble flex flex-col gap-2 p-[22px]">
                       <div className="flex items-center gap-2.5">
                         <Initial
                           letter={(j.author_id === me?.id ? (me?.display_name ?? "Y") : partner)[0]}

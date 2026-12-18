@@ -89,7 +89,7 @@ export default function Calendar() {
       <TopBar back="Our space" backHref={routes.together} />
       <Main>
         <div className="flex items-center justify-between pt-2">
-          <Title>Calendar</Title>
+          <Title size="display">Calendar</Title>
           <button
             type="button"
             onClick={() => {

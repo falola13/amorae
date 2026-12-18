@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cx } from "@/components/ui/kit";
+import { SeasonBackdrop } from "@/features/season/backdrop";
 
 /** One screen = one column filling the dynamic viewport. `size="app"` caps line
  *  width even on tablet/desktop; the extra space goes to the side nav instead. */
@@ -20,13 +21,14 @@ export function Screen({
     <div
       data-screen
       className={cx(
-        "mx-auto flex min-h-[100dvh] w-full flex-col",
+        "relative isolate mx-auto flex min-h-[100dvh] w-full flex-col",
         size === "app" ? "max-w-[520px] md:max-w-[680px] lg:max-w-[760px]" : "max-w-[520px]",
         tone === "paper" ? "bg-paper" : "bg-bg",
-        "grain",
         className,
       )}
     >
+      {/* Christmas behind the page, when it is Christmas (features/season). */}
+      <SeasonBackdrop />
       {children}
     </div>
   );

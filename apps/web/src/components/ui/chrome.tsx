@@ -211,13 +211,13 @@ function OpenSheet({ title, onClose, children, labelledBy, dirty = false }: Shee
           translate: drag ? `0 ${drag}px` : undefined,
           transition: dragging ? "none" : "translate 0.2s ease-out",
         }}
-        className="absolute inset-x-0 bottom-[var(--kb,0px)] flex max-h-[calc(100dvh-var(--kb,0px)-24px)] animate-sheet flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-sheet border-t border-line bg-bg grain px-6 pb-safe md:static md:max-h-[calc(100dvh-48px)] md:w-full md:max-w-[440px] md:rounded-card md:border md:border-line md:p-7"
+        className="absolute inset-x-0 bottom-[var(--kb,0px)] flex max-h-[calc(100dvh-var(--kb,0px)-24px)] animate-sheet flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-sheet bg-bg px-6 pb-safe shadow-nav md:static md:max-h-[calc(100dvh-48px)] md:w-full md:max-w-[440px] md:rounded-card md:p-7"
       >
         <div {...grip} className="-mx-6 flex touch-none flex-col px-6 pt-2.5 md:contents">
           <div aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-edge md:hidden" />
           <h2
             id={labelledBy}
-            className="m-0 mt-6 font-text text-[26px] font-[450] leading-[1.15] tracking-[-0.015em] md:mt-0"
+            className="m-0 mt-6 font-text text-[26px] font-[500] leading-[1.15] tracking-[-0.015em] md:mt-0"
           >
             {title}
           </h2>
@@ -265,7 +265,7 @@ export function Toast({
   return (
     <div
       role="status"
-      className="fixed inset-x-6 bottom-[calc(92px+var(--safe-bottom))] z-50 flex h-[52px] animate-rise items-center justify-between gap-2.5 rounded-btn bg-ink pl-4 pr-2 text-[15px] font-medium text-surface md:inset-x-auto md:bottom-8 md:left-1/2 md:w-[420px] md:-translate-x-1/2"
+      className="fixed inset-x-5 bottom-[calc(100px+var(--safe-bottom))] z-50 flex min-h-[54px] animate-rise items-center justify-between gap-2.5 rounded-[27px] bg-ink py-1 pl-5 pr-2 text-[15px] font-medium text-surface shadow-nav md:inset-x-auto md:bottom-8 md:left-1/2 md:w-[420px] md:-translate-x-1/2"
     >
       {message}
       {action ? (

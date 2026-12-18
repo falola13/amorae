@@ -6,6 +6,7 @@ import {
   LinkButton,
   Micro,
   Ornament,
+  Odometer,
   Para,
   Skeleton,
   Title,
@@ -20,7 +21,7 @@ import { routes } from "@/lib/routes";
 // Deliberately no count or filter of unanswered prayers.
 function Answered({ a }: { a: AnsweredPrayer }) {
   return (
-    <article className="flex flex-col gap-1 border-b border-line py-[18px]">
+    <article className="pebble flex flex-col gap-1 p-[22px]">
       <div className="text-bodylg font-semibold tracking-[-0.01em]">{a.title}</div>
       {a.answer_note ? (
         <p className="m-0 mt-0.5 text-[15px] leading-[1.55] text-stone" data-selectable>
@@ -36,9 +37,6 @@ function Answered({ a }: { a: AnsweredPrayer }) {
   );
 }
 
-const keptLine = (n: number) =>
-  n === 1 ? "One prayer answered so far." : `${n} prayers answered so far.`;
-
 export default function AnsweredPage() {
   const answered = useAnswered();
   return (
@@ -46,7 +44,7 @@ export default function AnsweredPage() {
       <TopBar back="Prayers" backHref={routes.prayers} />
       <Main>
         <div className="pt-2">
-          <Title>Answered</Title>
+          <Title size="display">Answered</Title>
         </div>
         <QueryState queries={[answered]} loading={<Skeleton lines={4} />}>
           {(items) => {
@@ -76,16 +74,26 @@ export default function AnsweredPage() {
                 <div className="mt-2 flex flex-col pb-4">
                   {groups.map((g) => (
                     <div key={g.month}>
-                      <div className="flex items-center gap-3 pb-1 pt-[18px]">
+                      <div className="pb-3 pt-8">
                         <Micro>{g.month}</Micro>
-                        <span className="h-px grow bg-line" />
                       </div>
-                      {g.items.map((a) => (
-                        <Answered key={a.id} a={a} />
-                      ))}
+                      <div className="flex flex-col gap-3">
+                        {g.items.map((a) => (
+                          <Answered key={a.id} a={a} />
+                        ))}
+                      </div>
                     </div>
                   ))}
-                  <Ornament caption={keptLine(items.length)} />
+                  <Ornament />
+                  <p className="m-0 text-center text-support text-stone">
+                    {items.length === 1 ? (
+                      "One prayer answered so far."
+                    ) : (
+                      <>
+                        <Odometer value={items.length} /> prayers answered so far.
+                      </>
+                    )}
+                  </p>
                 </div>
               </>
             );

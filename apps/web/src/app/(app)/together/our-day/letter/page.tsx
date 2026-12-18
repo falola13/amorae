@@ -100,7 +100,7 @@ export default function LetterPage() {
             ? `${partner} can read it as soon as you keep it.`
             : `Sealed until ${weekdayDate(a.on)}. ${partner} will only know something is waiting.`}
         </Para>
-        <div className="mt-4 rounded-card border border-line bg-letter bg-position-[0_20px] px-5 pb-6 pt-5">
+        <div className="mt-4 pebble bg-letter bg-position-[0_20px] px-5 pb-6 pt-5">
           <p className="m-0 font-serif text-[26px] font-medium italic leading-[32px] text-plum-dark">
             Dear {partner},
           </p>

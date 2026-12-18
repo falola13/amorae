@@ -4,7 +4,9 @@ import { type ReactNode, useEffect } from "react";
 
 import { cx } from "@/components/ui/cx";
 import { adventTheme, type Season, seasonCount, seasonName } from "./derive";
+import { Odometer } from "@/components/ui/motion";
 import { SeasonStar, SnowScene } from "./decor";
+import { AdventCandles, OliveBranch, Sunrise, ValentineHearts } from "./scenes";
 import { useSeason } from "./hooks";
 import { readingFor } from "./readings";
 
@@ -20,6 +22,11 @@ export function SeasonTheme() {
     if (!kind) return;
     const root = document.documentElement;
     root.dataset.season = kind;
+    if (kind !== "advent" && kind !== "christmastide") {
+      return () => {
+        delete root.dataset.season;
+      };
+    }
     // Browsers take the last icon that fits, and Next's metadata icons can
     // land in <head> after this runs, so it keeps itself after them.
     const head = document.head;
@@ -60,8 +67,61 @@ export function SeasonMark({
   tone?: "season" | "inherit";
   className?: string;
 }) {
+  const ink = tone === "season" && "text-[color:var(--season-text)]";
   if (season.kind === "christmastide") {
-    return <ChristmasMark className={cx(tone === "season" && "text-gold", className)} />;
+    return (
+      <ChristmasMark
+        className={cx(tone === "season" && "text-[color:var(--season-stitch)]", className)}
+      />
+    );
+  }
+  if (season.kind === "valentine") {
+    return (
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className={cx("shrink-0", ink, className)}
+      >
+        <path
+          fill="currentColor"
+          d="M8 14.2S1.5 10.3 1.5 5.6A3.4 3.4 0 0 1 8 4.1a3.4 3.4 0 0 1 6.5 1.5c0 4.7-6.5 8.6-6.5 8.6z"
+        />
+      </svg>
+    );
+  }
+  if (season.kind === "holyweek") {
+    return (
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className={cx("shrink-0", ink, className)}
+      >
+        <path d="M8 1.5v13M4 5.5h8" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (season.kind === "easter") {
+    return (
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        className={cx("shrink-0", ink, className)}
+      >
+        <path d="M3 11.5a5 5 0 0 1 10 0z" fill="currentColor" />
+        <path
+          d="M8 2.5v2M2.6 5.6l1.4 1.2M13.4 5.6 12 6.8M1 13.5h14"
+          stroke="currentColor"
+          strokeWidth={1.4}
+          strokeLinecap="round"
+        />
+      </svg>
+    );
   }
   return (
     <svg
@@ -69,7 +129,7 @@ export function SeasonMark({
       height="16"
       viewBox="0 0 22 16"
       aria-hidden="true"
-      className={cx("shrink-0", tone === "season" && "text-season", className)}
+      className={cx("shrink-0", ink, className)}
     >
       {[0, 1, 2, 3].map((i) => {
         const x = 1.5 + i * 5.25;
@@ -78,7 +138,7 @@ export function SeasonMark({
           <g key={i}>
             {lit ? (
               <path
-                fill="var(--color-gold)"
+                fill="var(--season-stitch)"
                 d={`M${x + 1.5} 0.8c1.1 1.3 1.6 2.2 1.6 3a1.6 1.6 0 0 1-3.2 0c0-.8.5-1.7 1.6-3z`}
               />
             ) : null}
@@ -125,7 +185,7 @@ export function ChristmasMark({ size = 16, className }: { size?: number; classNa
  *  from Christmas Day, on a wash of its own colour. */
 export function SeasonLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="lining self-start rounded-full bg-season/10 px-2.5 py-1 text-micro uppercase text-season">
+    <span className="lining inline-flex items-center gap-1.5 self-start rounded-[15px] bg-[var(--season-soft)] px-3 py-1.5 text-micro uppercase text-[color:var(--season-text)]">
       {children}
     </span>
   );
@@ -151,55 +211,100 @@ export function SeasonWeek({ season }: { season: Season }) {
  * fir sprig sits at its right.
  */
 export function SeasonCountdown({ season }: { season: Season }) {
-  let big: ReactNode;
-  let title: string;
-  let sub: ReactNode;
-  if (season.kind === "advent") {
-    const n = season.daysToChristmas;
-    big = (
-      <span className="lining shrink-0 text-center font-text text-[56px] font-light leading-none">
-        {n}
-      </span>
-    );
-    title = n === 1 ? "day to Christmas" : "days to Christmas";
-    sub = (
-      <>
-        <SeasonMark season={season} tone="inherit" />
-        Week {season.week} of Advent
-      </>
-    );
-  } else {
-    const named = seasonName(season) !== "Christmastide";
-    big = <SeasonMark season={season} tone="inherit" className="h-11 w-11 shrink-0" />;
-    title = named ? seasonName(season) : seasonCount(season);
-    sub = season.day === 1 ? "Merry Christmas" : named ? seasonCount(season) : "Christmastide";
-  }
+  const { big, title, sub } = cardWords(season);
   return (
     <div
-      className="relative mt-5 overflow-hidden rounded-[22px] px-5 pb-[66px] pt-6"
-      style={{
-        backgroundColor: "var(--season-fill)",
-        color: "var(--season-on-fill)",
-      }}
+      className="relative mt-5 overflow-hidden rounded-card px-[22px] pb-[92px] pt-6 shadow-pebble animate-rise"
+      style={{ backgroundColor: "var(--season-fill)", color: "var(--season-on-fill)" }}
     >
-      {/* A hairline of gold inside the edge: the thread the anniversary uses,
-          borrowed for the season's one card. */}
+      {/* A hairline of the season's thread inside the edge. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[5px] rounded-[17px] border border-gold opacity-30"
+        className="pointer-events-none absolute inset-[6px] rounded-[20px] border opacity-35"
+        style={{ borderColor: "var(--season-stitch)" }}
       />
-      <SeasonStar className="right-4 top-4" />
-      <div className="relative flex min-h-[58px] items-center gap-4 pr-7">
+      <div className="relative flex min-h-[58px] items-center gap-4">
         {big}
         <span aria-hidden="true" className="h-12 w-px shrink-0 bg-current opacity-25" />
         <span className="flex min-w-0 flex-col gap-1">
-          <span className="font-text text-[20px] leading-tight">{title}</span>
-          <span className="flex items-center gap-2 text-support opacity-80">{sub}</span>
+          <span className="font-text text-[21px] font-[480] leading-tight tracking-[-0.01em]">
+            {title}
+          </span>
+          <span className="flex items-center gap-2 text-support opacity-85">{sub}</span>
         </span>
       </div>
-      <SnowScene />
+      <SeasonScene season={season} />
     </div>
   );
+}
+
+function SeasonScene({ season }: { season: Season }) {
+  switch (season.kind) {
+    case "advent":
+      return <AdventCandles week={season.week} />;
+    case "christmastide":
+      return (
+        <>
+          <SeasonStar className="right-5 top-5" />
+          <SnowScene />
+        </>
+      );
+    case "valentine":
+      return <ValentineHearts />;
+    case "holyweek":
+      return <OliveBranch />;
+    case "easter":
+      return <Sunrise />;
+  }
+}
+
+const Count = ({ n }: { n: number }) => (
+  <span className="shrink-0 text-center font-text text-[56px] font-[380] leading-none">
+    <Odometer value={n} />
+  </span>
+);
+
+/** What the season's card says: a number when there is one to wait for, the mark when the day has come. */
+function cardWords(season: Season): { big: ReactNode; title: string; sub: ReactNode } {
+  const mark = <SeasonMark season={season} tone="inherit" className="h-11 w-11 shrink-0" />;
+  switch (season.kind) {
+    case "advent": {
+      const n = season.daysToChristmas;
+      return {
+        big: <Count n={n} />,
+        title: n === 1 ? "day to Christmas" : "days to Christmas",
+        sub: `Week ${season.week} of Advent · ${adventTheme(season.week)}`,
+      };
+    }
+    case "christmastide": {
+      const name = seasonName(season);
+      const named = name !== "Christmastide";
+      const sub =
+        season.day === 1
+          ? "Merry Christmas to you both"
+          : name === "New Year’s Eve"
+            ? "The last night of the year, together"
+            : name === "New Year’s Day"
+              ? "Here’s to the year ahead"
+              : named
+                ? seasonCount(season)
+                : "Christmastide";
+      return { big: mark, title: named ? name : seasonCount(season), sub };
+    }
+    case "valentine":
+      return season.daysToFourteenth === 0
+        ? { big: mark, title: "Valentine’s Day", sub: "Love is patient, love is kind" }
+        : {
+            big: <Count n={season.daysToFourteenth} />,
+            title:
+              season.daysToFourteenth === 1 ? "day to the fourteenth" : "days to the fourteenth",
+            sub: "Valentine’s week",
+          };
+    case "holyweek":
+      return { big: mark, title: seasonName(season), sub: seasonCount(season) };
+    case "easter":
+      return { big: mark, title: seasonName(season), sub: seasonCount(season) };
+  }
 }
 
 /**

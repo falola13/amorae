@@ -148,9 +148,9 @@ export default function Together() {
             the title in the serif and the latest entry, rather than one more row. */}
         <Link
           href={routes.story}
-          className="press mt-8 block border-b border-t-[1.5px] border-b-line border-t-ink pb-[22px] pt-5 text-ink no-underline"
+          className="press pebble mt-8 block p-[22px] pb-3 text-ink no-underline"
         >
-          <h2 className="m-0 font-text text-title">Our story</h2>
+          <h2 className="m-0 font-text text-[20px] font-[500] tracking-[-0.01em]">Our story</h2>
           <p className="m-0 mt-2 font-text text-[17px] italic text-stone">
             {summary(
               story,

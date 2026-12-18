@@ -102,7 +102,7 @@ export function AnniversaryHome({
           Today, together
         </Heading>
         {todays.length ? (
-          <div className="overflow-hidden rounded-[22px] border border-line bg-surface">
+          <div className="pebble overflow-hidden">
             {todays.map((e, i) => (
               <Link
                 key={e.id}
@@ -160,7 +160,7 @@ export function AnniversaryHome({
 
       <section className="mt-12">
         <Heading>This week</Heading>
-        <div className="overflow-hidden rounded-[22px] border border-line bg-surface px-4">
+        <div className="pebble overflow-hidden px-4">
           {week ? <PrayerRow week={week} /> : null}
           {nextEvent ? (
             <Row

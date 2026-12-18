@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { Button, Field } from "@/components/ui/kit";
+import { Button, Field, LiquidHeart } from "@/components/ui/kit";
 import { prayedAtLabel } from "@/features/prayers/derive";
 import { useAsk, usePrayedFor, useWithdraw } from "@/features/prayers/hooks";
 import type { PrayerRequest } from "@/lib/api/types";
@@ -16,11 +16,11 @@ export function TheirRequest({ request, first }: { request: PrayerRequest; first
   const pray = usePrayedFor();
   if (request.prayed_at) {
     return (
-      <div
-        role="status"
-        className="mt-3 flex min-h-11 items-center justify-between gap-3 border-y border-line"
-      >
-        <span className="text-support text-stone">Prayed for {first}</span>
+      <div role="status" className="mt-3 flex min-h-11 items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2 text-support text-stone">
+          <LiquidHeart full size={22} />
+          Prayed for {first}
+        </span>
         <button
           type="button"
           disabled={pray.isPending}
@@ -33,7 +33,7 @@ export function TheirRequest({ request, first }: { request: PrayerRequest; first
     );
   }
   return (
-    <div className="mt-3 flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
+    <div className="pebble mt-3 flex flex-col gap-4 p-[22px]">
       <div className="flex flex-col gap-2">
         <span className="lining text-micro uppercase text-stone">
           {first} · {prayedAtLabel(request.asked_at)}
@@ -43,9 +43,19 @@ export function TheirRequest({ request, first }: { request: PrayerRequest; first
         </blockquote>
       </div>
       <div className="flex flex-col gap-2">
-        <Button variant="secondary" loading={pray.isPending} onClick={() => pray.mutate(true)}>
-          I&rsquo;m praying for you
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="secondary"
+            className="grow"
+            loading={pray.isPending}
+            onClick={() => pray.mutate(true)}
+          >
+            I&rsquo;m praying for you
+          </Button>
+          <span className="shrink-0 text-plum" aria-hidden="true">
+            <LiquidHeart full={false} size={30} />
+          </span>
+        </div>
         <span className="text-support text-stone">{first} will see it</span>
       </div>
     </div>
@@ -140,7 +150,7 @@ export function MyRequest({
   }
 
   return (
-    <div className="mt-5 flex flex-col border-t border-line pt-4">
+    <div className="mt-5 flex flex-col pt-1">
       <span className="text-support text-stone">You asked</span>
       <p className="m-0 mt-1 font-text text-bodylg leading-[1.45]" data-selectable>
         &ldquo;{text}&rdquo;

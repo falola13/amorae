@@ -127,7 +127,71 @@ const CHRISTMASTIDE: Reading[] = [
   },
 ];
 
+// 8 to 14 February.
+const VALENTINE: Reading[] = [
+  {
+    passage: "Song of Songs 8:6–7",
+    prayer: "Tell each other one thing you are glad of in the other.",
+  },
+  {
+    passage: "1 Corinthians 13:4–7",
+    prayer: "Pray to be patient and kind with each other this week.",
+  },
+  {
+    passage: "Ruth 1:16–17",
+    prayer: "Give thanks that you chose to stay, and pray for your loyalty.",
+  },
+  {
+    passage: "Ecclesiastes 4:9–12",
+    prayer: "Thank God that you are two, and pray for anyone who is on their own.",
+  },
+  {
+    passage: "Colossians 3:12–14",
+    prayer: "Pray for gentleness, and for anything unforgiven between you to be let go.",
+  },
+  { passage: "1 John 4:7–12", prayer: "Pray that your love for each other would point to his." },
+  {
+    passage: "John 15:9–13",
+    prayer: "Pray for the love that gives itself away, and say thank you.",
+  },
+];
+
+// Palm Sunday to Holy Saturday.
+const HOLYWEEK: Reading[] = [
+  {
+    passage: "Matthew 21:1–11",
+    prayer: "Welcome him together, and pray for a heart that makes room.",
+  },
+  { passage: "John 12:1–11", prayer: "Pray to give the best of what you have, as Mary did." },
+  { passage: "John 12:20–36", prayer: "Pray to walk in the light while you have it." },
+  { passage: "John 13:21–32", prayer: "Bring before him anything you have been tempted to hide." },
+  {
+    passage: "John 13:1–17",
+    prayer: "Serve each other in one small way today, and pray for each other.",
+  },
+  {
+    passage: "John 19:16–30",
+    prayer: "Sit quietly together and give thanks for what it cost him.",
+  },
+  { passage: "Matthew 27:57–66", prayer: "Pray for anyone who is waiting in the dark today." },
+];
+
+// Easter Day and its octave.
+const EASTER: Reading[] = [
+  { passage: "John 20:1–18", prayer: "Give thanks together that he is risen." },
+  { passage: "Matthew 28:1–10", prayer: "Pray to meet him with joy, and to tell someone." },
+  { passage: "Luke 24:13–35", prayer: "Pray for him to walk alongside you on the road ahead." },
+  { passage: "Luke 24:36–49", prayer: "Ask for peace on whatever is troubling either of you." },
+  { passage: "John 21:1–14", prayer: "Thank him for the ordinary mornings he meets you in." },
+  { passage: "Mark 16:9–15", prayer: "Pray for someone who finds it hard to believe." },
+  { passage: "Acts 2:22–32", prayer: "Pray to hold fast to the hope of the resurrection." },
+  { passage: "John 20:19–31", prayer: "Pray for faith to trust what you have not seen." },
+];
+
 export function readingFor(s: Season): Reading {
+  if (s.kind === "valentine") return VALENTINE[6 - s.daysToFourteenth];
+  if (s.kind === "holyweek") return HOLYWEEK[s.day - 1];
+  if (s.kind === "easter") return EASTER[s.day - 1];
   if (s.kind === "christmastide") return CHRISTMASTIDE[s.day - 1];
   if (s.day <= EARLY.length) return EARLY[s.day - 1];
   return LAST[LAST.length - 1 - (s.length - s.day)];
@@ -135,3 +199,6 @@ export function readingFor(s: Season): Reading {
 
 /** For the tests: every reading, so none is left unreachable or blank. */
 export const allReadings = [...EARLY, ...LAST, ...CHRISTMASTIDE];
+
+/** For the tests: the other seasons' readings, each unique within its own season. */
+export const allSpecialReadings = { valentine: VALENTINE, holyweek: HOLYWEEK, easter: EASTER };

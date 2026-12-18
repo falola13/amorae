@@ -9,6 +9,7 @@ import {
   Para,
   Segments,
   Skeleton,
+  Odometer,
   Title,
 } from "@/components/ui/kit";
 import { QueryState, inPage } from "@/components/ui/query-state";
@@ -34,7 +35,7 @@ export default function PrayersPage() {
     return (
       <Main>
         <div className="pt-1.5">
-          <Title>This week&rsquo;s prayers</Title>
+          <Title size="display">This week&rsquo;s prayers</Title>
         </div>
         <EmptyState
           ghost="dots"
@@ -108,7 +109,7 @@ export default function PrayersPage() {
                 </Link>
               </div>
               <div className="mt-2 flex items-baseline justify-between gap-3">
-                <Title>This week&rsquo;s prayers</Title>
+                <Title size="display">This week&rsquo;s prayers</Title>
                 <Link
                   href={routes.prayersSet}
                   className="press shrink-0 text-support font-semibold text-plum no-underline"
@@ -126,7 +127,13 @@ export default function PrayersPage() {
               <div className="mt-5 flex flex-col gap-2.5">
                 <Segments total={total} done={done} />
                 <Para size="support">
-                  {total === 0 ? "Nothing set for today" : `Today · ${done} of ${total} prayed`}
+                  {total === 0 ? (
+                    "Nothing set for today"
+                  ) : (
+                    <>
+                      Today · <Odometer value={done} /> of {total} prayed
+                    </>
+                  )}
                 </Para>
               </div>
               <div className="mt-4">
@@ -135,7 +142,7 @@ export default function PrayersPage() {
               {total === 0 ? (
                 <Para className="mt-5 text-stone">Rest, or pray freely.</Para>
               ) : (
-                <div className="mt-2 flex flex-col border-t border-line">
+                <div className="pebble mt-4 flex flex-col px-[22px] py-1 [&>a:last-child]:border-b-0">
                   {todays.map((p, i) => (
                     <PrayerRow
                       key={p.id}
@@ -151,7 +158,7 @@ export default function PrayersPage() {
               {later.length > 0 ? (
                 <section className="mt-6">
                   <Micro>Other days this week</Micro>
-                  <div className="mt-2 flex flex-col border-t border-line">
+                  <div className="pebble mt-3 flex flex-col px-[22px] py-1 [&>a:last-child]:border-b-0">
                     {later.map((p) => (
                       <Link
                         key={p.id}
