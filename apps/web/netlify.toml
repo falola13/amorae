@@ -1,0 +1,13 @@
+# Netlify builds this app from apps/web (its base directory), so this file
+# lives here rather than at the repo root.
+#
+# The plugin is the whole point of the file: without it Netlify publishes
+# .next as a folder of static files, there is no server, and every route —
+# including /login and the /api/v1 proxy — returns Netlify's own 404. It
+# turns the Next build into the functions that actually serve the app.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
