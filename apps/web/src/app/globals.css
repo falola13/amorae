@@ -764,10 +764,15 @@ select:focus-visible,
 }
 /* Boxed fields already turn their own edge plum, with a soft halo, when
    focused (components/ui/fields); a second outline round that edge read as
-   a double border. The rounded corner stays the field's own. */
-:is(input, select)[data-field]:focus-visible {
+   a double border. The same goes for a bare field sitting inside a box that
+   lights up itself when anything in it has focus ([data-field-box]). The
+   rounded corner stays the field's own. */
+:is(input, select, textarea)[data-field]:focus-visible {
   outline: none;
   border-radius: var(--radius-input);
+}
+[data-field-box] :is(input, select, textarea):focus-visible {
+  outline: none;
 }
 
 input::placeholder,

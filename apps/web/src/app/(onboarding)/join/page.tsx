@@ -83,6 +83,7 @@ function JoinForm() {
           </label>
           <input
             id="code"
+            data-field
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
@@ -91,7 +92,7 @@ function JoinForm() {
             placeholder="XXX-XXX"
             aria-invalid={!!errors.code}
             className={cx(
-              "tabular h-16 w-full rounded-input border-[1.5px] bg-surface px-4 text-center text-[24px] font-semibold uppercase tracking-[0.14em] text-ink",
+              "tabular h-16 w-full rounded-input border-[1.5px] bg-surface px-4 text-center text-[24px] font-semibold uppercase tracking-[0.14em] text-ink focus:border-plum focus:ring-4 focus:ring-plum/15",
               errors.code ? "border-red" : isValid ? "border-plum" : "border-edge",
             )}
             {...register("code")}

@@ -76,6 +76,7 @@ export function PickRow({
   return (
     <label
       htmlFor={id}
+      data-field-box
       className={cx(
         "relative flex h-[54px] w-full items-center gap-3.5 text-[16px] font-medium text-ink",
         "rounded-[10px] focus-within:outline focus-within:outline-2 focus-within:outline-plum",

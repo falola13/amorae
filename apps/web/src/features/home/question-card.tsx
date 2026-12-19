@@ -540,7 +540,10 @@ function Composer({
         send();
       }}
     >
-      <div className="rounded-input border border-edge bg-surface p-3 focus-within:border-[1.5px] focus-within:border-plum">
+      <div
+        data-field-box
+        className="rounded-input border border-edge bg-surface p-3 focus-within:border-[1.5px] focus-within:border-plum focus-within:ring-4 focus-within:ring-plum/15"
+      >
         <BareTextarea
           label={question ? `Your answer to: ${question}` : "Your answer"}
           hideLabel
@@ -559,7 +562,10 @@ function Composer({
           <label htmlFor="question-guess" className="text-micro uppercase text-stone">
             And what will {guessAt} say?
           </label>
-          <div className="rounded-input border border-dashed border-edge bg-paper p-3 focus-within:border-solid focus-within:border-[1.5px] focus-within:border-plum">
+          <div
+            data-field-box
+            className="rounded-input border border-dashed border-edge bg-paper p-3 focus-within:border-solid focus-within:border-[1.5px] focus-within:border-plum focus-within:ring-4 focus-within:ring-plum/15"
+          >
             <BareTextarea
               id="question-guess"
               label={`Your guess at what ${guessAt} will say`}

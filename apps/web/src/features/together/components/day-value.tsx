@@ -47,6 +47,7 @@ export function DayValueInput({
         aria-invalid={bad || undefined}
         placeholder="0"
         onChange={(e) => setText(e.target.value)}
+        data-field
         className={`h-11 w-24 rounded-input border bg-surface px-3 text-[16px] text-ink focus:border-plum focus:ring-4 focus:ring-plum/15 ${bad ? "border-[1.5px] border-red" : "border-edge"}`}
       />
       {unit ? <span className="text-support font-semibold text-stone">{unit}</span> : null}

@@ -217,7 +217,8 @@ function Adjust({
               value={asking}
               onChange={(e) => setAsking(e.target.value)}
               placeholder="Shorter, gentler, more about prayer…"
-              className="min-h-[60px] rounded-input border border-edge bg-surface p-3 text-[16px]"
+              data-field
+              className="min-h-[60px] rounded-input border border-edge bg-surface p-3 text-[16px] focus:border-plum focus:ring-4 focus:ring-plum/15"
             />
             <div className="flex items-center justify-between gap-3">
               <span role="status" className="text-support text-stone">

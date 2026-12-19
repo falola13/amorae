@@ -97,7 +97,8 @@ function Body({
                 value={asking}
                 onChange={(e) => setAsking(e.target.value)}
                 placeholder="More about Ben’s interview, shorter, about our finances…"
-                className="min-h-[60px] rounded-input border border-edge bg-surface p-3 text-[16px]"
+                data-field
+                className="min-h-[60px] rounded-input border border-edge bg-surface p-3 text-[16px] focus:border-plum focus:ring-4 focus:ring-plum/15"
               />
               <div className="flex justify-end">
                 <Button variant="secondary" onClick={again}>
