@@ -10,7 +10,14 @@ import type { Anniversary, AnniversaryLetter, Appreciation, Couple, Memory } fro
 import { longDateYear, parse, shortMonth, time12, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { IDEAS, QUESTIONS, anniversaryPrayer, symbolFor } from "./content";
-import { count, daysTogether, notesOfTheYear, photosOfTheYear, yearTiles } from "./derive";
+import {
+  count,
+  daysTogether,
+  letterFrame,
+  notesOfTheYear,
+  photosOfTheYear,
+  yearTiles,
+} from "./derive";
 
 /* ---------- Pieces ---------- */
 
@@ -260,21 +267,33 @@ function GlassIcon() {
 
 /* ---------- Letters ---------- */
 
-/** The envelope: wine paper, a gold wax seal. Tapped, the flap lifts and the letter rises out. */
-function SealedEnvelope({
+/**
+ * A sealed letter's envelope. Tapped, the flap lifts and `onOpen` follows as
+ * it clears. Two papers:
+ *   anniversary  wine stock and a gold wax seal, the evening of the keepsake
+ *   birthday     ivory card and a plum wax seal with the sender's initial,
+ *                flat colour only, to sit beside the photographed table
+ *                (features/birthday) without pretending to be part of it
+ * Both are real paper in either theme.
+ */
+export function SealedEnvelope({
   from,
   note,
   onOpen,
+  tone = "anniversary",
 }: {
   from: string;
   note: string;
   onOpen?: () => void;
+  tone?: "anniversary" | "birthday";
 }) {
   const [lifting, setLifting] = useState(false);
   const Tag = onOpen ? "button" : "div";
+  const birthday = tone === "birthday";
   return (
     <Tag
       type={onOpen ? "button" : undefined}
+      aria-label={onOpen ? `Open the letter from ${from}` : undefined}
       onClick={
         onOpen
           ? () => {
@@ -285,42 +304,73 @@ function SealedEnvelope({
       }
       className={cx(
         "relative block aspect-[1.55] w-full overflow-hidden rounded-[18px] text-left [perspective:900px]",
+        birthday && "shadow-[0_22px_44px_-26px_rgba(40,25,15,0.55)]",
         onOpen && "press",
       )}
-      style={{ background: "linear-gradient(160deg, #6b2a4c, #4a1a35)" }}
+      style={{
+        background: birthday ? "#efe7da" : "linear-gradient(160deg, #6b2a4c, #4a1a35)",
+      }}
     >
       {/* The flap, folding up from the top edge. */}
       <span
         aria-hidden="true"
         className={cx("absolute inset-x-0 top-0 h-[50%] origin-top", lifting && "animate-flap")}
         style={{
-          background: "linear-gradient(180deg, #7d3358, #5c2343)",
+          background: birthday ? "#e7dccb" : "linear-gradient(180deg, #7d3358, #5c2343)",
           clipPath: "polygon(0 0, 100% 0, 50% 100%)",
-          filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.25))",
+          filter: birthday
+            ? "drop-shadow(0 2px 3px rgba(60,40,20,0.16))"
+            : "drop-shadow(0 4px 6px rgba(0,0,0,0.25))",
         }}
       />
       <span
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-[60%]"
         style={{
-          background: "linear-gradient(0deg, #4a1a35, #5a2042)",
+          background: birthday ? "#f4eee3" : "linear-gradient(0deg, #4a1a35, #5a2042)",
           clipPath: "polygon(0 100%, 100% 100%, 100% 0, 50% 45%, 0 0)",
         }}
       />
       {/* The seal. */}
-      <span
-        aria-hidden="true"
-        className="absolute left-1/2 top-[48%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
-        style={{
-          background: "radial-gradient(circle at 35% 30%, #f6e2ae, #c99a4b 55%, #8a5d1f)",
-          boxShadow: "0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 3px rgba(255,241,201,0.35)",
-        }}
-      >
-        <Icon name="heart" size={22} strokeWidth={2} className="text-[#5a2042]" />
-      </span>
+      {birthday ? (
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-[48%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#5b2a4a] font-text text-[24px] italic text-[#f4e9ee]"
+          style={{
+            boxShadow: "0 3px 6px rgba(40,15,30,0.3), inset 0 0 0 4px #6a3457",
+          }}
+        >
+          {from.slice(0, 1)}
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="absolute left-1/2 top-[48%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full"
+          style={{
+            background: "radial-gradient(circle at 35% 30%, #f6e2ae, #c99a4b 55%, #8a5d1f)",
+            boxShadow: "0 4px 10px rgba(0,0,0,0.35), inset 0 0 0 3px rgba(255,241,201,0.35)",
+          }}
+        >
+          <Icon name="heart" size={22} strokeWidth={2} className="text-[#5a2042]" />
+        </span>
+      )}
       <span className="absolute inset-x-0 bottom-4 flex flex-col items-center">
-        <span className="font-serif text-[22px] italic text-[#fbe4ec]">from {from}</span>
-        <span className="mt-0.5 text-[12px] font-bold uppercase tracking-[0.18em] text-[#e9c886]">
+        <span
+          className={cx(
+            "italic",
+            birthday
+              ? "font-text text-[20px] text-[#44203a]"
+              : "font-serif text-[22px] text-[#fbe4ec]",
+          )}
+        >
+          from {from}
+        </span>
+        <span
+          className={cx(
+            "mt-0.5 text-[12px] font-bold uppercase tracking-[0.18em]",
+            birthday ? "text-[#7a6a5c]" : "text-[#e9c886]",
+          )}
+        >
           {note}
         </span>
       </span>
@@ -328,36 +378,67 @@ function SealedEnvelope({
   );
 }
 
-function LetterPaper({
+/**
+ * The letter itself, on cream stock in either theme. The anniversary's is
+ * ruled; the birthday's is plain, like the card in the photograph.
+ */
+export function LetterPaper({
   letter,
   from,
   to,
+  tone = "anniversary",
 }: {
-  letter: AnniversaryLetter;
+  letter: Pick<AnniversaryLetter, "text">;
   from: string;
   to: string;
+  tone?: "anniversary" | "birthday";
 }) {
+  const birthday = tone === "birthday";
+  const frame = letterFrame(letter.text, from, to);
   return (
     <article
       data-selectable
-      // Real paper in either theme: cream stock, ruled, ink and wine.
+      // Real paper in either theme: cream stock, ink and wine.
       className="animate-unfold rounded-[18px] px-6 pb-7 pt-7 shadow-[0_24px_50px_-24px_rgba(20,5,12,0.7)]"
-      style={{
-        backgroundColor: "#fbf5ec",
-        backgroundImage:
-          "repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(160,120,110,0.22) 31px, rgba(160,120,110,0.22) 32px)",
-        backgroundPosition: "0 28px",
-      }}
+      style={
+        birthday
+          ? { backgroundColor: "#fbf7f0" }
+          : {
+              backgroundColor: "#fbf5ec",
+              backgroundImage:
+                "repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(160,120,110,0.22) 31px, rgba(160,120,110,0.22) 32px)",
+              backgroundPosition: "0 28px",
+            }
+      }
     >
-      <p className="m-0 font-serif text-[26px] font-medium italic leading-[32px] text-[#5f1f3e]">
-        Dear {to},
-      </p>
-      <div className="mt-2 whitespace-pre-wrap text-[17px] leading-[32px] text-[#2a1d22]">
+      {frame.greet ? (
+        <p
+          className={cx(
+            "m-0 mb-2 font-medium italic leading-[32px] text-[#5f1f3e]",
+            birthday ? "font-text text-[24px]" : "font-serif text-[26px]",
+          )}
+        >
+          Dear {to},
+        </p>
+      ) : null}
+      <div
+        className={cx(
+          "whitespace-pre-wrap text-[#2a1d22]",
+          birthday ? "font-text text-[18px] leading-[1.7]" : "text-[17px] leading-[32px]",
+        )}
+      >
         {letter.text}
       </div>
-      <p className="m-0 mt-5 text-right font-serif text-[24px] italic leading-[32px] text-[#7b2c4f]">
-        with love, {from}
-      </p>
+      {frame.signOff ? (
+        <p
+          className={cx(
+            "m-0 mt-5 text-right italic leading-[32px] text-[#7b2c4f]",
+            birthday ? "font-text text-[22px]" : "font-serif text-[24px]",
+          )}
+        >
+          with love, {from}
+        </p>
+      ) : null}
     </article>
   );
 }
@@ -801,18 +882,23 @@ export function WhereItBegan({
   );
 }
 
-/** Letters from anniversaries gone by. */
+/** Letters from occasions gone by. `heading` replaces the anniversary's own,
+ *  for a page with its own way of titling sections (the birthday). */
 export function PastLetters({
   letters,
   nameOf,
+  heading,
+  className = "mt-16",
 }: {
   letters: AnniversaryLetter[];
   nameOf: (id: string) => string;
+  heading?: ReactNode;
+  className?: string;
 }) {
   if (letters.length === 0) return null;
   return (
-    <section className="mt-16">
-      <Heading>From other years</Heading>
+    <section className={className}>
+      {heading ?? <Heading>From other years</Heading>}
       <div className="flex flex-col border-t border-line">
         {letters.map((l) => (
           <details key={l.id} className="group border-b border-line">

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/layout/toaster";
 import { anniversaryWrites } from "@/features/anniversary/writes";
+import { birthdayWrites } from "@/features/birthday/writes";
 import { prayerWrites } from "@/features/prayers/writes";
 import { questionWrites } from "@/features/questions/writes";
 import { settingsWrites } from "@/features/settings/writes";
@@ -20,6 +21,7 @@ const resumableWrites: AnyWriteDef[] = [
   ...Object.values(togetherWrites),
   ...Object.values(settingsWrites),
   ...Object.values(anniversaryWrites),
+  ...Object.values(birthdayWrites),
   ...Object.values(questionWrites),
 ];
 

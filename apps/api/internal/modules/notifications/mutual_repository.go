@@ -196,6 +196,25 @@ func (r *PostgresRepository) NudgeTarget(ctx context.Context, senderID uuid.UUID
 	return partnerID, name, nil
 }
 
+// NudgeDay reads what the recipient's day might be, for a raised glass.
+func (r *PostgresRepository) NudgeDay(ctx context.Context, userID uuid.UUID) (NudgeDay, error) {
+	var d NudgeDay
+	err := r.db.Q(ctx).QueryRow(ctx, `
+		SELECT c.timezone,
+		       CASE WHEN u.birth_month IS NOT NULL
+		            THEN make_date(2000, u.birth_month, u.birth_day) END,
+		       c.relationship_start_date
+		FROM users u
+		JOIN couple_members m ON m.user_id = u.id AND m.ended_at IS NULL
+		JOIN couples c ON c.id = m.couple_id AND c.dissolved_at IS NULL
+		WHERE u.id = $1
+	`, userID).Scan(&d.Timezone, &d.Birthday, &d.Started)
+	if err != nil {
+		return NudgeDay{}, fmt.Errorf("finding what day it is for them: %w", err)
+	}
+	return d, nil
+}
+
 // CountSends counts one kind of notification already sent to somebody since
 // a moment — the day's allowance, for anything that has one.
 func (r *PostgresRepository) CountSends(ctx context.Context, userID uuid.UUID, kind string, since time.Time) (int, error) {

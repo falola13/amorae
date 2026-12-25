@@ -214,8 +214,8 @@ func (h *Handler) nudge(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	style := ""
-	if req.Style == StyleCheers {
-		style = StyleCheers
+	if req.Style == StyleCheers || req.Style == StyleBirthday {
+		style = req.Style
 	}
 	left, err := h.svc.Nudge(r.Context(), userID, style)
 	if err != nil {

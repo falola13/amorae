@@ -158,42 +158,14 @@ export function AnniversaryHome({
         </div>
       </section>
 
-      <section className="mt-12">
-        <Heading>This week</Heading>
-        <div className="pebble overflow-hidden px-4">
-          {week ? <PrayerRow week={week} /> : null}
-          {nextEvent ? (
-            <Row
-              icon="calendar"
-              title={nextEvent.title}
-              sub={`${relativeDay(nextEvent.date, todayIso)}${nextEvent.start_time ? `, ${time12(nextEvent.start_time)}` : ""}`}
-              href={routes.event(nextEvent.id)}
-            />
-          ) : null}
-          {goal ? (
-            <Row
-              icon="target"
-              title={goal.goal.title}
-              sub={
-                goal.goal.unit === "naira"
-                  ? `${naira(goal.total)} so far`
-                  : `${goal.total} of ${goal.goal.target} ${goal.goal.unit_label ?? ""}`
-              }
-              href={routes.goal(goal.goal.id)}
-              last
-            />
-          ) : (
-            <Row
-              icon="clock"
-              title="Our story"
-              sub="Everything you have kept"
-              href={routes.history}
-              last
-            />
-          )}
-        </div>
-        <HomeChallengeCard partner={couple.partner?.display_name ?? "your partner"} />
-      </section>
+      <ThisWeek
+        heading={<Heading>This week</Heading>}
+        week={week}
+        nextEvent={nextEvent}
+        goal={goal}
+        todayIso={todayIso}
+        partner={couple.partner?.display_name ?? "your partner"}
+      />
 
       <div className="mt-10 flex flex-col items-center gap-3 text-center">
         <Link
@@ -260,6 +232,68 @@ function LetterCard({ a, partner }: { a: Anniversary; partner: string }) {
       </span>
       <Icon name="right" size={18} className="text-[#f0cbd8]" />
     </Link>
+  );
+}
+
+/**
+ * The ordinary week, under an occasion's own screen: this week's prayer, the
+ * next plan and the goal, then the running challenge. Shared by the
+ * anniversary and the birthday, which title it each in their own way.
+ */
+export function ThisWeek({
+  heading,
+  week,
+  nextEvent,
+  goal,
+  todayIso,
+  partner,
+  className = "mt-12",
+}: {
+  heading: ReactNode;
+  week: PrayerWeek | undefined;
+  nextEvent: Event | null;
+  goal: { goal: Goal; total: number } | null;
+  todayIso: string;
+  partner: string;
+  className?: string;
+}) {
+  return (
+    <section className={className}>
+      {heading}
+      <div className="pebble overflow-hidden px-4">
+        {week ? <PrayerRow week={week} /> : null}
+        {nextEvent ? (
+          <Row
+            icon="calendar"
+            title={nextEvent.title}
+            sub={`${relativeDay(nextEvent.date, todayIso)}${nextEvent.start_time ? `, ${time12(nextEvent.start_time)}` : ""}`}
+            href={routes.event(nextEvent.id)}
+          />
+        ) : null}
+        {goal ? (
+          <Row
+            icon="target"
+            title={goal.goal.title}
+            sub={
+              goal.goal.unit === "naira"
+                ? `${naira(goal.total)} so far`
+                : `${goal.total} of ${goal.goal.target} ${goal.goal.unit_label ?? ""}`
+            }
+            href={routes.goal(goal.goal.id)}
+            last
+          />
+        ) : (
+          <Row
+            icon="clock"
+            title="Our story"
+            sub="Everything you have kept"
+            href={routes.history}
+            last
+          />
+        )}
+      </div>
+      <HomeChallengeCard partner={partner} />
+    </section>
   );
 }
 

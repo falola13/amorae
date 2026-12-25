@@ -20,6 +20,9 @@ import { isAbsence } from "@/lib/api/envelope";
 import { readableMessage } from "@/lib/query/client";
 import { whenLabel, yearsWord } from "@/features/anniversary/derive";
 import { useAnniversary } from "@/features/anniversary/hooks";
+import { birthdayToday, letterCard } from "@/features/birthday/derive";
+import { useBirthday } from "@/features/birthday/hooks";
+import { LetterAhead } from "@/features/birthday/sections";
 import { useCouple } from "@/features/couple/hooks";
 import { nudgeLine, nudgesToday } from "@/features/notifications/derive";
 import { useInbox } from "@/features/notifications/hooks";
@@ -30,6 +33,7 @@ import { useSeason, useSnowOn } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
 import { HomeAdd } from "./add-sheet";
 import { AnniversaryHome } from "./anniversary-home";
+import { BirthdayHome } from "./birthday-home";
 import { HomeChallengeCard } from "./challenge-card";
 import { goalNothingYet } from "@/features/together/goals";
 import { homeChallengeRows } from "@/features/together/challenges";
@@ -52,7 +56,13 @@ import {
   todaysMilestones,
   upcomingMilestones,
 } from "@/features/together/milestones";
-import type { AnsweredPrayer, Anniversary, Milestone, PrayerWeek } from "@/lib/api/types";
+import type {
+  AnsweredPrayer,
+  Anniversary,
+  BirthdayDay,
+  Milestone,
+  PrayerWeek,
+} from "@/lib/api/types";
 import {
   activeGoal,
   answeredToday,
@@ -88,6 +98,7 @@ export function HomeScreen() {
   const milestones = useMilestones();
   const inbox = useInbox();
   const anniversary = useAnniversary();
+  const birthdays = useBirthday();
   const requests = useTodayRequests();
   const answered = useAnswered();
   // Bumped by the "+" sheet's "Ask ... to pray for you" to open the request box.
@@ -144,6 +155,34 @@ export function HomeScreen() {
       />
     );
   }
+
+  // A birthday does the same, the anniversary first if they share a day.
+  // Mine takes Home even before a partner joins; theirs needs them here.
+  const whose = birthdayToday(birthdays.data);
+  const birthday =
+    whose === "mine"
+      ? birthdays.data?.mine
+      : whose === "partner" && !alone
+        ? birthdays.data?.partner
+        : null;
+  if (whose && birthday) {
+    return (
+      <BirthdayHome
+        whose={whose}
+        day={birthday}
+        couple={coupleData}
+        todayIso={todayIso}
+        nextEvent={nextEvent && nextEvent.date !== todayIso ? nextEvent : null}
+        goal={goal}
+        week={w}
+        weekPrompt={weekPrompt}
+        unread={unread}
+      />
+    );
+  }
+  // The partner's birthday, for the one who can write to them. Never mine:
+  // the birthday person sees no sign of a letter before the day.
+  const writerBirthday = alone ? null : (birthdays.data?.partner ?? null);
 
   const challengeRows = homeChallengeRows(challenges.data);
   const alsoToday =
@@ -298,9 +337,13 @@ export function HomeScreen() {
         partner={partner}
         todayIso={todayIso}
         anniversary={anniversary.data}
+        writerBirthday={writerBirthday}
       />
       {anniversary.data && !alone ? (
         <AnniversaryAhead a={anniversary.data} partner={partner} />
+      ) : null}
+      {writerBirthday && letterCard(writerBirthday) ? (
+        <LetterAhead partner={writerBirthday} className="mt-4" />
       ) : null}
 
       {alone ? (
@@ -399,17 +442,27 @@ function Celebrations({
   partner,
   todayIso,
   anniversary,
+  writerBirthday,
 }: {
   milestones: Milestone[];
   meId: string;
   partner: string;
   todayIso: string;
   anniversary?: Anniversary;
+  writerBirthday?: BirthdayDay | null;
 }) {
   const todays = todaysMilestones(milestones, todayIso);
-  // The anniversary's own card (AnniversaryAhead) says it, with the letters.
+  // The anniversary's own card (AnniversaryAhead) says it, with the letters;
+  // so does the partner's birthday's (LetterAhead) while a letter can be written.
   const soon = upcomingMilestones(milestones, todayIso).filter(
-    (m) => !(anniversary && m.source === "anniversary" && aheadShown(anniversary)),
+    (m) =>
+      !(anniversary && m.source === "anniversary" && aheadShown(anniversary)) &&
+      !(
+        writerBirthday &&
+        m.source === "birthday" &&
+        m.about === writerBirthday.person_id &&
+        letterCard(writerBirthday)
+      ),
   );
   if (todays.length === 0 && soon.length === 0) return null;
   const [next, ...later] = soon;

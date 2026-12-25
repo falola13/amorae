@@ -244,11 +244,14 @@ func anniversaryMidnight(c ImportantDateCandidate, today time.Time) Notification
 	}
 }
 
-// importantDatePath is where tapping it goes: the anniversary's own page on
-// the day itself, the list of kept dates otherwise.
+// importantDatePath is where tapping it goes: the anniversary's or birthday's
+// own page on the day itself, the list of kept dates otherwise.
 func importantDatePath(c ImportantDateCandidate, days int) string {
 	if c.Anniversary && days == 0 {
 		return "/together/our-day"
+	}
+	if c.Birthday && days == 0 {
+		return "/together/birthday"
 	}
 	return "/together/milestones"
 }
@@ -628,7 +631,9 @@ type ImportantDateCandidate struct {
 	YearKnown bool
 	// The couple's own anniversary, which has a page of its own on the day.
 	Anniversary bool
-	Prefs       Preferences
+	// A partner's birthday, which has one too.
+	Birthday bool
+	Prefs    Preferences
 }
 
 // WrittenCandidate is one thing one partner wrote, and the other partner who
@@ -660,6 +665,7 @@ type WorkerRepository interface {
 	CurrentWeekCandidates(ctx context.Context, now time.Time) ([]Candidate, error)
 	DueEventReminders(ctx context.Context, now time.Time) ([]EventCandidate, error)
 	ImportantDates(ctx context.Context) ([]ImportantDateCandidate, error)
+	Birthdays(ctx context.Context, now time.Time) ([]BirthdayCandidate, error)
 	RecentlyWritten(ctx context.Context, since time.Time) ([]WrittenCandidate, error)
 	LiveChallenges(ctx context.Context) ([]ChallengeCandidate, error)
 	BothMarkedDays(ctx context.Context, since time.Time) ([]BothMarkedCandidate, error)
@@ -997,6 +1003,15 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 	looked.dates = dates
 	for _, c := range dates {
 		due = append(due, ForImportantDates(c, now)...)
+	}
+
+	birthdays, err := w.repo.Birthdays(ctx, now)
+	if err != nil {
+		return 0, err
+	}
+	looked.birthdays = birthdays
+	for _, c := range birthdays {
+		due = append(due, ForBirthday(c, now)...)
 	}
 
 	written, err := w.repo.RecentlyWritten(ctx, now.Add(-writtenGrace))

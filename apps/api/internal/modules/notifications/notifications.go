@@ -420,6 +420,10 @@ const (
 	// The answer to that, told back to whoever asked — in the inbox only.
 	KindChallengeAccepted = "challenge_accepted"
 	KindChallengeDeclined = "challenge_declined"
+	// To the birthday person, on their day.
+	KindBirthdayToday = "birthday_today"
+	// To their partner, a few days before, while no letter is written.
+	KindBirthdayLetterReminder = "birthday_letter_reminder"
 )
 
 // AllKinds is every kind there is. A kind missing from here is a kind no
@@ -433,6 +437,7 @@ var AllKinds = []string{
 	KindLetter, KindPrayerRequest, KindPrayedForYou,
 	KindQuestionAnswered, KindChallengeIdea, KindChallengeProposed,
 	KindChallengeAccepted, KindChallengeDeclined,
+	KindBirthdayToday, KindBirthdayLetterReminder,
 }
 
 // OccursOn reports whether a date recurs on the given day (same month and

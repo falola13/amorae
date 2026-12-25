@@ -50,7 +50,7 @@ func (o Occasion) Writable() bool { return o.DaysUntil <= WriteAhead }
 // YearBefore is the start of the year this occasion closes: the same day,
 // one year earlier (Feb 29 stepping back to Feb 28).
 func (o Occasion) YearBefore() time.Time {
-	return dayIn(o.On.Year()-1, o.On.Month(), o.On.Day())
+	return DayIn(o.On.Year()-1, o.On.Month(), o.On.Day())
 }
 
 // Next is the anniversary on or after today, given when they started. False
@@ -61,9 +61,9 @@ func Next(start *time.Time, today time.Time) (Occasion, bool) {
 		return Occasion{}, false
 	}
 	today = calendar(today)
-	on := dayIn(today.Year(), start.Month(), start.Day())
+	on := DayIn(today.Year(), start.Month(), start.Day())
 	if on.Before(today) {
-		on = dayIn(today.Year()+1, start.Month(), start.Day())
+		on = DayIn(today.Year()+1, start.Month(), start.Day())
 	}
 	years := on.Year() - start.Year()
 	if years < 1 {
@@ -85,7 +85,9 @@ func calendar(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
 }
 
-func dayIn(year int, month time.Month, day int) time.Time {
+// DayIn is that month and day in the given year, Feb 29 falling on Feb 28 in a
+// short one. Birthdays recur by the same rule, so they share it.
+func DayIn(year int, month time.Month, day int) time.Time {
 	if month == time.February && day == 29 && !isLeapYear(year) {
 		day = 28
 	}

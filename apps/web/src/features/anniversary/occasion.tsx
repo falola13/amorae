@@ -11,22 +11,32 @@ import { today } from "@/lib/today";
 import { count, daysTogether, isTheDay, markOpeningSeen, openingSeen, yearsWord } from "./derive";
 import { useAnniversary } from "./hooks";
 
-// How many mounted components want the colours on: the shell on the day, and
-// Our day's preview. Counted so one leaving doesn't turn them off for the other.
-let holders = 0;
+export type OccasionKind = "anniversary" | "birthday";
 
-/** Gives the whole app the anniversary's colours while `active` (globals.css). */
-export function useOccasionTheme(active: boolean) {
+// How many mounted components want each occasion's colours on: the shell on
+// the day, and a page's preview. Counted so one leaving doesn't turn them off
+// for another. The anniversary is listed first and wins when both are wanted:
+// it belongs to both of them, a birthday to one.
+const holders: Record<OccasionKind, number> = { anniversary: 0, birthday: 0 };
+
+function applyOccasion() {
+  const root = document.documentElement;
+  const kind = (Object.keys(holders) as OccasionKind[]).find((k) => holders[k] > 0);
+  if (kind) root.dataset.occasion = kind;
+  else delete root.dataset.occasion;
+}
+
+/** Gives the whole app an occasion's colours while `active` (globals.css). */
+export function useOccasionTheme(active: boolean, kind: OccasionKind = "anniversary") {
   useEffect(() => {
     if (!active) return;
-    const root = document.documentElement;
-    holders += 1;
-    root.dataset.occasion = "anniversary";
+    holders[kind] += 1;
+    applyOccasion();
     return () => {
-      holders -= 1;
-      if (holders === 0) delete root.dataset.occasion;
+      holders[kind] -= 1;
+      applyOccasion();
     };
-  }, [active]);
+  }, [active, kind]);
 }
 
 /**

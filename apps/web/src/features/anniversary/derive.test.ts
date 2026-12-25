@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Anniversary, AnniversaryYear, Appreciation, Memory } from "@/lib/api/types";
 import {
   daysTogether,
+  letterFrame,
   letterYears,
   notesOfTheYear,
   ordinal,
@@ -128,5 +129,24 @@ describe("letterYears", () => {
       past: [letter("2025-03-04"), letter("2025-03-04"), letter("2024-03-04")],
     } as unknown as Anniversary;
     expect([...letterYears(a)].sort()).toEqual([2024, 2025, 2026]);
+  });
+});
+
+describe("letterFrame", () => {
+  it("adds both when the letter has neither", () => {
+    expect(letterFrame("Thank you for this year.", "Ben", "Ada")).toEqual({
+      greet: true,
+      signOff: true,
+    });
+  });
+  it("leaves out its own greeting and sign-off when the letter has them", () => {
+    const text = "Happy birthday, Ada.\n\nAnother good year.\n\nAll my love,\nBen";
+    expect(letterFrame(text, "Ben", "Ada")).toEqual({ greet: false, signOff: false });
+  });
+  it("treats a 'Dear' opening as a greeting even without the name", () => {
+    expect(letterFrame("Dearest,\nhere we are.", "Ben", "Ada").greet).toBe(false);
+  });
+  it("does not match a name inside another word", () => {
+    expect(letterFrame("Benefits of us", "Ben", "Ada").signOff).toBe(true);
   });
 });

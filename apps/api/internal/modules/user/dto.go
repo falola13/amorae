@@ -2,8 +2,8 @@ package user
 
 import "time"
 
-// birthdayDTO is null on the wire when a profile has none.
-type birthdayDTO struct {
+// BirthdayDTO is null on the wire when a profile has none.
+type BirthdayDTO struct {
 	Month int  `json:"month"`
 	Day   int  `json:"day"`
 	Year  *int `json:"year"`
@@ -17,7 +17,7 @@ type DTO struct {
 	Timezone    string       `json:"timezone"`
 	CreatedAt   time.Time    `json:"created_at"`
 	UpdatedAt   time.Time    `json:"updated_at"`
-	Birthday    *birthdayDTO `json:"birthday"`
+	Birthday    *BirthdayDTO `json:"birthday"`
 	// Signed, unguessable, generated per request; absent when there is no
 	// photo. Mirrors memories' memoryDTO.PhotoURL.
 	PhotoURL string `json:"photo_url,omitempty"`
@@ -36,10 +36,17 @@ func ToDTO(u User) DTO {
 		CreatedAt:   u.CreatedAt,
 		UpdatedAt:   u.UpdatedAt,
 	}
-	if u.BirthMonth != nil && u.BirthDay != nil {
-		out.Birthday = &birthdayDTO{Month: *u.BirthMonth, Day: *u.BirthDay, Year: u.BirthYear}
-	}
+	out.Birthday = BirthdayOf(u)
 	return out
+}
+
+// BirthdayOf is a person's birthday as it goes on the wire, their own or their
+// partner's; nil when they haven't saved one.
+func BirthdayOf(u User) *BirthdayDTO {
+	if u.BirthMonth == nil || u.BirthDay == nil {
+		return nil
+	}
+	return &BirthdayDTO{Month: *u.BirthMonth, Day: *u.BirthDay, Year: u.BirthYear}
 }
 
 // ToDTOWithPhoto is ToDTO plus the caller-supplied photo_url (Service.PhotoURL) — separate

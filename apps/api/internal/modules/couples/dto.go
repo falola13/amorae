@@ -47,6 +47,8 @@ type partnerDTO struct {
 	// The other partner's picture, so each sees the other's — same field as
 	// personDTO, generated the same way.
 	PhotoURL string `json:"photo_url,omitempty"`
+	// Theirs, so the other one can see the day coming; null when unsaved.
+	Birthday *user.BirthdayDTO `json:"birthday"`
 }
 
 type onboardingDTO struct {
@@ -131,7 +133,7 @@ func ToMineDTO(mine Mine, me user.User, mePhotoURL string, partner *user.User, p
 		out.StartedOn = &day
 	}
 	if partner != nil {
-		out.Partner = &partnerDTO{ID: partner.ID.String(), DisplayName: partner.DisplayName, PhotoURL: partnerPhotoURL}
+		out.Partner = &partnerDTO{ID: partner.ID.String(), DisplayName: partner.DisplayName, PhotoURL: partnerPhotoURL, Birthday: user.BirthdayOf(*partner)}
 		if member, ok := mine.Member(partner.ID); ok {
 			out.Partner.Role = member.Role
 		}

@@ -14,6 +14,7 @@ type seen struct {
 	events     []EventCandidate
 	ended      []EventCandidate
 	dates      []ImportantDateCandidate
+	birthdays  []BirthdayCandidate
 	challenges []ChallengeCandidate
 	memories   []MemoryAnniversaryCandidate
 	// When each notification held back this pass (quiet hours, the daily cap)
@@ -74,6 +75,9 @@ func nextDueFrom(now time.Time, s seen) time.Time {
 		if c.Anniversary && c.Reminder && c.Prefs.ImportantDates {
 			consider(nextClock(now, zones[c.Timezone], 0))
 		}
+	}
+	for _, c := range s.birthdays {
+		note(c.Timezone)
 	}
 	for _, c := range s.challenges {
 		note(c.Timezone)

@@ -65,7 +65,9 @@ func TestAllKindsIsComplete(t *testing.T) {
 	// AllKinds as well.
 	// 26: challenge ideas brought challenge_idea, challenge_proposed, and the
 	// two inbox-only answers, challenge_accepted and challenge_declined.
-	if len(AllKinds) != 26 {
+	// 28: the birthday person's own greeting, birthday_today, and the
+	// partner's birthday_letter_reminder.
+	if len(AllKinds) != 28 {
 		t.Errorf("AllKinds has %d kinds; if that is right, update this and say why", len(AllKinds))
 	}
 }

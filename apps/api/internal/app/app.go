@@ -15,6 +15,7 @@ import (
 	"github.com/falola13/amorae/apps/api/internal/modules/anniversary"
 	"github.com/falola13/amorae/apps/api/internal/modules/appreciation"
 	"github.com/falola13/amorae/apps/api/internal/modules/auth"
+	"github.com/falola13/amorae/apps/api/internal/modules/birthday"
 	"github.com/falola13/amorae/apps/api/internal/modules/challenges"
 	"github.com/falola13/amorae/apps/api/internal/modules/couples"
 	"github.com/falola13/amorae/apps/api/internal/modules/events"
@@ -167,6 +168,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	// The anniversary as a day of its own: letters sealed until it, and the year before it.
 	anniversarySvc := anniversary.NewService(anniversary.NewPostgresRepository(db), togetherCouples, now, notificationsWorker)
 
+	// Each partner's birthday: a sealed letter from the other, and the year before it.
+	birthdaySvc := birthday.NewService(birthday.NewPostgresRepository(db), anniversary.NewPostgresRepository(db), togetherCouples, now)
+
 	// The daily question: answered in private, sealed until both have, and
 	// with it the guess at what the other will say. The judge that reads
 	// those guesses is the one thing here that talks to a model, so it stays
@@ -227,6 +231,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	journalHandler := journal.NewHandler(journalSvc)
 	appreciationHandler := appreciation.NewHandler(appreciationSvc)
 	anniversaryHandler := anniversary.NewHandler(anniversarySvc)
+	birthdayHandler := birthday.NewHandler(birthdaySvc)
 	questionsHandler := questions.NewHandler(questionsSvc)
 	timelineHandler := timeline.NewHandler(timelineSvc)
 
@@ -270,6 +275,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	journalHandler.RegisterRoutes(v1)
 	appreciationHandler.RegisterRoutes(v1)
 	anniversaryHandler.RegisterRoutes(v1)
+	birthdayHandler.RegisterRoutes(v1)
 	questionsHandler.RegisterRoutes(v1)
 	timelineHandler.RegisterRoutes(v1)
 

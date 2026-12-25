@@ -1,0 +1,375 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+import { Icon } from "@/components/icons";
+import { Button, LinkButton, Para } from "@/components/ui/kit";
+import { whenLabel } from "@/features/anniversary/derive";
+import { OnTop } from "@/features/anniversary/celebrate";
+import { LetterPaper } from "@/features/anniversary/sections";
+import { MemoryComposer } from "@/features/together/components/memory-composer";
+import { useMemories } from "@/features/together/hooks";
+import type { BirthdayDay, Couple } from "@/lib/api/types";
+import { weekdayDate } from "@/lib/dates";
+import { routes } from "@/lib/routes";
+import { CheerButton } from "./cheer";
+import { ageWords } from "./derive";
+import { BirthdayOpening } from "./occasion";
+import {
+  BirthdayHero,
+  BirthdaySection,
+  Blessing,
+  LetterAhead,
+  LetterFrom,
+  PastBirthdayLetters,
+  PreviewNote,
+  SectionHeading,
+  YourYear,
+} from "./sections";
+
+const firstOf = (name: string) => name.split(" ")[0];
+
+/** Who wrote a letter, by first name: one of the two of them. */
+function namer(couple: Couple) {
+  const me = firstOf(couple.me.display_name);
+  const partner = couple.partner ? firstOf(couple.partner.display_name) : "";
+  return (id: string) => (id === couple.me.id ? me : partner);
+}
+
+/**
+ * My own birthday: the greeting over the photograph, my partner's letter in
+ * its envelope, the year I had, a blessing, and letters from other years.
+ * Shared by Home on the day and the birthday page. In the writer's preview
+ * (`preview`), `day` is the partner's, shaped by previewOf, and `couple` is
+ * read from the birthday person's side so names land the right way round.
+ */
+export function MineDay({
+  day,
+  couple,
+  preview = false,
+}: {
+  day: BirthdayDay;
+  couple: Couple;
+  preview?: boolean;
+}) {
+  const memories = useMemories();
+  const [replay, setReplay] = useState(false);
+  const [keeping, setKeeping] = useState(false);
+  const nameOf = namer(couple);
+  // Whoever is not the birthday person: in a preview, that is me.
+  const from = preview
+    ? firstOf(couple.me.display_name)
+    : couple.partner
+      ? firstOf(couple.partner.display_name)
+      : null;
+
+  return (
+    <>
+      <BirthdayHero
+        kicker={weekdayDate(day.on)}
+        lead="Happy birthday,"
+        name={day.first_name}
+        sub={
+          day.turning
+            ? `${ageWords(day.turning)} today.`
+            : from
+              ? `${from} has been waiting for today.`
+              : "Today is yours."
+        }
+      />
+      {preview ? <PreviewNote day={day} /> : null}
+
+      {day.letter && from ? (
+        <BirthdaySection id="letter">
+          <SectionHeading kicker="For you" sub="Sealed until today. It opened at midnight.">
+            A letter from {from}
+          </SectionHeading>
+          <LetterFrom letter={day.letter} from={from} to={day.first_name} />
+        </BirthdaySection>
+      ) : preview ? (
+        <BirthdaySection id="letter">
+          <SectionHeading kicker="For them">Your letter goes here</SectionHeading>
+          <Para>
+            You haven&rsquo;t written {day.first_name} a letter yet. Whatever you write stays sealed
+            until the morning of their birthday.
+          </Para>
+          <LinkButton href={routes.birthdayLetter} variant="secondary" className="mt-4">
+            Write it now
+          </LinkButton>
+        </BirthdaySection>
+      ) : null}
+
+      {day.year ? (
+        <YourYear year={day.year} memories={memories.data ?? []} />
+      ) : preview ? (
+        <BirthdaySection>
+          <SectionHeading kicker="On the day">Their year</SectionHeading>
+          <Para size="support">
+            On the morning itself, {day.first_name}&rsquo;s year is here: the moments you kept with
+            photographs, the prayers answered and the challenges finished since their last birthday.
+          </Para>
+        </BirthdaySection>
+      ) : null}
+
+      <Blessing
+        on={day.on}
+        name={day.first_name}
+        title="For the year ahead"
+        sub={
+          from ? `${from} can pray it over you today.` : "A prayer for the year that starts today."
+        }
+      />
+
+      <PastBirthdayLetters
+        letters={day.past}
+        nameOf={nameOf}
+        title="Birthday letters from other years"
+      />
+
+      <div className="mt-14 flex flex-col gap-1">
+        <Button icon="image" variant="secondary" onClick={() => setKeeping(true)}>
+          Keep a memory of today
+        </Button>
+        <Button variant="text" onClick={() => setReplay(true)}>
+          {preview ? "See the opening" : "Play the opening again"}
+        </Button>
+      </div>
+
+      {keeping ? (
+        <OnTop>
+          <MemoryComposer
+            open
+            onClose={() => setKeeping(false)}
+            onPhotoFailed={() => setKeeping(false)}
+            title={`${day.first_name}’s birthday`}
+          />
+        </OnTop>
+      ) : null}
+      {replay ? (
+        <OnTop>
+          <BirthdayOpening
+            day={day}
+            from={from}
+            preview={preview}
+            onClose={() => setReplay(false)}
+          />
+        </OnTop>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * My partner's birthday, from my side: the cheer to send, the letter I
+ * wrote (open for them now, read-only for me), a blessing to pray over
+ * them, and the letters I wrote in other years. `compact` is Home's
+ * version: the letter as a line and a way into their day instead.
+ */
+export function PartnerDay({
+  day,
+  couple,
+  compact = false,
+}: {
+  day: BirthdayDay;
+  couple: Couple;
+  compact?: boolean;
+}) {
+  const [keeping, setKeeping] = useState(false);
+  const me = firstOf(couple.me.display_name);
+  const first = day.first_name;
+
+  return (
+    <>
+      <BirthdayHero
+        kicker={weekdayDate(day.on)}
+        lead="Today is"
+        name={`${first}’s birthday`}
+        sub={
+          day.turning
+            ? `${first} is ${ageWords(day.turning).toLowerCase()} today.`
+            : "Make it a good one."
+        }
+      >
+        <CheerButton first={first} className="mt-7 max-w-[360px]" />
+      </BirthdayHero>
+
+      {compact ? (
+        <div className="mt-8 flex flex-col gap-3">
+          {day.letter ? (
+            <Link
+              href={`${routes.birthday()}#letter`}
+              className="press pebble flex items-center gap-4 px-5 py-4 text-ink no-underline"
+            >
+              <Icon name="letter" size={22} className="shrink-0 text-plum" />
+              <span className="flex grow flex-col">
+                <span className="text-[16px] font-semibold">Your letter has opened</span>
+                <span className="text-support text-stone">{first} can read it now</span>
+              </span>
+              <Icon name="right" size={18} className="text-stone" />
+            </Link>
+          ) : null}
+          <LinkButton href={routes.birthday()} variant="secondary">
+            Open {first}&rsquo;s day
+          </LinkButton>
+        </div>
+      ) : (
+        <>
+          {day.letter ? (
+            <BirthdaySection id="letter">
+              <SectionHeading kicker="Your letter" sub="It opened at midnight. It’s theirs now.">
+                To {first}
+              </SectionHeading>
+              <LetterPaper tone="birthday" letter={day.letter} from={me} to={first} />
+            </BirthdaySection>
+          ) : null}
+
+          <Blessing
+            on={day.on}
+            name={first}
+            title={`For ${first}’s year ahead`}
+            sub="Pray it over them today, out loud if you can."
+          />
+
+          <PastBirthdayLetters
+            letters={day.past}
+            nameOf={namer(couple)}
+            title="Your letters from other years"
+          />
+
+          <div className="mt-14 flex flex-col gap-1">
+            <Button icon="image" variant="secondary" onClick={() => setKeeping(true)}>
+              Keep a memory of today
+            </Button>
+          </div>
+          {keeping ? (
+            <OnTop>
+              <MemoryComposer
+                open
+                onClose={() => setKeeping(false)}
+                onPhotoFailed={() => setKeeping(false)}
+                title={`${first}’s birthday`}
+              />
+            </OnTop>
+          ) : null}
+        </>
+      )}
+    </>
+  );
+}
+
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** "Friday 14 March · turning thirty", or just the date. */
+const dateLine = (d: BirthdayDay) =>
+  `${weekdayDate(d.on)}${d.turning ? ` · turning ${ageWords(d.turning).toLowerCase()}` : ""}`;
+
+/**
+ * Any other day: the next birthday, counted down, and — for the writer, in
+ * the fortnight before the partner's — the letter. My own birthday is shown
+ * as a date and nothing more: whether a letter is waiting for me is the one
+ * thing this page must never say.
+ */
+export function NotToday({
+  mine,
+  partner,
+  couple,
+}: {
+  mine: BirthdayDay | null;
+  partner: BirthdayDay | null;
+  couple: Couple;
+}) {
+  const nameOf = namer(couple);
+  const partnerFirst = couple.partner ? firstOf(couple.partner.display_name) : null;
+  const lead = [partner, mine]
+    .filter((d): d is BirthdayDay => d !== null)
+    .sort((a, b) => a.days_until - b.days_until)[0];
+
+  if (!lead) {
+    return (
+      <section className="pt-[min(46vw,236px)] md:max-w-[400px] md:pt-12">
+        <h1 className="m-0 font-text text-display">Birthdays will live here</h1>
+        <Para size="lg" className="mt-3">
+          Add your birthday and it becomes a day in here: a letter that opens that morning, and the
+          year you had.
+          {partnerFirst ? ` When ${partnerFirst} adds theirs, you can write them one too.` : ""}
+        </Para>
+        <LinkButton href={routes.settingsProfile} variant="secondary" className="mt-6">
+          Add your birthday
+        </LinkButton>
+      </section>
+    );
+  }
+
+  const leadIsMine = lead === mine;
+  return (
+    <>
+      <BirthdayHero
+        kicker="Birthdays"
+        lead={leadIsMine ? "Your birthday is" : `${lead.first_name}’s birthday is`}
+        name={capital(whenLabel(lead.days_until))}
+        sub={dateLine(lead)}
+      />
+
+      {partner ? (
+        <BirthdaySection id="letter">
+          <SectionHeading
+            kicker={leadIsMine ? dateLine(partner) : "A letter for the day"}
+            sub={
+              leadIsMine
+                ? `${capital(whenLabel(partner.days_until))}.`
+                : "It stays sealed until the morning of their birthday."
+            }
+          >
+            {leadIsMine ? `${partner.first_name}’s birthday` : `For ${partner.first_name}`}
+          </SectionHeading>
+          <LetterAhead partner={partner} />
+          {partner.letter || partner.writable ? (
+            <Link
+              href={routes.birthday({ preview: true })}
+              className="press mt-3 inline-flex h-11 items-center gap-1.5 text-[15px] font-semibold text-plum no-underline"
+            >
+              See what {partner.first_name} will see <Icon name="right" size={16} />
+            </Link>
+          ) : null}
+        </BirthdaySection>
+      ) : partnerFirst ? (
+        <BirthdaySection>
+          <SectionHeading kicker="Their birthday">{partnerFirst}</SectionHeading>
+          <Para size="support">
+            {partnerFirst} hasn&rsquo;t added a birthday yet. Once they do, you can write them a
+            letter that opens on the morning.
+          </Para>
+        </BirthdaySection>
+      ) : null}
+
+      {mine && !leadIsMine ? (
+        <BirthdaySection>
+          <SectionHeading kicker={dateLine(mine)} sub={`${capital(whenLabel(mine.days_until))}.`}>
+            Your birthday
+          </SectionHeading>
+        </BirthdaySection>
+      ) : null}
+      {!mine ? (
+        <BirthdaySection>
+          <SectionHeading kicker="Your birthday">Not added yet</SectionHeading>
+          <Para size="support">Add it, and your day will be marked here.</Para>
+          <LinkButton href={routes.settingsProfile} variant="secondary" className="mt-4">
+            Add your birthday
+          </LinkButton>
+        </BirthdaySection>
+      ) : null}
+
+      {mine ? (
+        <PastBirthdayLetters letters={mine.past} nameOf={nameOf} title="Letters you were given" />
+      ) : null}
+      {partner ? (
+        <PastBirthdayLetters
+          letters={partner.past}
+          nameOf={nameOf}
+          title={`Letters you wrote ${partner.first_name}`}
+        />
+      ) : null}
+    </>
+  );
+}

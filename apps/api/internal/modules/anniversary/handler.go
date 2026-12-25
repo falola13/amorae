@@ -39,7 +39,8 @@ type letterDTO struct {
 	UpdatedAt string `json:"updated_at"`
 }
 
-type yearDTO struct {
+// YearDTO is also what a birthday’s year looks like on the wire.
+type YearDTO struct {
 	From        string `json:"from"`
 	To          string `json:"to"`
 	Prayed      int    `json:"prayed"`
@@ -62,7 +63,7 @@ type viewDTO struct {
 	Theirs       *letterDTO  `json:"theirs"`
 	TheirsSealed bool        `json:"theirs_sealed"`
 	Past         []letterDTO `json:"past"`
-	Year         yearDTO     `json:"year"`
+	Year         YearDTO     `json:"year"`
 }
 
 func toLetterDTO(l *Letter) *letterDTO {
@@ -94,18 +95,23 @@ func toViewDTO(v View) viewDTO {
 		Theirs:       toLetterDTO(v.Theirs),
 		TheirsSealed: v.TheirsSealed,
 		Past:         past,
-		Year: yearDTO{
-			From:        v.Year.From.Format(time.DateOnly),
-			To:          v.Year.To.Format(time.DateOnly),
-			Prayed:      v.Year.Prayed,
-			Answered:    v.Year.Answered,
-			PrayerWeeks: v.Year.PrayerWeeks,
-			Memories:    v.Year.Memories,
-			Events:      v.Year.Events,
-			Challenges:  v.Year.Challenges,
-			Notes:       v.Year.Notes,
-			Journal:     v.Year.Journal,
-		},
+		Year:         ToYearDTO(v.Year),
+	}
+}
+
+// ToYearDTO renders a Year's counts.
+func ToYearDTO(y Year) YearDTO {
+	return YearDTO{
+		From:        y.From.Format(time.DateOnly),
+		To:          y.To.Format(time.DateOnly),
+		Prayed:      y.Prayed,
+		Answered:    y.Answered,
+		PrayerWeeks: y.PrayerWeeks,
+		Memories:    y.Memories,
+		Events:      y.Events,
+		Challenges:  y.Challenges,
+		Notes:       y.Notes,
+		Journal:     y.Journal,
 	}
 }
 

@@ -169,6 +169,7 @@ type fakeRepo struct {
 	candidates []Candidate
 	events     []EventCandidate
 	dates      []ImportantDateCandidate
+	birthdays  []BirthdayCandidate
 	written    []WrittenCandidate
 	challenges []ChallengeCandidate
 	bothMarked []BothMarkedCandidate
@@ -202,6 +203,9 @@ func (f *fakeRepo) DueEventReminders(context.Context, time.Time) ([]EventCandida
 }
 func (f *fakeRepo) ImportantDates(context.Context) ([]ImportantDateCandidate, error) {
 	return f.dates, nil
+}
+func (f *fakeRepo) Birthdays(context.Context, time.Time) ([]BirthdayCandidate, error) {
+	return f.birthdays, nil
 }
 func (f *fakeRepo) RecentlyWritten(context.Context, time.Time) ([]WrittenCandidate, error) {
 	return f.written, nil

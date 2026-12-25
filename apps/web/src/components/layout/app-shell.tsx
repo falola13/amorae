@@ -11,6 +11,7 @@ import { SplashView } from "@/components/layout/splash-view";
 import { TabBar } from "@/components/layout/tab-bar";
 import { ErrorState } from "@/components/ui/kit";
 import { Occasion } from "@/features/anniversary/occasion";
+import { BirthdayOccasion } from "@/features/birthday/occasion";
 import { SeasonTheme } from "@/features/season/components";
 import { useCouple } from "@/features/couple/hooks";
 import { isApiError } from "@/lib/api/errors";
@@ -98,6 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
           <TabBar />
           <Occasion />
+          <BirthdayOccasion />
           <SeasonTheme />
         </Screen>
       </div>

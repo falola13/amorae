@@ -18,7 +18,45 @@ const KindNudge = "nudge"
 // StyleCheers is a nudge sent from the anniversary page: a raised glass.
 const StyleCheers = "cheers"
 
+// StyleBirthday is the same glass raised from the birthday page.
+const StyleBirthday = "birthday"
+
+// NudgeDay is what it takes to know which day the recipient is having.
+type NudgeDay struct {
+	// The couple's zone, which is where their days start and end.
+	Timezone string
+	// Their birthday and the couple's start date; nil when unsaved.
+	Birthday *time.Time
+	Started  *time.Time
+}
+
+// toastFor settles which glass is raised. The server decides by the calendar,
+// not the sender's screen: "Happy birthday" only goes out on their birthday,
+// and a plain cheers on a day that is both stays the anniversary's.
+func toastFor(style string, d NudgeDay, now time.Time) string {
+	today := now.In(zoneOrUTC(d.Timezone))
+	birthday := d.Birthday != nil && OccursOn(*d.Birthday, today)
+	anniversary := d.Started != nil && OccursOn(*d.Started, today)
+	switch {
+	case style == StyleBirthday && birthday:
+		return StyleBirthday
+	case style == StyleCheers && birthday && !anniversary:
+		return StyleBirthday
+	case style == StyleCheers:
+		return StyleCheers
+	}
+	return ""
+}
+
 func nudgeMessage(senderName, style string) push.Message {
+	if style == StyleBirthday {
+		return push.Message{
+			Title: "🥂 " + senderName + " raised a glass to you",
+			Body:  "Happy birthday.",
+			Path:  "/together/birthday",
+			Tag:   KindNudge,
+		}
+	}
 	if style == StyleCheers {
 		return push.Message{
 			Title: "🥂 " + senderName + " raised a glass to you",
@@ -62,7 +100,7 @@ var (
 // than silence that looks like it worked.
 //
 // A nudge has a style: plain ("thinking about you"), or StyleCheers, a glass
-// raised on their anniversary. Same allowance, same quiet hours — a cheers
+// raised on their anniversary or birthday. Same allowance, same quiet hours — a cheers
 // is still one partner reaching the other's lock screen.
 func (s *Service) Nudge(ctx context.Context, senderID uuid.UUID, style string) (int, error) {
 	partnerID, senderName, err := s.repo.NudgeTarget(ctx, senderID)
@@ -107,6 +145,14 @@ func (s *Service) Nudge(ctx context.Context, senderID uuid.UUID, style string) (
 	}
 	if spent >= nudgesPerDay {
 		return 0, ErrNudgesSpent
+	}
+
+	if style != "" {
+		day, err := s.repo.NudgeDay(ctx, partnerID)
+		if err != nil {
+			return 0, err
+		}
+		style = toastFor(style, day, now)
 	}
 
 	n := Notification{

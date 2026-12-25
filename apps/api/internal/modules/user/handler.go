@@ -105,7 +105,7 @@ func (h *Handler) removePhoto(w http.ResponseWriter, r *http.Request) {
 // Email is deliberately absent: changing it needs the current password, via
 // PUT /users/me/email in auth; sending "email" here is rejected as unknown.
 //
-// Birthday is a json.RawMessage rather than *birthdayDTO because a pointer
+// Birthday is a json.RawMessage rather than *BirthdayDTO because a pointer
 // can't tell "the key was absent" from "the key was sent as null" apart —
 // both decode to nil — and those two mean different things here: leave it
 // alone, versus clear it.
@@ -148,13 +148,13 @@ func (h *Handler) updateMe(w http.ResponseWriter, r *http.Request) {
 }
 
 // decodeBirthdayPatch reads a present "birthday" key: the JSON literal null
-// clears it, anything else must decode as a birthdayDTO to set it.
+// clears it, anything else must decode as a BirthdayDTO to set it.
 func decodeBirthdayPatch(raw json.RawMessage) (BirthdayPatch, error) {
 	if bytes.Equal(bytes.TrimSpace(raw), []byte("null")) {
 		return BirthdayPatch{Present: true, Clear: true}, nil
 	}
 
-	var b birthdayDTO
+	var b BirthdayDTO
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&b); err != nil {

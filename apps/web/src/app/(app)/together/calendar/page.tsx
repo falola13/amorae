@@ -177,7 +177,8 @@ export default function Calendar() {
                     time: "All day",
                     title: m.title,
                     sub: yearsBy(m.date, d, m.year_known) || m.sub || "",
-                    href: routes.milestones,
+                    // A birthday has a page of its own; the rest open the list.
+                    href: m.source === "birthday" ? routes.birthday() : routes.milestones,
                     ...milestoneMarker(m.source),
                   });
 

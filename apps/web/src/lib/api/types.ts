@@ -33,6 +33,8 @@ export interface Partner {
   role: string;
   /** Signed, unguessable, generated per request. Null when there is none. */
   photo_url: string | null;
+  /** As on me; null when they haven't saved one. Older servers leave it out. */
+  birthday?: Birthday | null;
 }
 
 export interface Couple {
@@ -515,7 +517,9 @@ export type NotificationKind =
   | "letter"
   | "prayer_request"
   | "prayed_for_you"
-  | "question_answered";
+  | "question_answered"
+  | "birthday_today"
+  | "birthday_letter_reminder";
 
 /** One row of the notifications inbox (GET /v1/notifications/inbox). Newest first,
  *  at most 30 — the server keeps only that many. */
@@ -640,4 +644,45 @@ export interface Anniversary {
   /** Letters from anniversaries gone by, both of theirs, newest first. */
   past: AnniversaryLetter[];
   year: AnniversaryYear;
+}
+
+/** A birthday letter (GET /v1/birthday): one person's, to the other, for one birthday. */
+export interface BirthdayLetter {
+  id: string;
+  author_id: string;
+  recipient_id: string;
+  /** The birthday it opens on, YYYY-MM-DD. */
+  opens_on: string;
+  text: string;
+  updated_at: string;
+}
+
+/** One person's next birthday (or today's), as the signed-in person sees it. */
+export interface BirthdayDay {
+  person_id: string;
+  first_name: string;
+  /** Today when it is the day, else the next occurrence. */
+  on: string;
+  /** 0 on the day itself. */
+  days_until: number;
+  /** The age they turn on `on`; null when the year they were born isn't saved. */
+  turning: number | null;
+  /** The partner's day only: whether a letter can be written now. Always false on mine. */
+  writable: boolean;
+  writable_from: string;
+  /** Partner's day: the letter I wrote for `on`. Mine: theirs to me, only once it has opened. */
+  letter: BirthdayLetter | null;
+  /** Mine: they have written one that isn't open yet. Never shown before the day. */
+  letter_sealed: boolean;
+  /** Letters to this person from earlier birthdays, newest first. */
+  past: BirthdayLetter[];
+  /** Only on the day: the year since the last birthday. Same counts as the anniversary's. */
+  year: AnniversaryYear | null;
+}
+
+export interface Birthdays {
+  /** Null when I have no birthday saved. */
+  mine: BirthdayDay | null;
+  /** Null without a partner, or when they have no birthday saved. */
+  partner: BirthdayDay | null;
 }

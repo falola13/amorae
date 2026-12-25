@@ -103,3 +103,25 @@ export function letterYears(a: Anniversary | undefined): Set<number> {
     if (l) years.add(Number(l.opens_on.slice(0, 4)));
   return years;
 }
+
+/**
+ * Whether the letter paper should add its own "Dear …," and "with love, …".
+ * Most people open with the other's name and sign with their own; adding ours
+ * as well reads as the letter saying both twice.
+ */
+export function letterFrame(text: string, from: string, to: string) {
+  const lines = text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const names = (line: string | undefined, name: string) =>
+    !!line && !!name && new RegExp(`\\b${escapeRegExp(name)}\\b`, "i").test(line);
+  const opener = lines[0];
+  const greeted = names(opener, to) || /^(dear|dearest|my|to|hi|hey)\b/i.test(opener ?? "");
+  const signed = lines.slice(-2).some((l) => names(l, from));
+  return { greet: !greeted, signOff: !signed };
+}
+
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

@@ -65,6 +65,10 @@ export const routes = {
   // The anniversary's own page; `preview` shows the day itself ahead of time.
   ourDay: (opts: { preview?: boolean } = {}) => `/together/our-day${q({ preview: opts.preview })}`,
   ourDayLetter: "/together/our-day/letter",
+  // A birthday's own page; `preview` shows the writer what the birthday person will see.
+  birthday: (opts: { preview?: boolean } = {}) =>
+    `/together/birthday${q({ preview: opts.preview })}`,
+  birthdayLetter: "/together/birthday/letter",
   questions: "/together/questions",
   // Today's answers, once both are in: the reveal has a screen of its own.
   questionToday: "/together/questions/today",
