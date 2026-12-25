@@ -805,6 +805,19 @@
     background-image: url("/occasion/birthday-wide-dark.webp");
   }
 }
+/* The morning note's photograph (features/birthday/surprises.tsx): a folded
+   note tied in plum ribbon, with a rose and jasmine, on the same linen as the
+   birthday's table. Shot 3:2 with the note in the right third, so a narrow
+   card keeps it by holding the right edge. A background, so only the frame
+   for the theme in use is fetched; no wash over it, the words sit below. */
+.note-art {
+  aspect-ratio: 3 / 2;
+  background: no-repeat right center / cover url("/occasion/note-light.webp");
+  background-color: var(--color-photo);
+}
+:root[data-theme="dark"] .note-art {
+  background-image: url("/occasion/note-dark.webp");
+}
 /* One photograph to a screen: where the birthday's is, Christmas's is not
    (the day can fall in Christmastide). */
 [data-screen]:has(.occasion-art) .season-art,

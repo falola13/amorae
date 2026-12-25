@@ -424,6 +424,8 @@ const (
 	KindBirthdayToday = "birthday_today"
 	// To their partner, a few days before, while no letter is written.
 	KindBirthdayLetterReminder = "birthday_letter_reminder"
+	// A birthday note or moment their partner timed has just opened.
+	KindBirthdaySurprise = "birthday_surprise"
 )
 
 // AllKinds is every kind there is. A kind missing from here is a kind no
@@ -437,7 +439,7 @@ var AllKinds = []string{
 	KindLetter, KindPrayerRequest, KindPrayedForYou,
 	KindQuestionAnswered, KindChallengeIdea, KindChallengeProposed,
 	KindChallengeAccepted, KindChallengeDeclined,
-	KindBirthdayToday, KindBirthdayLetterReminder,
+	KindBirthdayToday, KindBirthdayLetterReminder, KindBirthdaySurprise,
 }
 
 // OccursOn reports whether a date recurs on the given day (same month and

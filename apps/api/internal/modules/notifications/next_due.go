@@ -15,6 +15,7 @@ type seen struct {
 	ended      []EventCandidate
 	dates      []ImportantDateCandidate
 	birthdays  []BirthdayCandidate
+	surprises  []SurpriseCandidate
 	challenges []ChallengeCandidate
 	memories   []MemoryAnniversaryCandidate
 	// When each notification held back this pass (quiet hours, the daily cap)
@@ -84,6 +85,11 @@ func nextDueFrom(now time.Time, s seen) time.Time {
 	}
 	for _, c := range s.memories {
 		note(c.Timezone)
+	}
+
+	// A surprise is due the minute it opens.
+	for _, c := range s.surprises {
+		consider(c.OpensAt)
 	}
 
 	// Important dates, challenges, memories and the all-day events anchor on

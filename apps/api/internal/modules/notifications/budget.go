@@ -20,9 +20,9 @@ func Perishable(kind string) bool {
 	}
 }
 
-// AskedFor reports whether this is a notification the person arranged
-// themselves, at a time they chose: a reminder on an event they planned, or
-// the daily prayer reminder whose hour they set.
+// AskedFor reports whether this is a notification somebody timed by hand: a
+// reminder on an event they planned, the daily prayer reminder whose hour they
+// set, or a birthday surprise their partner set to open at that moment.
 //
 // Those are not the app interrupting them, so neither the cap nor quiet hours
 // applies. A ceiling meant to stop the app becoming background noise should
@@ -31,7 +31,7 @@ func Perishable(kind string) bool {
 // not at all.
 func AskedFor(kind string) bool {
 	switch kind {
-	case KindEventReminder, KindPrayerReminder:
+	case KindEventReminder, KindPrayerReminder, KindBirthdaySurprise:
 		return true
 	default:
 		return false

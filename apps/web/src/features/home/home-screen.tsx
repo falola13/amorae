@@ -20,9 +20,11 @@ import { isAbsence } from "@/lib/api/envelope";
 import { readableMessage } from "@/lib/query/client";
 import { whenLabel, yearsWord } from "@/features/anniversary/derive";
 import { useAnniversary } from "@/features/anniversary/hooks";
-import { birthdayToday, letterCard } from "@/features/birthday/derive";
-import { useBirthday } from "@/features/birthday/hooks";
+import { birthdayToday, letterCard, localParts } from "@/features/birthday/derive";
+import { useBirthday, useBirthdaySurprises } from "@/features/birthday/hooks";
+import { PlanRow } from "@/features/birthday/plan";
 import { LetterAhead } from "@/features/birthday/sections";
+import { NoteHomeCard } from "@/features/birthday/surprises";
 import { useCouple } from "@/features/couple/hooks";
 import { nudgeLine, nudgesToday } from "@/features/notifications/derive";
 import { useInbox } from "@/features/notifications/hooks";
@@ -99,6 +101,7 @@ export function HomeScreen() {
   const inbox = useInbox();
   const anniversary = useAnniversary();
   const birthdays = useBirthday();
+  const surprises = useBirthdaySurprises();
   const requests = useTodayRequests();
   const answered = useAnswered();
   // Bumped by the "+" sheet's "Ask ... to pray for you" to open the request box.
@@ -183,6 +186,11 @@ export function HomeScreen() {
   // The partner's birthday, for the one who can write to them. Never mine:
   // the birthday person sees no sign of a letter before the day.
   const writerBirthday = alone ? null : (birthdays.data?.partner ?? null);
+  // The birthday week: the plan only ever reaches the writer, and a note only
+  // reaches the birthday person once it has opened (both decided by the server).
+  const plan = alone ? null : surprises.data?.for_partner;
+  const received = alone ? null : surprises.data?.for_me;
+  const coupleToday = localParts(now.toISOString(), coupleData.timezone).date;
 
   const challengeRows = homeChallengeRows(challenges.data);
   const alsoToday =
@@ -301,6 +309,14 @@ export function HomeScreen() {
         {alone ? null : <HomeNotice partner={partner} meId={me.id} />}
         {season ? <SeasonCountdown season={season} /> : null}
       </div>
+      {/* This morning's birthday note, when one has opened for me: first, but a card, not the screen. */}
+      {received ? (
+        <NoteHomeCard
+          received={received}
+          from={partner.split(" ")[0]}
+          timezone={coupleData.timezone}
+        />
+      ) : null}
       {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
       {alone ? null : <HomeIdea partner={partner} />}
 
@@ -344,6 +360,9 @@ export function HomeScreen() {
       ) : null}
       {writerBirthday && letterCard(writerBirthday) ? (
         <LetterAhead partner={writerBirthday} className="mt-4" />
+      ) : null}
+      {writerBirthday && plan?.birthday === writerBirthday.on ? (
+        <PlanRow plan={plan} todayIso={coupleToday} className="mt-3" />
       ) : null}
 
       {alone ? (
@@ -518,7 +537,7 @@ function Celebrations({
           </span>
           <span className="flex flex-col">
             <strong className="text-[16px] font-semibold leading-[1.35]">
-              {next.days === 1 ? "day" : "days"} to {next.title}
+              {next.days === 1 ? "day" : "days"} to {milestoneName(next, meId)}
             </strong>
             {next.sub ? <span className="text-support text-stone">{next.sub}</span> : null}
           </span>
@@ -531,7 +550,7 @@ function Celebrations({
           className="press -my-1 flex min-h-11 items-center py-1 text-ink no-underline"
         >
           <span className="text-support text-stone">
-            {m.title} · {daysAwayLabel(m.days)}
+            {milestoneName(m, meId)} · {daysAwayLabel(m.days)}
           </span>
         </Link>
       ))}
@@ -686,4 +705,9 @@ function WeekPrompt({
       )}
     </div>
   );
+}
+
+/** One's own birthday is "your birthday", not one's name in the third person. */
+function milestoneName(m: Pick<Milestone, "source" | "about" | "title">, meId?: string) {
+  return m.source === "birthday" && meId && m.about === meId ? "your birthday" : m.title;
 }

@@ -1,6 +1,14 @@
 import { whenLabel } from "@/features/anniversary/derive";
-import type { BirthdayDay, Birthdays } from "@/lib/api/types";
-import { dayName, weekdayDate } from "@/lib/dates";
+import type {
+  BirthdayDay,
+  Birthdays,
+  BirthdaySurprises,
+  SealedSurprise,
+  SurpriseItem,
+  SurprisePlan,
+  SurprisesReceived,
+} from "@/lib/api/types";
+import { addDays, dayName, iso, parse, time12, weekdayDate } from "@/lib/dates";
 
 /** Whose birthday today is, from where I stand. Mine first: on the rare day
  *  both fall together, the screen is mine and theirs is still a tap away. */
@@ -91,3 +99,251 @@ export function markOpeningSeen(personId: string, on: string) {
     // Private mode: it plays again next time, which is no harm on this day.
   }
 }
+
+/* ---------- The birthday week: notes, moments, reasons ---------- */
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * An instant as the couple's own calendar and clock read it: "2031-03-09"
+ * and "07:00". Every surprise is timed in the couple's timezone (the server's
+ * couple-local), so the phone's own zone, which may be a trip away, is only
+ * the fallback for a zone this browser doesn't know.
+ */
+export function localParts(instant: string, timezone: string): { date: string; clock: string } {
+  const d = new Date(instant);
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(d);
+    const get = (t: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === t)?.value ?? "";
+    return {
+      date: `${get("year")}-${get("month")}-${get("day")}`,
+      clock: `${get("hour")}:${get("minute")}`,
+    };
+  } catch {
+    return { date: iso(d), clock: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+  }
+}
+
+/** "7:00 am": when an instant falls on the couple's clock. */
+export const clockLabel = (instant: string, timezone: string) =>
+  time12(localParts(instant, timezone).clock);
+
+/** Still sealed: it opens after now. Only a sealed surprise can be changed. */
+export const isSealed = (s: Pick<SurpriseItem, "opens_at">, now: Date) =>
+  new Date(s.opens_at).getTime() > now.getTime();
+
+const byOpening = <T extends { opens_at: string }>(items: T[]) =>
+  [...items].sort((a, b) => new Date(a.opens_at).getTime() - new Date(b.opens_at).getTime());
+
+/**
+ * How a surprise stands, for the one who wrote it: "Sealed", "Opened 7:12 am"
+ * once read (with the weekday when it was read on another day than it
+ * opened), or "Opened, not read yet" in between.
+ */
+export function surpriseStatus(item: SurpriseItem, timezone: string, now: Date): string {
+  if (isSealed(item, now)) return "Sealed";
+  if (!item.opened_at) return "Opened, not read yet";
+  const read = localParts(item.opened_at, timezone);
+  const opened = localParts(item.opens_at, timezone);
+  return read.date === opened.date
+    ? `Opened ${time12(read.clock)}`
+    : `Opened ${dayName(read.date)} ${time12(read.clock)}`;
+}
+
+export interface NoteRow {
+  /** The morning, YYYY-MM-DD. */
+  on: string;
+  note: SurpriseItem | null;
+  /** Whether tapping it writes or changes the note. */
+  editable: boolean;
+  /** Null for a morning with nothing written yet. */
+  status: string | null;
+}
+
+/**
+ * The seven mornings before the birthday, for the writer: each one still
+ * free to write, or with a note on it. A morning that has gone by with
+ * nothing on it is left out, rather than shown as a gap.
+ */
+export function noteRows(plan: SurprisePlan, timezone: string, now: Date): NoteRow[] {
+  const day = parse(plan.birthday);
+  const rows: NoteRow[] = [];
+  for (let k = 7; k >= 1; k--) {
+    const on = iso(addDays(day, -k));
+    const note = plan.notes.find((n) => localParts(n.opens_at, timezone).date === on) ?? null;
+    const free = plan.note_dates.includes(on);
+    if (!note && !free) continue;
+    rows.push({
+      on,
+      note,
+      editable: plan.writable && (note ? isSealed(note, now) : free),
+      status: note ? surpriseStatus(note, timezone, now) : null,
+    });
+  }
+  return rows;
+}
+
+/** The day's moments in the order they open. */
+export const momentsInOrder = (plan: SurprisePlan) => byOpening(plan.moments);
+
+/** The reasons counter: "12 of 30", a soft goal of one for every year. */
+export function reasonCount(n: number, turning: number | null): { count: string; sub: string } {
+  if (!turning) {
+    return {
+      count: `${n} ${n === 1 ? "reason" : "reasons"}`,
+      sub: "As many as you like.",
+    };
+  }
+  if (n < turning) return { count: `${n} of ${turning}`, sub: "One for every year, if you like." };
+  if (n === turning) return { count: `${n} of ${turning}`, sub: "One for every year." };
+  return { count: `${n} reasons`, sub: "More than one for every year." };
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** "3 notes, 2 moments, 12 reasons", leaving out what there's none of. */
+export function planSummary(plan: SurprisePlan): string {
+  const parts = [
+    plan.notes.length ? plural(plan.notes.length, "note", "notes") : null,
+    plan.moments.length ? plural(plan.moments.length, "moment", "moments") : null,
+    plan.reasons.length ? plural(plan.reasons.length, "reason", "reasons") : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : "Notes for each morning, moments on the day, reasons";
+}
+
+/**
+ * The writer's card on Home in the days before the partner's birthday.
+ * Built only from the plan, which only the writer is sent. Null on the day
+ * itself (Home is the birthday then) and whenever nothing can be added.
+ */
+export function planCard(
+  plan: SurprisePlan | null | undefined,
+  todayIso: string,
+): { title: string; sub: string } | null {
+  if (!plan || !plan.writable || plan.birthday <= todayIso) return null;
+  return { title: `Plan ${plan.first_name}’s birthday week`, sub: planSummary(plan) };
+}
+
+/** "3 days to your birthday", or "Tomorrow is your birthday". */
+export const daysToBirthday = (n: number) =>
+  n === 1 ? "Tomorrow is your birthday" : `${n} days to your birthday`;
+
+const notesOf = (r: SurprisesReceived) => byOpening(r.opened.filter((s) => s.kind === "note"));
+
+/** The morning notes that have opened for me, oldest first. */
+export const openedNotes = (r: SurprisesReceived | null | undefined) => (r ? notesOf(r) : []);
+
+/** The reasons, in the order they were written to be read. */
+export const openedReasons = (r: SurprisesReceived | null | undefined) =>
+  r ? r.opened.filter((s) => s.kind === "reason") : [];
+
+/**
+ * The note for the birthday person's Home in the days before: this
+ * morning's, or else the latest one still unread, so a morning missed isn't
+ * lost. Null on the day itself (Home is the birthday then) and before any
+ * note has opened: until then there is nothing to know.
+ */
+export function noteForHome(
+  r: SurprisesReceived | null | undefined,
+  timezone: string,
+  now: Date,
+): SurpriseItem | null {
+  if (!r || r.days_until <= 0) return null;
+  const notes = notesOf(r);
+  const today = localParts(now.toISOString(), timezone).date;
+  const todays = notes.filter((n) => localParts(n.opens_at, timezone).date === today);
+  return todays.at(-1) ?? notes.filter((n) => !n.opened_at).at(-1) ?? null;
+}
+
+/** "Another opens tomorrow morning.", or on which morning; null when no more are coming. */
+export function anotherNoteLine(
+  r: SurprisesReceived | null | undefined,
+  timezone: string,
+  now: Date,
+): string | null {
+  const next = r ? byOpening(r.upcoming.filter((s) => s.kind === "note"))[0] : undefined;
+  if (!next) return null;
+  const on = localParts(next.opens_at, timezone).date;
+  const tomorrow = iso(addDays(parse(localParts(now.toISOString(), timezone).date), 1));
+  return on === tomorrow
+    ? "Another opens tomorrow morning."
+    : `Another opens ${dayName(on)} morning.`;
+}
+
+/** A note's first line, for a quiet reminder of it: whole if short, else cut at a word. */
+export function firstLine(text: string, max = 90): string {
+  const line = text.trim().split("\n")[0].trim();
+  if (line.length <= max) return line;
+  const cut = line.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?]+$/, "")}…`;
+}
+
+export type TimelineEntry =
+  | { id: string; opens_at: string; open: true; item: SurpriseItem }
+  | { id: string; opens_at: string; open: false };
+
+/** The birthday's moments, opened and still sealed, in the order of the day. */
+export function dayTimeline(r: SurprisesReceived | null | undefined): TimelineEntry[] {
+  if (!r) return [];
+  const opened: TimelineEntry[] = r.opened
+    .filter((s) => s.kind === "moment")
+    .map((item) => ({ id: item.id, opens_at: item.opens_at, open: true, item }));
+  const seen = new Set(opened.map((e) => e.id));
+  const sealed: TimelineEntry[] = r.upcoming
+    .filter((s) => s.kind === "moment" && !seen.has(s.id))
+    .map((s) => ({ id: s.id, opens_at: s.opens_at, open: false }));
+  return byOpening([...opened, ...sealed]);
+}
+
+/** The next moment still to open today, for one quiet line on Home. */
+export function nextMoment(
+  r: SurprisesReceived | null | undefined,
+  now: Date,
+): SealedSurprise | null {
+  if (!r || r.days_until !== 0) return null;
+  return byOpening(r.upcoming.filter((s) => s.kind === "moment" && isSealed(s, now)))[0] ?? null;
+}
+
+const MAX_WAIT = 6 * 60 * 60 * 1000;
+/** A beat past the seal, so the server agrees it has opened when we ask. */
+const SETTLE = 1500;
+
+/**
+ * When to ask again by itself: just after the next seal known to this
+ * screen breaks, whichever side it is on (the writer's statuses, the
+ * birthday person's next moment). False with nothing sealed in view; focus
+ * and the push that comes with an opening cover the rest.
+ */
+export function nextRefetchIn(data: BirthdaySurprises | undefined, nowMs: number): number | false {
+  if (!data) return false;
+  const p = data.for_partner;
+  const times = [
+    ...(p ? [...p.notes, ...p.moments, ...p.reasons] : []),
+    ...(data.for_me?.upcoming ?? []),
+  ]
+    .map((s) => new Date(s.opens_at).getTime())
+    .filter((t) => t > nowMs);
+  if (times.length === 0) return false;
+  return Math.min(Math.max(Math.min(...times) - nowMs + SETTLE, 1000), MAX_WAIT);
+}
+
+/** The day's moments open between these times: the hours a push may arrive. */
+export const MOMENT_EARLIEST = "07:00";
+export const MOMENT_LATEST = "22:55";
+
+/** Whether a moment's "HH:MM" is one the day can hold. */
+export const momentTimeOk = (t: string) =>
+  /^\d{2}:\d{2}$/.test(t) && t >= MOMENT_EARLIEST && t <= MOMENT_LATEST;
+
+/** Reasons all open at midnight on the day, so they can be added only before it. */
+export const canAddReasons = (plan: SurprisePlan, todayIso: string) =>
+  plan.writable && todayIso < plan.birthday;

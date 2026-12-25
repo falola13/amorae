@@ -666,6 +666,8 @@ type WorkerRepository interface {
 	DueEventReminders(ctx context.Context, now time.Time) ([]EventCandidate, error)
 	ImportantDates(ctx context.Context) ([]ImportantDateCandidate, error)
 	Birthdays(ctx context.Context, now time.Time) ([]BirthdayCandidate, error)
+	Surprises(ctx context.Context, now time.Time) ([]SurpriseCandidate, error)
+	MarkSurpriseNotified(ctx context.Context, id uuid.UUID, at time.Time) error
 	RecentlyWritten(ctx context.Context, since time.Time) ([]WrittenCandidate, error)
 	LiveChallenges(ctx context.Context) ([]ChallengeCandidate, error)
 	BothMarkedDays(ctx context.Context, since time.Time) ([]BothMarkedCandidate, error)
@@ -961,9 +963,15 @@ func (w *Worker) Tick(ctx context.Context) (int, error) {
 func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, error) {
 	w.runChores(ctx, now, looked)
 
+	// First, and outside the budget: these open at a minute somebody chose.
+	surprised, err := w.sendSurprises(ctx, now, looked)
+	if err != nil {
+		return surprised, err
+	}
+
 	candidates, err := w.repo.CurrentWeekCandidates(ctx, now)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	looked.people = candidates
 
@@ -987,7 +995,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	events, err := w.repo.DueEventReminders(ctx, now)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	looked.events = events
 	for _, c := range events {
@@ -998,7 +1006,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	dates, err := w.repo.ImportantDates(ctx)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	looked.dates = dates
 	for _, c := range dates {
@@ -1007,7 +1015,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	birthdays, err := w.repo.Birthdays(ctx, now)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	looked.birthdays = birthdays
 	for _, c := range birthdays {
@@ -1016,7 +1024,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	written, err := w.repo.RecentlyWritten(ctx, now.Add(-writtenGrace))
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	for _, c := range written {
 		if n, ok := ForWritten(c, now); ok {
@@ -1027,14 +1035,14 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	challenges, err := w.repo.LiveChallenges(ctx)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	looked.challenges = challenges
 	due = append(due, ForChallenges(challenges, now)...)
 
 	bothMarked, err := w.repo.BothMarkedDays(ctx, now.Add(-mutualGrace))
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	for _, c := range bothMarked {
 		if n, ok := ForBothMarked(c); ok {
@@ -1044,7 +1052,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	bothPrayed, err := w.repo.BothPrayedWeeks(ctx, now, now.Add(-mutualGrace))
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	for _, c := range bothPrayed {
 		if n, ok := ForBothPrayed(c); ok {
@@ -1054,7 +1062,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	moved, err := w.repo.GoalsJustMovedOn(ctx, now.Add(-mutualGrace))
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	for _, c := range moved {
 		if n, ok := ForGoalCrossing(c); ok {
@@ -1064,7 +1072,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	ended, err := w.repo.EndedEvents(ctx, now)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	looked.ended = ended
 	for _, c := range ended {
@@ -1075,7 +1083,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	anniversaries, err := w.repo.MemoriesOnThisDay(ctx)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	looked.memories = anniversaries
 	// Grouped per person: the notification is about the day, not about each
@@ -1094,7 +1102,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 	// sent earlier in this same pass counts.
 	ideas, err := w.repo.FreshIdeas(ctx, now.Add(-ideaPingWindow), now)
 	if err != nil {
-		return 0, err
+		return surprised, err
 	}
 	for _, c := range ideas {
 		if n, ok := ForIdea(c, now); ok {
@@ -1106,7 +1114,7 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 	// allows by asking the database the same question repeatedly.
 	budgets := map[uuid.UUID]Budget{}
 
-	sent := 0
+	sent := surprised
 	for _, n := range due {
 		if ctx.Err() != nil {
 			return sent, ctx.Err()

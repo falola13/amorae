@@ -16,6 +16,8 @@ func TestEveryKindHasBeenDecidedAbout(t *testing.T) {
 	asked := map[string]bool{
 		KindEventReminder:  true,
 		KindPrayerReminder: true,
+		// Timed by a person: the partner chose the moment it opens.
+		KindBirthdaySurprise: true,
 	}
 	// Worthless once its moment has gone, so it is dropped rather than held.
 	perishable := map[string]bool{
@@ -67,7 +69,8 @@ func TestAllKindsIsComplete(t *testing.T) {
 	// two inbox-only answers, challenge_accepted and challenge_declined.
 	// 28: the birthday person's own greeting, birthday_today, and the
 	// partner's birthday_letter_reminder.
-	if len(AllKinds) != 28 {
+	// 29: birthday_surprise, a timed note or moment opening.
+	if len(AllKinds) != 29 {
 		t.Errorf("AllKinds has %d kinds; if that is right, update this and say why", len(AllKinds))
 	}
 }

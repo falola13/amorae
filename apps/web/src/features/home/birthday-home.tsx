@@ -73,7 +73,7 @@ export function BirthdayHome({
         </div>
 
         {whose === "mine" ? (
-          <MineDay day={day} couple={couple} />
+          <MineDay day={day} couple={couple} onHome />
         ) : (
           <PartnerDay day={day} couple={couple} compact />
         )}

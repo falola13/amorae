@@ -31,6 +31,8 @@ export const keys = {
   milestones: ["milestones"] as const,
   anniversary: ["anniversary"] as const,
   birthday: ["birthday"] as const,
+  /** Under the birthday prefix, so refreshing the birthday refreshes its week too. */
+  birthdaySurprises: ["birthday", "surprises"] as const,
   questionToday: ["questions", "today"] as const,
   questionsPast: ["questions", "past"] as const,
   prefs: ["notifications", "preferences"] as const,

@@ -170,6 +170,8 @@ type fakeRepo struct {
 	events     []EventCandidate
 	dates      []ImportantDateCandidate
 	birthdays  []BirthdayCandidate
+	surprises  []SurpriseCandidate
+	notified   map[uuid.UUID]bool
 	written    []WrittenCandidate
 	challenges []ChallengeCandidate
 	bothMarked []BothMarkedCandidate
@@ -206,6 +208,22 @@ func (f *fakeRepo) ImportantDates(context.Context) ([]ImportantDateCandidate, er
 }
 func (f *fakeRepo) Birthdays(context.Context, time.Time) ([]BirthdayCandidate, error) {
 	return f.birthdays, nil
+}
+func (f *fakeRepo) Surprises(context.Context, time.Time) ([]SurpriseCandidate, error) {
+	var out []SurpriseCandidate
+	for _, c := range f.surprises {
+		if !f.notified[c.ID] {
+			out = append(out, c)
+		}
+	}
+	return out, nil
+}
+func (f *fakeRepo) MarkSurpriseNotified(_ context.Context, id uuid.UUID, _ time.Time) error {
+	if f.notified == nil {
+		f.notified = map[uuid.UUID]bool{}
+	}
+	f.notified[id] = true
+	return nil
 }
 func (f *fakeRepo) RecentlyWritten(context.Context, time.Time) ([]WrittenCandidate, error) {
 	return f.written, nil

@@ -519,7 +519,8 @@ export type NotificationKind =
   | "prayed_for_you"
   | "question_answered"
   | "birthday_today"
-  | "birthday_letter_reminder";
+  | "birthday_letter_reminder"
+  | "birthday_surprise";
 
 /** One row of the notifications inbox (GET /v1/notifications/inbox). Newest first,
  *  at most 30 — the server keeps only that many. */
@@ -685,4 +686,73 @@ export interface Birthdays {
   mine: BirthdayDay | null;
   /** Null without a partner, or when they have no birthday saved. */
   partner: BirthdayDay | null;
+}
+
+/**
+ * The birthday week's surprises (GET /v1/birthday/surprises), planned by the
+ * partner who isn't having the birthday:
+ *   note    one a morning, birthday-7 .. birthday-1, opens 07:00
+ *   moment  on the day, at a time the writer picks
+ *   reason  "a reason I love you", all open at midnight on the day
+ * The server keeps every seal: the birthday person is sent nothing sealed but
+ * an id, a kind and a time, and only of the next note or today's moments.
+ */
+export type SurpriseKind = "note" | "moment" | "reason";
+
+export interface SurpriseItem {
+  id: string;
+  kind: SurpriseKind;
+  /** The birthday it belongs to, YYYY-MM-DD. */
+  birthday: string;
+  /** When it opens, an RFC 3339 instant (couple-local 07:00 for a note). */
+  opens_at: string;
+  text: string;
+  /** When the birthday person first read it; null until then. */
+  opened_at: string | null;
+  updated_at: string;
+}
+
+/** A surprise not open yet, as the birthday person may know of it: never its words. */
+export interface SealedSurprise {
+  id: string;
+  kind: SurpriseKind;
+  opens_at: string;
+}
+
+/** The writer's side: the partner's next birthday, within the planning window or on the day. */
+export interface SurprisePlan {
+  birthday: string;
+  first_name: string;
+  turning: number | null;
+  /** Whether anything new can be added now. */
+  writable: boolean;
+  /** The mornings still free for a new note, YYYY-MM-DD. */
+  note_dates: string[];
+  notes: SurpriseItem[];
+  moments: SurpriseItem[];
+  reasons: SurpriseItem[];
+}
+
+/** The birthday person's side: only what has opened, and the next few seals. */
+export interface SurprisesReceived {
+  birthday: string;
+  days_until: number;
+  /** Notes, then moments, then reasons; each by opens_at. */
+  opened: SurpriseItem[];
+  /** The next note (once one has opened) and, on the day, the moments still sealed. */
+  upcoming: SealedSurprise[];
+}
+
+export interface BirthdaySurprises {
+  for_partner: SurprisePlan | null;
+  for_me: SurprisesReceived | null;
+}
+
+export interface SurpriseInput {
+  kind: SurpriseKind;
+  /** A note's morning, YYYY-MM-DD. */
+  on?: string;
+  /** A moment's time on the day, HH:MM. */
+  at?: string;
+  text: string;
 }

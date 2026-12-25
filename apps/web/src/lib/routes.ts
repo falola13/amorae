@@ -69,6 +69,8 @@ export const routes = {
   birthday: (opts: { preview?: boolean } = {}) =>
     `/together/birthday${q({ preview: opts.preview })}`,
   birthdayLetter: "/together/birthday/letter",
+  // The writer's notes, moments and reasons for the partner's birthday week.
+  birthdayPlan: "/together/birthday/plan",
   questions: "/together/questions",
   // Today's answers, once both are in: the reveal has a screen of its own.
   questionToday: "/together/questions/today",

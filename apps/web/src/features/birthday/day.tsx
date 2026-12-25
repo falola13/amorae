@@ -14,8 +14,10 @@ import type { BirthdayDay, Couple } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { CheerButton } from "./cheer";
-import { ageWords } from "./derive";
+import { ageWords, localParts } from "./derive";
+import { useBirthdaySurprises } from "./hooks";
 import { BirthdayOpening } from "./occasion";
+import { PlanOnTheDay, PlanRow } from "./plan";
 import {
   BirthdayHero,
   BirthdaySection,
@@ -27,8 +29,12 @@ import {
   SectionHeading,
   YourYear,
 } from "./sections";
+import { NextSurpriseLine, NotesSoFar, ReasonsDeck, YourDay } from "./surprises";
 
 const firstOf = (name: string) => name.split(" ")[0];
+
+/** Today on the couple's calendar, the one every surprise is timed by. */
+const coupleToday = (couple: Couple) => localParts(new Date().toISOString(), couple.timezone).date;
 
 /** Who wrote a letter, by first name: one of the two of them. */
 function namer(couple: Couple) {
@@ -43,17 +49,28 @@ function namer(couple: Couple) {
  * Shared by Home on the day and the birthday page. In the writer's preview
  * (`preview`), `day` is the partner's, shaped by previewOf, and `couple` is
  * read from the birthday person's side so names land the right way round.
+ *
+ * The birthday week's surprises follow the letter on the birthday page: the
+ * day's moments, the reasons, and the morning notes folded at the bottom.
+ * On Home (`onHome`) they are one quiet line under the greeting instead, so
+ * Home stays the morning's welcome rather than the whole day at once. The
+ * writer's preview has none of them: each one is the writer's own surprise.
  */
 export function MineDay({
   day,
   couple,
   preview = false,
+  onHome = false,
 }: {
   day: BirthdayDay;
   couple: Couple;
   preview?: boolean;
+  onHome?: boolean;
 }) {
   const memories = useMemories();
+  const surprises = useBirthdaySurprises();
+  const forMe = surprises.data?.for_me;
+  const received = !preview && forMe?.birthday === day.on ? forMe : null;
   const [replay, setReplay] = useState(false);
   const [keeping, setKeeping] = useState(false);
   const nameOf = namer(couple);
@@ -79,6 +96,9 @@ export function MineDay({
         }
       />
       {preview ? <PreviewNote day={day} /> : null}
+      {onHome && from ? (
+        <NextSurpriseLine received={received} from={from} timezone={couple.timezone} />
+      ) : null}
 
       {day.letter && from ? (
         <BirthdaySection id="letter">
@@ -98,6 +118,13 @@ export function MineDay({
             Write it now
           </LinkButton>
         </BirthdaySection>
+      ) : null}
+
+      {!onHome && from ? (
+        <>
+          <YourDay received={received} from={from} timezone={couple.timezone} />
+          <ReasonsDeck received={received} from={from} />
+        </>
       ) : null}
 
       {day.year ? (
@@ -126,6 +153,10 @@ export function MineDay({
         nameOf={nameOf}
         title="Birthday letters from other years"
       />
+
+      {!onHome && from ? (
+        <NotesSoFar received={received} from={from} timezone={couple.timezone} collapsed />
+      ) : null}
 
       <div className="mt-14 flex flex-col gap-1">
         <Button icon="image" variant="secondary" onClick={() => setKeeping(true)}>
@@ -176,6 +207,8 @@ export function PartnerDay({
   compact?: boolean;
 }) {
   const [keeping, setKeeping] = useState(false);
+  const surprises = useBirthdaySurprises();
+  const plan = surprises.data?.for_partner;
   const me = firstOf(couple.me.display_name);
   const first = day.first_name;
 
@@ -215,6 +248,9 @@ export function PartnerDay({
         </div>
       ) : (
         <>
+          {plan?.birthday === day.on ? (
+            <PlanOnTheDay plan={plan} className="mt-8 md:max-w-[440px]" />
+          ) : null}
           {day.letter ? (
             <BirthdaySection id="letter">
               <SectionHeading kicker="Your letter" sub="It opened at midnight. It’s theirs now.">
@@ -281,6 +317,9 @@ export function NotToday({
 }) {
   const nameOf = namer(couple);
   const partnerFirst = couple.partner ? firstOf(couple.partner.display_name) : null;
+  const surprises = useBirthdaySurprises();
+  const plan = surprises.data?.for_partner;
+  const forMe = surprises.data?.for_me;
   const lead = [partner, mine]
     .filter((d): d is BirthdayDay => d !== null)
     .sort((a, b) => a.days_until - b.days_until)[0];
@@ -311,6 +350,11 @@ export function NotToday({
         sub={dateLine(lead)}
       />
 
+      {/* Only what has opened: the server sends nothing of what's still sealed. */}
+      {mine && partnerFirst && forMe?.birthday === mine.on ? (
+        <NotesSoFar received={forMe} from={partnerFirst} timezone={couple.timezone} />
+      ) : null}
+
       {partner ? (
         <BirthdaySection id="letter">
           <SectionHeading
@@ -324,6 +368,9 @@ export function NotToday({
             {leadIsMine ? `${partner.first_name}’s birthday` : `For ${partner.first_name}`}
           </SectionHeading>
           <LetterAhead partner={partner} />
+          {plan?.birthday === partner.on ? (
+            <PlanRow plan={plan} todayIso={coupleToday(couple)} className="mt-3" />
+          ) : null}
           {partner.letter || partner.writable ? (
             <Link
               href={routes.birthday({ preview: true })}

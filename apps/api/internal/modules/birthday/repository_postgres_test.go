@@ -134,3 +134,42 @@ func TestService_TheLetterIsSealedUntilTheDay(t *testing.T) {
 		t.Errorf("Ada after: %+v", v.Partner)
 	}
 }
+
+func TestPostgresRepository_Surprises(t *testing.T) {
+	db := dbtest.New(t)
+	ctx := context.Background()
+	coupleID, ada, ben := pair(t, db)
+	repo := birthday.NewPostgresRepository(db)
+
+	now := time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC)
+	day := time.Date(2027, 3, 10, 0, 0, 0, 0, time.UTC)
+	note := birthday.Surprise{
+		CoupleID: coupleID, AuthorID: ada, RecipientID: ben, Birthday: day,
+		Kind: birthday.KindNote, OpensAt: time.Date(2027, 3, 5, 6, 0, 0, 0, time.UTC), Text: "One",
+	}
+	kept, err := repo.AddSurprise(ctx, note, now)
+	if err != nil {
+		t.Fatalf("adding: %v", err)
+	}
+	if _, err := repo.AddSurprise(ctx, note, now); code(err) != "date_taken" {
+		t.Errorf("err = %v, want date_taken", err)
+	}
+	all, err := repo.Surprises(ctx, coupleID, ben, day)
+	if err != nil || len(all) != 1 || all[0].ID != kept.ID || all[0].OpenedAt != nil || !all[0].Birthday.Equal(day) {
+		t.Fatalf("listing: %+v %v", all, err)
+	}
+	if _, err := repo.Surprise(ctx, uuid.New(), kept.ID); code(err) != "not_found" {
+		t.Errorf("another couple: %v", err)
+	}
+	if _, err := repo.OpenSurprise(ctx, kept.ID, now); code(err) != "not_found" {
+		t.Errorf("opened early: %v", err)
+	}
+	// Once open it can be neither changed nor removed.
+	later := note.OpensAt.Add(time.Minute)
+	if _, err := repo.ChangeSurprise(ctx, kept, later); code(err) != "already_open" {
+		t.Errorf("changed: %v", err)
+	}
+	if err := repo.RemoveSurprise(ctx, kept.ID, later); code(err) != "already_open" {
+		t.Errorf("removed: %v", err)
+	}
+}

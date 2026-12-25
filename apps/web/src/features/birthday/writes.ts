@@ -1,3 +1,4 @@
+import type { BirthdaySurprises, SurpriseInput } from "@/lib/api/types";
 import { keys } from "@/lib/query/keys";
 import { defineWrite } from "@/lib/query/mutations";
 import { birthdayApi as api } from "./api";
@@ -17,5 +18,55 @@ export const birthdayWrites = {
     mutationFn: (text: string) => api.writeLetter(text),
     invalidates: [keys.birthday],
     idempotent: "the letter is replaced whole; the same text kept twice is the same letter.",
+  }),
+
+  // The birthday week. Each sheet says in place why something didn't keep
+  // (a morning already taken, a seal already broken), so no toast.
+  addSurprise: defineWrite({
+    mutationKey: ["birthday", "surprise", "add"],
+    mutationFn: ({ idempotencyKey, ...input }: SurpriseInput & { idempotencyKey?: string }) =>
+      api.addSurprise(input, idempotencyKey),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    keyed:
+      "the API keeps the reply against the key, so a second send replays the first answer instead of adding a second surprise.",
+  }),
+  changeSurprise: defineWrite({
+    mutationKey: ["birthday", "surprise", "change"],
+    mutationFn: ({ id, ...input }: Omit<SurpriseInput, "kind"> & { id: string }) =>
+      api.changeSurprise(id, input),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    idempotent: "a PUT sets the words, and the morning or time, to what it carries.",
+  }),
+  removeSurprise: defineWrite({
+    mutationKey: ["birthday", "surprise", "remove"],
+    mutationFn: (id: string) => api.removeSurprise(id),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    idempotent: "deleting something already gone leaves the same nothing behind.",
+  }),
+  // Marking a surprise read. Shown as read at once (the plum dot goes), and
+  // quietly: if it doesn't reach the server, it is only asked again next time.
+  openSurprise: defineWrite({
+    mutationKey: ["birthday", "surprise", "open"],
+    mutationFn: (id: string) => api.openSurprise(id),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    idempotent: "the server sets opened_at once; a second open returns the same surprise.",
+    optimistic: (qc, id) =>
+      qc.setQueryData<BirthdaySurprises>(keys.birthdaySurprises, (d) =>
+        d?.for_me
+          ? {
+              ...d,
+              for_me: {
+                ...d.for_me,
+                opened: d.for_me.opened.map((s) =>
+                  s.id === id && !s.opened_at ? { ...s, opened_at: new Date().toISOString() } : s,
+                ),
+              },
+            }
+          : d,
+      ),
   }),
 };

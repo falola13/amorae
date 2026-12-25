@@ -16,6 +16,11 @@ import (
 type service interface {
 	Get(ctx context.Context, userID uuid.UUID) (View, error)
 	Write(ctx context.Context, userID uuid.UUID, text string) (Letter, error)
+	Surprises(ctx context.Context, userID uuid.UUID) (Surprises, error)
+	AddSurprise(ctx context.Context, userID uuid.UUID, d Draft) (Surprise, error)
+	ChangeSurprise(ctx context.Context, userID, id uuid.UUID, d Draft) (Surprise, error)
+	RemoveSurprise(ctx context.Context, userID, id uuid.UUID) error
+	OpenSurprise(ctx context.Context, userID, id uuid.UUID) (Surprise, error)
 }
 
 type Handler struct {
@@ -29,6 +34,11 @@ func NewHandler(svc service) *Handler {
 func (h *Handler) RegisterRoutes(r *httpx.Router) {
 	r.HandleAuthed("GET /birthday", http.HandlerFunc(h.get))
 	r.HandleAuthed("PUT /birthday/letter", http.HandlerFunc(h.write))
+	r.HandleAuthed("GET /birthday/surprises", http.HandlerFunc(h.surprises))
+	r.HandleAuthed("POST /birthday/surprises", http.HandlerFunc(h.addSurprise))
+	r.HandleAuthed("PUT /birthday/surprises/{id}", http.HandlerFunc(h.changeSurprise))
+	r.HandleAuthed("DELETE /birthday/surprises/{id}", http.HandlerFunc(h.removeSurprise))
+	r.HandleAuthed("POST /birthday/surprises/{id}/open", http.HandlerFunc(h.openSurprise))
 }
 
 // The shapes in apps/web/src/lib/api/types.ts.

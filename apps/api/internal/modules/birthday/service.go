@@ -14,6 +14,13 @@ type Repository interface {
 	Couple(ctx context.Context, coupleID uuid.UUID) (timezone string, people []Person, err error)
 	Letters(ctx context.Context, coupleID uuid.UUID) ([]Letter, error)
 	Keep(ctx context.Context, l Letter, at time.Time) (Letter, error)
+
+	Surprises(ctx context.Context, coupleID, recipientID uuid.UUID, birthday time.Time) ([]Surprise, error)
+	Surprise(ctx context.Context, coupleID, id uuid.UUID) (Surprise, error)
+	AddSurprise(ctx context.Context, s Surprise, at time.Time) (Surprise, error)
+	ChangeSurprise(ctx context.Context, s Surprise, at time.Time) (Surprise, error)
+	RemoveSurprise(ctx context.Context, id uuid.UUID, at time.Time) error
+	OpenSurprise(ctx context.Context, id uuid.UUID, at time.Time) (Surprise, error)
 }
 
 // Years counts what the couple did between two dates. The anniversary's
@@ -65,6 +72,7 @@ type Day struct {
 type household struct {
 	coupleID    uuid.UUID
 	today       time.Time
+	zone        *time.Location
 	me, partner *Person
 }
 
@@ -77,7 +85,11 @@ func (s *Service) household(ctx context.Context, userID uuid.UUID) (household, e
 	if err != nil {
 		return household{}, err
 	}
-	h := household{coupleID: coupleID, today: anniversary.LocalToday(s.now(), timezone)}
+	zone, err := time.LoadLocation(timezone)
+	if err != nil {
+		zone = time.UTC
+	}
+	h := household{coupleID: coupleID, today: anniversary.LocalToday(s.now(), timezone), zone: zone}
 	for _, p := range people {
 		p := p
 		if p.ID == userID {

@@ -34,6 +34,7 @@ const ICON_BY_KIND: Record<NotificationKind, IconName> = {
   question_answered: "note",
   birthday_today: "cake",
   birthday_letter_reminder: "letter",
+  birthday_surprise: "letter",
 };
 
 export const iconForKind = (kind: NotificationKind): IconName => ICON_BY_KIND[kind] ?? "bell";
