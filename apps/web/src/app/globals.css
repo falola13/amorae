@@ -143,6 +143,11 @@
   --animate-occasion-2: splash-in 0.7s 0.9s ease-out both;
   --animate-occasion-3: splash-in 0.7s 1.3s ease-out both;
   --animate-occasion-4: splash-in 0.7s 1.8s ease-out both;
+  /* The birthday's reveal: a letter of their name; a page leaving its
+     envelope; a reason tossed off the top of the stack. */
+  --animate-letter: letter-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-rise-out: rise-out 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toss: toss 0.42s cubic-bezier(0.4, 0, 0.8, 0.6) both;
 
   @keyframes breathe {
     0%,
@@ -282,6 +287,25 @@
       opacity: 0;
       transform: perspective(900px) rotateX(-14deg) translateY(14px);
       transform-origin: top center;
+    }
+  }
+  @keyframes letter-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em) scale(1.18);
+      filter: blur(8px);
+    }
+  }
+  @keyframes rise-out {
+    from {
+      opacity: 0;
+      transform: translateY(-9vh) scale(0.62);
+    }
+  }
+  @keyframes toss {
+    to {
+      opacity: 0;
+      transform: translate(-115%, -6%) rotate(-14deg);
     }
   }
   @keyframes splash-in {
@@ -773,36 +797,33 @@
       linear-gradient(to left, transparent, #000 14%, #000 45%, transparent 92%);
   }
 }
-/* The opening: the whole photograph, filling the window. Tall on a phone or
-   a portrait tablet, wide once the window is wider than it is tall. */
-.occasion-art--opening {
+/* A birthday film (features/birthday/film.tsx), shot 9:16 for a phone and
+   filling it. In a window wider than it is tall, covering would crop to a
+   strip of the table, so it stands at full height instead, its sides faded
+   into the dark: the gift to the right of its words, the letter centred. */
+.occasion-film {
   position: absolute;
   inset: 0;
-  width: auto;
-  max-width: none;
-  aspect-ratio: auto;
-  translate: none;
-  background-size: cover;
-  background-position: right top;
-  mask-image: none;
+  overflow: hidden;
 }
-@media (min-width: 768px) {
-  .occasion-art--opening {
-    mask-image: none;
-    background-image: url("/occasion/birthday-tall-light.webp");
-    background-position: right top;
-  }
-  :root[data-theme="dark"] .occasion-art--opening {
-    background-image: url("/occasion/birthday-tall-dark.webp");
-  }
+.occasion-film > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 @media (min-aspect-ratio: 5/4) {
-  .occasion-art--opening {
-    background-image: url("/occasion/birthday-wide-light.webp");
-    background-position: right center;
+  .occasion-film > * {
+    position: absolute;
+    inset-block: 0;
+    right: 6vw;
+    width: auto;
+    aspect-ratio: 9 / 16;
+    mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
   }
-  :root[data-theme="dark"] .occasion-art--opening {
-    background-image: url("/occasion/birthday-wide-dark.webp");
+  .occasion-film--centred > * {
+    right: 50%;
+    translate: 50% 0;
   }
 }
 /* The morning note's photograph (features/birthday/surprises.tsx): a folded

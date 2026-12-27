@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button, LinkButton, Para } from "@/components/ui/kit";
@@ -14,8 +14,8 @@ import type { BirthdayDay, Couple } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { CheerButton } from "./cheer";
-import { ageWords, localParts } from "./derive";
-import { useBirthdaySurprises } from "./hooks";
+import { ageWords, localParts, previewReceived } from "./derive";
+import { useBirthdaySurprises, useOpenSurprise } from "./hooks";
 import { BirthdayOpening } from "./occasion";
 import { PlanOnTheDay, PlanRow } from "./plan";
 import {
@@ -53,8 +53,11 @@ function namer(couple: Couple) {
  * The birthday week's surprises follow the letter on the birthday page: the
  * day's moments, the reasons, and the morning notes folded at the bottom.
  * On Home (`onHome`) they are one quiet line under the greeting instead, so
- * Home stays the morning's welcome rather than the whole day at once. The
- * writer's preview has none of them: each one is the writer's own surprise.
+ * Home stays the morning's welcome rather than the whole day at once.
+ *
+ * The writer's preview starts with the opening, as the day will, and holds
+ * everything they have planned, already past its time so it can be opened.
+ * What is opened there is kept on the screen and never sent.
  */
 export function MineDay({
   day,
@@ -69,9 +72,25 @@ export function MineDay({
 }) {
   const memories = useMemories();
   const surprises = useBirthdaySurprises();
+  const { mutate: openSurprise } = useOpenSurprise();
+  const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
   const forMe = surprises.data?.for_me;
-  const received = !preview && forMe?.birthday === day.on ? forMe : null;
-  const [replay, setReplay] = useState(false);
+  const plan = surprises.data?.for_partner;
+  const received = preview
+    ? plan?.birthday === day.on
+      ? previewReceived(plan, tried)
+      : null
+    : forMe?.birthday === day.on
+      ? forMe
+      : null;
+  const onOpen = useCallback(
+    (id: string) => {
+      if (preview) setTried((s) => new Set(s).add(id));
+      else openSurprise(id);
+    },
+    [preview, openSurprise],
+  );
+  const [replay, setReplay] = useState(preview);
   const [keeping, setKeeping] = useState(false);
   const nameOf = namer(couple);
   // Whoever is not the birthday person: in a preview, that is me.
@@ -122,8 +141,8 @@ export function MineDay({
 
       {!onHome && from ? (
         <>
-          <YourDay received={received} from={from} timezone={couple.timezone} />
-          <ReasonsDeck received={received} from={from} />
+          <YourDay received={received} from={from} timezone={couple.timezone} onOpen={onOpen} />
+          <ReasonsDeck received={received} from={from} onOpen={onOpen} />
         </>
       ) : null}
 
@@ -155,7 +174,13 @@ export function MineDay({
       />
 
       {!onHome && from ? (
-        <NotesSoFar received={received} from={from} timezone={couple.timezone} collapsed />
+        <NotesSoFar
+          received={received}
+          from={from}
+          timezone={couple.timezone}
+          onOpen={onOpen}
+          collapsed
+        />
       ) : null}
 
       <div className="mt-14 flex flex-col gap-1">
@@ -163,7 +188,7 @@ export function MineDay({
           Keep a memory of today
         </Button>
         <Button variant="text" onClick={() => setReplay(true)}>
-          {preview ? "See the opening" : "Play the opening again"}
+          Play the opening again
         </Button>
       </div>
 
@@ -182,6 +207,7 @@ export function MineDay({
           <BirthdayOpening
             day={day}
             from={from}
+            received={received}
             preview={preview}
             onClose={() => setReplay(false)}
           />
@@ -318,6 +344,7 @@ export function NotToday({
   const nameOf = namer(couple);
   const partnerFirst = couple.partner ? firstOf(couple.partner.display_name) : null;
   const surprises = useBirthdaySurprises();
+  const { mutate: openSurprise } = useOpenSurprise();
   const plan = surprises.data?.for_partner;
   const forMe = surprises.data?.for_me;
   const lead = [partner, mine]
@@ -352,7 +379,12 @@ export function NotToday({
 
       {/* Only what has opened: the server sends nothing of what's still sealed. */}
       {mine && partnerFirst && forMe?.birthday === mine.on ? (
-        <NotesSoFar received={forMe} from={partnerFirst} timezone={couple.timezone} />
+        <NotesSoFar
+          received={forMe}
+          from={partnerFirst}
+          timezone={couple.timezone}
+          onOpen={openSurprise}
+        />
       ) : null}
 
       {partner ? (
@@ -371,7 +403,7 @@ export function NotToday({
           {plan?.birthday === partner.on ? (
             <PlanRow plan={plan} todayIso={coupleToday(couple)} className="mt-3" />
           ) : null}
-          {partner.letter || partner.writable ? (
+          {partner.letter || partner.writable || plan?.birthday === partner.on ? (
             <Link
               href={routes.birthday({ preview: true })}
               className="press mt-3 inline-flex h-11 items-center gap-1.5 text-[15px] font-semibold text-plum no-underline"

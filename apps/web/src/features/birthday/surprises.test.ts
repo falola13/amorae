@@ -14,6 +14,7 @@ import {
   dayTimeline,
   daysToBirthday,
   firstLine,
+  giftLine,
   localParts,
   momentsInOrder,
   momentTimeOk,
@@ -24,8 +25,10 @@ import {
   openedNotes,
   planCard,
   planSummary,
+  previewReceived,
   reasonCount,
   surpriseStatus,
+  untilLabel,
 } from "./derive";
 
 // Ben plans Ada's birthday week. Ada's birthday is Friday 14 March 2031; the
@@ -353,5 +356,54 @@ describe("momentTimeOk", () => {
     expect(momentTimeOk("06:59")).toBe(false);
     expect(momentTimeOk("23:00")).toBe(false);
     expect(momentTimeOk("")).toBe(false);
+  });
+});
+
+describe("the reveal", () => {
+  it("counts what is waiting without saying what it is", () => {
+    const r = received({
+      days_until: 0,
+      opened: [
+        item({ id: "m1", kind: "moment", text: "Look in the drawer." }),
+        item({ id: "r1", kind: "reason", text: "Your laugh." }),
+        item({ id: "r2", kind: "reason", text: "Your patience." }),
+      ],
+      upcoming: [{ id: "m2", kind: "moment", opens_at: "2031-03-14T18:00:00Z" }],
+    });
+    expect(giftLine("Ben", true, r)).toBe(
+      "From Ben: a letter, 2 surprises and 2 reasons you are loved.",
+    );
+    expect(giftLine("Ben", true, null)).toBe("From Ben: a letter.");
+    expect(giftLine("Ben", false, null)).toBeNull();
+    expect(giftLine(null, true, r)).toBeNull();
+  });
+
+  it("previews the whole plan as opened, and unread until tapped", () => {
+    const p = plan({
+      notes: [item({ id: "n1" })],
+      moments: [
+        item({ id: "late", kind: "moment", opens_at: "2031-03-14T18:00:00Z" }),
+        item({ id: "early", kind: "moment", opens_at: "2031-03-14T08:00:00Z" }),
+      ],
+      reasons: [item({ id: "r1", kind: "reason" })],
+    });
+    const r = previewReceived(p, new Set(["early"]));
+    expect(dayTimeline(r).map((e) => [e.id, e.open])).toEqual([
+      ["early", true],
+      ["late", true],
+    ]);
+    expect(r.opened.filter((s) => s.opened_at).map((s) => s.id)).toEqual(["early"]);
+    expect(r.upcoming).toEqual([]);
+    // The plan itself is untouched: a preview never marks anything read.
+    expect(p.moments.every((m) => m.opened_at === null)).toBe(true);
+  });
+
+  it("counts down to a seal", () => {
+    const now = at("2031-03-14T08:00:00Z").getTime();
+    expect(untilLabel("2031-03-14T10:14:00Z", now)).toBe("in 2 h 14 min");
+    expect(untilLabel("2031-03-14T10:00:00Z", now)).toBe("in 2 h");
+    expect(untilLabel("2031-03-14T08:09:00Z", now)).toBe("in 9 min");
+    expect(untilLabel("2031-03-14T08:00:20Z", now)).toBe("any moment now");
+    expect(untilLabel("2031-03-14T07:59:00Z", now)).toBe("any moment now");
   });
 });

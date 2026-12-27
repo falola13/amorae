@@ -6,7 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { cx } from "@/components/ui/kit";
 import { count, photosOfTheYear, yearTiles } from "@/features/anniversary/derive";
-import { LetterPaper, PastLetters, SealedEnvelope } from "@/features/anniversary/sections";
+import { LetterPaper, PastLetters } from "@/features/anniversary/sections";
 import { lookupScripture, type Scripture } from "@/features/prayers/scripture";
 import type { AnniversaryYear, BirthdayDay, BirthdayLetter, Memory } from "@/lib/api/types";
 import { shortMonth, weekdayDate } from "@/lib/dates";
@@ -14,6 +14,7 @@ import { routes } from "@/lib/routes";
 import { parseReference } from "@/lib/scripture/parse";
 import { blessingFor } from "./blessings";
 import { letterCard, writableFromLabel } from "./derive";
+import { SealRevealOnTop, SealedLetter } from "./film";
 
 /*
  * The birthday's pages are set like a printed card rather than a party: the
@@ -101,7 +102,7 @@ export function BirthdayHero({
   );
 }
 
-/** The letter to the birthday person: sealed until tapped, then the paper. */
+/** The letter to the birthday person: sealed until tapped, then the seal breaks. */
 export function LetterFrom({
   letter,
   from,
@@ -112,10 +113,33 @@ export function LetterFrom({
   to: string;
 }) {
   const [open, setOpen] = useState(false);
-  return open ? (
-    <LetterPaper tone="birthday" letter={letter} from={from} to={to} />
-  ) : (
-    <SealedEnvelope tone="birthday" from={from} note="Tap to open" onOpen={() => setOpen(true)} />
+  const [revealing, setRevealing] = useState(false);
+  const paper = <LetterPaper tone="birthday" letter={letter} from={from} to={to} />;
+  const close = () => setRevealing(false);
+  return (
+    <>
+      {open ? (
+        paper
+      ) : (
+        <SealedLetter
+          title={`To ${to}`}
+          note="Tap to break the seal"
+          onOpen={() => {
+            setOpen(true);
+            setRevealing(true);
+          }}
+        />
+      )}
+      {revealing ? (
+        <SealRevealOnTop
+          label={`A letter from ${from}`}
+          onClose={close}
+          action={{ label: "Keep it", onClick: close }}
+        >
+          {paper}
+        </SealRevealOnTop>
+      ) : null}
+    </>
   );
 }
 
@@ -325,8 +349,8 @@ export function PreviewNote({ day }: { day: BirthdayDay }) {
       <div className="flex grow flex-col">
         <span className="text-[15px] font-semibold">A preview of {weekdayDate(day.on)}</span>
         <span className="text-support text-stone">
-          Only you can see this. It is what {day.first_name} will see that morning, with your letter
-          opened. Nothing is sent from here.
+          Only you can see this, and nothing is sent. Open everything the way {day.first_name} will.
+          On the day itself, each surprise stays sealed until its time.
         </span>
       </div>
     </div>

@@ -347,3 +347,57 @@ export const momentTimeOk = (t: string) =>
 /** Reasons all open at midnight on the day, so they can be added only before it. */
 export const canAddReasons = (plan: SurprisePlan, todayIso: string) =>
   plan.writable && todayIso < plan.birthday;
+
+/* ---------- The reveal ---------- */
+
+/** "a letter, 3 surprises and 31 reasons" */
+const list = (parts: string[]) =>
+  parts.length < 2
+    ? (parts[0] ?? "")
+    : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+
+/**
+ * What is waiting, said once the gift is open: how much of it there is,
+ * never what. Null when there is nothing to count.
+ */
+export function giftLine(
+  from: string | null,
+  hasLetter: boolean,
+  r: SurprisesReceived | null,
+): string | null {
+  if (!from) return null;
+  const moments = dayTimeline(r).length;
+  const reasons = openedReasons(r).length;
+  const parts = [
+    hasLetter ? "a letter" : null,
+    moments ? plural(moments, "surprise", "surprises") : null,
+    reasons ? plural(reasons, "reason you are loved", "reasons you are loved") : null,
+  ].filter((p): p is string => p !== null);
+  return parts.length ? `From ${from}: ${list(parts)}.` : null;
+}
+
+/**
+ * The writer's own plan as the birthday person will hold it once the whole
+ * day has opened, for the preview. `read` is what has been tapped open in
+ * this preview: it is kept on the screen only, and never sent.
+ */
+export function previewReceived(plan: SurprisePlan, read: ReadonlySet<string>): SurprisesReceived {
+  return {
+    birthday: plan.birthday,
+    days_until: 0,
+    opened: [...byOpening(plan.notes), ...byOpening(plan.moments), ...plan.reasons].map((s) => ({
+      ...s,
+      opened_at: read.has(s.id) ? s.opens_at : null,
+    })),
+    upcoming: [],
+  };
+}
+
+/** How long until a seal breaks: "in 2 h 14 min", "in 9 min", "any moment now". */
+export function untilLabel(opensAt: string, nowMs: number): string {
+  const min = Math.ceil((new Date(opensAt).getTime() - nowMs) / 60_000);
+  if (min <= 1) return "any moment now";
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `in ${[h ? `${h} h` : null, m ? `${m} min` : null].filter(Boolean).join(" ")}`;
+}
