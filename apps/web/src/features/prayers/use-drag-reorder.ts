@@ -8,16 +8,31 @@ import type { PrayerPoint } from "@/lib/api/types";
 /** The row being held, and how far it has been dragged since its last swap. */
 export type Held = { index: number; offset: number };
 
+/**
+ * The latest prayers in the order they were dragged into. Only the order is
+ * remembered, never the list: a copy of the list would hide a prayer added
+ * afterwards, and saving that copy would delete it.
+ */
+export function inOrder(points: PrayerPoint[], order: string[]): PrayerPoint[] {
+  const place = (p: PrayerPoint) => {
+    const at = order.indexOf(p.id);
+    return at < 0 ? order.length : at;
+  };
+  return [...points].sort((a, b) => place(a) - place(b));
+}
+
+const idsOf = (points: PrayerPoint[]) => points.map((p) => p.id);
+
 // Reorder handlers for the setter's prayer list. Swaps at half a row of travel; a pointer drag
 // commits once on release, a keyboard move commits immediately.
 export function useDragReorder(
   source: PrayerPoint[] | null,
   onCommit: (next: PrayerPoint[]) => void,
 ) {
-  const [local, setLocal] = useState<PrayerPoint[] | null>(null);
-  const items = local ?? source;
+  const [order, setOrder] = useState<string[] | null>(null);
+  const items = source && order ? inOrder(source, order) : source;
   const drag = useRef<{ from: number; y: number; step: number } | null>(null);
-  const dirty = useRef<PrayerPoint[] | null>(null);
+  const moved = useRef<string[] | null>(null);
   const [held, setHeld] = useState<Held | null>(null);
 
   const reordered = (list: PrayerPoint[], from: number, to: number) => {
@@ -32,7 +47,7 @@ export function useDragReorder(
     if (!items) return;
     const next = reordered(items, from, to);
     if (!next) return;
-    setLocal(next);
+    setOrder(idsOf(next));
     onCommit(next);
   };
 
@@ -54,8 +69,8 @@ export function useDragReorder(
       const to = d.from + Math.sign(dy);
       const next = reordered(items, d.from, to);
       if (next) {
-        setLocal(next);
-        dirty.current = next;
+        moved.current = idsOf(next);
+        setOrder(moved.current);
         // Row took its neighbour's place; finger is level again, so reset the baseline.
         drag.current = { ...d, from: to, y: e.clientY };
         setHeld({ index: to, offset: 0 });
@@ -69,10 +84,8 @@ export function useDragReorder(
   const endDrag = () => {
     drag.current = null;
     setHeld(null);
-    if (dirty.current) {
-      onCommit(dirty.current);
-      dirty.current = null;
-    }
+    if (moved.current && source) onCommit(inOrder(source, moved.current));
+    moved.current = null;
   };
 
   return {
