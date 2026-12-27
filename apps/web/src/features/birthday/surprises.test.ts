@@ -12,7 +12,6 @@ import {
   canAddReasons,
   clockLabel,
   dayTimeline,
-  daysToBirthday,
   firstLine,
   giftLine,
   localParts,
@@ -189,13 +188,6 @@ describe("planSummary and planCard", () => {
     expect(planCard(plan(), "2031-03-14")).toBeNull();
     expect(planCard(plan({ writable: false }), "2031-03-05")).toBeNull();
     expect(planCard(null, "2031-03-05")).toBeNull();
-  });
-});
-
-describe("daysToBirthday", () => {
-  it("counts down, and says tomorrow plainly", () => {
-    expect(daysToBirthday(4)).toBe("4 days to your birthday");
-    expect(daysToBirthday(1)).toBe("Tomorrow is your birthday");
   });
 });
 

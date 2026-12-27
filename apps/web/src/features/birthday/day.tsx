@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button, LinkButton, Para } from "@/components/ui/kit";
@@ -14,8 +14,9 @@ import type { BirthdayDay, Couple } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { CheerButton } from "./cheer";
-import { ageWords, localParts, previewReceived } from "./derive";
+import { ageWords, isSealed, localParts, previewReceived } from "./derive";
 import { useBirthdaySurprises, useOpenSurprise } from "./hooks";
+import { TodayHero, WeekHero } from "./hero";
 import { BirthdayOpening } from "./occasion";
 import { PlanOnTheDay, PlanRow } from "./plan";
 import {
@@ -29,7 +30,7 @@ import {
   SectionHeading,
   YourYear,
 } from "./sections";
-import { NextSurpriseLine, NotesSoFar, ReasonsDeck, YourDay } from "./surprises";
+import { NoteCard, NotesSoFar, ReasonsDeck, YourDay } from "./surprises";
 
 const firstOf = (name: string) => name.split(" ")[0];
 
@@ -52,8 +53,8 @@ function namer(couple: Couple) {
  *
  * The birthday week's surprises follow the letter on the birthday page: the
  * day's moments, the reasons, and the morning notes folded at the bottom.
- * On Home (`onHome`) they are one quiet line under the greeting instead, so
- * Home stays the morning's welcome rather than the whole day at once.
+ * On Home (`onHome`) only the next one shows, in the hero, so Home stays the
+ * place to come back to rather than the whole day at once.
  *
  * The writer's preview starts with the opening, as the day will, and holds
  * everything they have planned, already past its time so it can be opened.
@@ -64,11 +65,14 @@ export function MineDay({
   couple,
   preview = false,
   onHome = false,
+  actions,
 }: {
   day: BirthdayDay;
   couple: Couple;
   preview?: boolean;
   onHome?: boolean;
+  /** Home's two icons, which sit on the photograph. */
+  actions?: ReactNode;
 }) {
   const memories = useMemories();
   const surprises = useBirthdaySurprises();
@@ -102,22 +106,16 @@ export function MineDay({
 
   return (
     <>
-      <BirthdayHero
-        kicker={weekdayDate(day.on)}
-        lead="Happy birthday,"
-        name={day.first_name}
-        sub={
-          day.turning
-            ? `${ageWords(day.turning)} today.`
-            : from
-              ? `${from} has been waiting for today.`
-              : "Today is yours."
-        }
+      <TodayHero
+        day={day}
+        from={from}
+        received={received}
+        timezone={couple.timezone}
+        onOpen={onOpen}
+        top={onHome}
+        actions={actions}
       />
       {preview ? <PreviewNote day={day} /> : null}
-      {onHome && from ? (
-        <NextSurpriseLine received={received} from={from} timezone={couple.timezone} />
-      ) : null}
 
       {day.letter && from ? (
         <BirthdaySection id="letter">
@@ -137,6 +135,12 @@ export function MineDay({
             Write it now
           </LinkButton>
         </BirthdaySection>
+      ) : null}
+
+      {onHome && received ? (
+        <LinkButton href={routes.birthday()} variant="secondary" className="mt-6">
+          See everything {from} planned
+        </LinkButton>
       ) : null}
 
       {!onHome && from ? (
@@ -320,6 +324,59 @@ export function PartnerDay({
   );
 }
 
+/**
+ * The writer's preview of the partner's Home in the days before: the gift,
+ * the count, and the next note they'll wake up to. Opened here only.
+ */
+export function WeekPreview({
+  day,
+  couple,
+  onPeek,
+}: {
+  day: BirthdayDay;
+  couple: Couple;
+  onPeek: () => void;
+}) {
+  const plan = useBirthdaySurprises().data?.for_partner;
+  const [read, setRead] = useState(false);
+  const from = firstOf(couple.me.display_name);
+  const notes = plan?.birthday === day.on ? plan.notes : [];
+  const note = notes.find((n) => isSealed(n, new Date())) ?? notes.at(-1);
+  return (
+    <>
+      <WeekHero
+        day={day}
+        days={Math.min(Math.max(day.days_until, 1), 7)}
+        greeting={`Good morning, ${day.first_name}`}
+        onPeek={onPeek}
+      />
+      {note ? (
+        <NoteCard
+          note={{ ...note, opened_at: read ? note.opens_at : null }}
+          from={from}
+          timezone={couple.timezone}
+          another={null}
+          onOpen={() => setRead(true)}
+        />
+      ) : plan?.writable ? (
+        <div className="pebble mt-6 flex flex-col items-start p-[22px]">
+          <h2 className="m-0 font-text text-section">No notes yet</h2>
+          <Para className="mt-1.5">
+            Write one for a morning and it waits here, sealed, for {day.first_name} to break open.
+          </Para>
+          <LinkButton href={routes.birthdayPlan} variant="secondary" className="mt-4">
+            Write a note
+          </LinkButton>
+        </div>
+      ) : null}
+      <p className="m-0 mt-6 text-support text-stone">
+        A preview of the top of {day.first_name}&rsquo;s Home in the days before. The rest of Home
+        follows underneath. Only you can see this, and nothing is sent.
+      </p>
+    </>
+  );
+}
+
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** "Friday 14 March · turning thirty", or just the date. */
@@ -404,12 +461,20 @@ export function NotToday({
             <PlanRow plan={plan} todayIso={coupleToday(couple)} className="mt-3" />
           ) : null}
           {partner.letter || partner.writable || plan?.birthday === partner.on ? (
-            <Link
-              href={routes.birthday({ preview: true })}
-              className="press mt-3 inline-flex h-11 items-center gap-1.5 text-[15px] font-semibold text-plum no-underline"
-            >
-              See what {partner.first_name} will see <Icon name="right" size={16} />
-            </Link>
+            <div className="mt-3 flex flex-col items-start">
+              <Link
+                href={routes.birthday({ preview: true })}
+                className="press inline-flex h-11 items-center gap-1.5 text-[15px] font-semibold text-plum no-underline"
+              >
+                See what {partner.first_name} will see <Icon name="right" size={16} />
+              </Link>
+              <Link
+                href={routes.birthday({ preview: "week" })}
+                className="press inline-flex h-11 items-center gap-1.5 text-[15px] font-semibold text-plum no-underline"
+              >
+                See the days before it <Icon name="right" size={16} />
+              </Link>
+            </div>
           ) : null}
         </BirthdaySection>
       ) : partnerFirst ? (

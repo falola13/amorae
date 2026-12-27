@@ -232,10 +232,6 @@ export function planCard(
   return { title: `Plan ${plan.first_name}’s birthday week`, sub: planSummary(plan) };
 }
 
-/** "3 days to your birthday", or "Tomorrow is your birthday". */
-export const daysToBirthday = (n: number) =>
-  n === 1 ? "Tomorrow is your birthday" : `${n} days to your birthday`;
-
 const notesOf = (r: SurprisesReceived) => byOpening(r.opened.filter((s) => s.kind === "note"));
 
 /** The morning notes that have opened for me, oldest first. */

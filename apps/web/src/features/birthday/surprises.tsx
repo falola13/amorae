@@ -1,22 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button, Sheet, cx } from "@/components/ui/kit";
 import { useReducedMotion } from "@/components/ui/motion";
 import type { SurpriseItem, SurprisesReceived } from "@/lib/api/types";
-import { dayName, weekdayDate } from "@/lib/dates";
-import { routes } from "@/lib/routes";
+import { weekdayDate } from "@/lib/dates";
 import {
   anotherNoteLine,
   clockLabel,
   dayTimeline,
-  daysToBirthday,
   firstLine,
   localParts,
-  nextMoment,
   noteForHome,
   openedNotes,
   openedReasons,
@@ -84,7 +80,7 @@ export function WaxSeal({ size = 44 }: { size?: number }) {
  * One surprise, opened for the first time: full screen, the seal breaks and
  * the words unfold. Reading it again later is quiet; this happens once.
  */
-function SurpriseReveal({
+export function SurpriseReveal({
   item,
   from,
   timezone,
@@ -126,12 +122,8 @@ function SurpriseReveal({
 }
 
 /**
- * Home, in the days before my birthday, once a morning's note has opened:
- * the note's photograph, then on paper below it how many days are left and
- * who it is from. Tapped, the note unfolds in a sheet and is marked read;
- * after that the card keeps its first line, quietly, and says when the next
- * one opens. Nothing at all before the first note: until then there is
- * nothing to know.
+ * Home, in the days before my birthday, once a morning's note has opened.
+ * Nothing at all before the first one: until then there is nothing to know.
  */
 export function NoteHomeCard({
   received,
@@ -142,49 +134,69 @@ export function NoteHomeCard({
   from: string;
   timezone: string;
 }) {
-  const [reading, setReading] = useState<SurpriseItem | null>(null);
-  const [revealing, setRevealing] = useState<SurpriseItem | null>(null);
   const open = useOpenSurprise();
   const now = new Date();
   const note = noteForHome(received, timezone, now);
-  if (!note || !received) return null;
-  const another = anotherNoteLine(received, timezone, now);
-  const read = note.opened_at !== null;
-  const on = localParts(note.opens_at, timezone).date;
-  const when = on === localParts(now.toISOString(), timezone).date ? "this" : dayName(on);
-
+  if (!note) return null;
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          if (read) {
-            setReading(note);
-            return;
-          }
-          setRevealing(note);
-          open.mutate(note.id);
-        }}
-        aria-label={`A note from ${from}. ${read ? "Read it again" : "Open it"}`}
-        className="press pebble mt-6 block w-full overflow-hidden p-0 text-left text-ink"
-      >
-        <div aria-hidden="true" className="note-art w-full" />
-        <div className="flex flex-col px-[22px] pb-5 pt-4">
-          <span className={KICKER}>{daysToBirthday(received.days_until)}</span>
-          <span className="mt-2 font-text text-section">A note from {from}</span>
-          {read ? (
-            <span className="mt-1.5 font-text text-[17px] italic leading-[1.5] text-stone">
+    <NoteCard
+      note={note}
+      from={from}
+      timezone={timezone}
+      another={anotherNoteLine(received, timezone, now)}
+      onOpen={(id) => open.mutate(id)}
+    />
+  );
+}
+
+/**
+ * One morning's note: sealed until its first tap, when the seal breaks full
+ * screen. After that it keeps its first line, quietly, to be read again in
+ * a sheet, and says when the next one opens.
+ */
+export function NoteCard({
+  note,
+  from,
+  timezone,
+  another,
+  onOpen,
+}: {
+  note: SurpriseItem;
+  from: string;
+  timezone: string;
+  another: string | null;
+  onOpen: (id: string) => void;
+}) {
+  const [reading, setReading] = useState<SurpriseItem | null>(null);
+  const [revealing, setRevealing] = useState<SurpriseItem | null>(null);
+  return (
+    <div className="mt-6">
+      {note.opened_at ? (
+        <button
+          type="button"
+          onClick={() => setReading(note)}
+          aria-label={`A note from ${from}. Read it again`}
+          className="press pebble flex w-full items-center gap-4 px-5 py-4 text-left text-ink"
+        >
+          <WaxSeal size={48} />
+          <span className="flex min-w-0 grow flex-col">
+            <span className="text-[16px] font-semibold">A note from {from}</span>
+            <span className="mt-0.5 font-text text-[17px] italic leading-[1.45] text-stone">
               {`“${firstLine(note.text)}”`}
             </span>
-          ) : (
-            <span className="mt-2 inline-flex items-center gap-2 text-[15px] font-semibold text-plum">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-plum" />
-              It opened {when} morning. Tap to read it.
-            </span>
-          )}
-          {read && another ? <span className="mt-3 text-support text-stone">{another}</span> : null}
-        </div>
-      </button>
+            {another ? <span className="mt-1.5 text-support text-stone">{another}</span> : null}
+          </span>
+        </button>
+      ) : (
+        <SealedLetter
+          title={`A note from ${from}`}
+          note="Tap to break the seal"
+          onOpen={() => {
+            setRevealing(note);
+            onOpen(note.id);
+          }}
+        />
+      )}
       <NoteSheet note={reading} from={from} timezone={timezone} onClose={() => setReading(null)} />
       {revealing ? (
         <SurpriseReveal
@@ -194,7 +206,7 @@ export function NoteHomeCard({
           onClose={() => setRevealing(null)}
         />
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -230,39 +242,6 @@ function NoteSheet({
         </>
       ) : null}
     </Sheet>
-  );
-}
-
-/**
- * Home, on my birthday: one quiet line under the greeting about the day's
- * moments. Something opened and unread first; otherwise when the next opens.
- */
-export function NextSurpriseLine({
-  received,
-  from,
-  timezone,
-}: {
-  received: SurprisesReceived | null | undefined;
-  from: string;
-  timezone: string;
-}) {
-  const unread = dayTimeline(received).some((e) => e.open && !e.item.opened_at);
-  const next = nextMoment(received, new Date());
-  const line = unread
-    ? `Something from ${from} has opened.`
-    : next
-      ? `Next surprise at ${clockLabel(next.opens_at, timezone)}.`
-      : null;
-  if (!line) return null;
-  return (
-    <Link
-      href={`${routes.birthday()}#your-day`}
-      className="press mt-6 inline-flex min-h-11 items-center gap-2 font-text text-[18px] italic text-stone no-underline"
-    >
-      {unread ? <span aria-hidden="true" className="h-2 w-2 rounded-full bg-plum" /> : null}
-      {line}
-      <Icon name="right" size={16} />
-    </Link>
   );
 }
 
@@ -354,7 +333,7 @@ export function YourDay({
 }
 
 /** "Opens in 2 h 14 min", kept true while it is on screen. */
-function Countdown({ opensAt }: { opensAt: string }) {
+export function Countdown({ opensAt }: { opensAt: string }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 15_000);

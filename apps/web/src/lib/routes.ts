@@ -65,8 +65,9 @@ export const routes = {
   // The anniversary's own page; `preview` shows the day itself ahead of time.
   ourDay: (opts: { preview?: boolean } = {}) => `/together/our-day${q({ preview: opts.preview })}`,
   ourDayLetter: "/together/our-day/letter",
-  // A birthday's own page; `preview` shows the writer what the birthday person will see.
-  birthday: (opts: { preview?: boolean } = {}) =>
+  // A birthday's own page; `preview` shows the writer what the birthday person will see,
+  // on the day or (`"week"`) in the days before.
+  birthday: (opts: { preview?: boolean | "week" } = {}) =>
     `/together/birthday${q({ preview: opts.preview })}`,
   birthdayLetter: "/together/birthday/letter",
   // The writer's notes, moments and reasons for the partner's birthday week.

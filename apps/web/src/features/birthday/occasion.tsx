@@ -14,6 +14,7 @@ import { weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { ageWords, birthdayToday, giftLine, markOpeningSeen, openingSeen } from "./derive";
 import { Film, SealReveal, Stage, STAGE_PRIMARY, STAGE_TEXT } from "./film";
+import { BigName } from "./hero";
 import { useBirthday, useBirthdaySurprises } from "./hooks";
 
 /**
@@ -223,31 +224,6 @@ export function BirthdayOpening({
           ) : null}
         </Stage>
       )}
-    </>
-  );
-}
-
-/** Their name, as large as it will go on one line, a letter at a time. */
-function BigName({ name }: { name: string }) {
-  const letters = Array.from(name);
-  return (
-    <>
-      <span className="sr-only">{name}</span>
-      <span
-        aria-hidden="true"
-        className="mt-1 block whitespace-nowrap leading-[1.05] tracking-[-0.03em]"
-        style={{ fontSize: `min(${Math.round(135 / Math.max(letters.length, 4))}vw, 132px)` }}
-      >
-        {letters.map((c, i) => (
-          <span
-            key={i}
-            className="inline-block animate-letter whitespace-pre"
-            style={{ animationDelay: `${0.25 + i * 0.09}s` }}
-          >
-            {c}
-          </span>
-        ))}
-      </span>
     </>
   );
 }

@@ -43,39 +43,44 @@ export function BirthdayHome({
   weekPrompt: ReactNode;
   unread: number;
 }) {
+  // A tab root has no back button: only the two icons, on paper chips so they
+  // read over the photograph.
+  const icons = (
+    <div data-over-photo className="-mr-2 flex items-center justify-end gap-2 pt-1.5">
+      <Link
+        href={routes.inbox}
+        aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+        className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink"
+      >
+        <Icon name="bell" size={22} />
+        {unread > 0 ? (
+          <span
+            aria-hidden="true"
+            className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-plum"
+          />
+        ) : null}
+      </Link>
+      <Link
+        href={routes.eventNew({ on: todayIso })}
+        aria-label="Add a plan for today"
+        className="press flex h-11 w-11 items-center justify-center rounded-full text-ink"
+      >
+        <Icon name="plus" size={24} />
+      </Link>
+    </div>
+  );
   return (
     <>
-      <BirthdayArt />
+      {/* My own day brings its photograph with it (TodayHero). */}
+      {whose === "mine" ? null : <BirthdayArt />}
       <Main className="pb-8">
-        {/* A tab root has no back button: only the two icons, on paper chips
-            so they read over the candle and the ribbon. */}
-        <div data-over-photo className="-mr-2 flex items-center justify-end gap-2 pt-1.5">
-          <Link
-            href={routes.inbox}
-            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-            className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink"
-          >
-            <Icon name="bell" size={22} />
-            {unread > 0 ? (
-              <span
-                aria-hidden="true"
-                className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-plum"
-              />
-            ) : null}
-          </Link>
-          <Link
-            href={routes.eventNew({ on: todayIso })}
-            aria-label="Add a plan for today"
-            className="press flex h-11 w-11 items-center justify-center rounded-full text-ink"
-          >
-            <Icon name="plus" size={24} />
-          </Link>
-        </div>
-
         {whose === "mine" ? (
-          <MineDay day={day} couple={couple} onHome />
+          <MineDay day={day} couple={couple} onHome actions={icons} />
         ) : (
-          <PartnerDay day={day} couple={couple} compact />
+          <>
+            {icons}
+            <PartnerDay day={day} couple={couple} compact />
+          </>
         )}
 
         {couple.partner ? (

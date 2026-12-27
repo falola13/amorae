@@ -1,13 +1,13 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 
 import { Main } from "@/components/layout/screen";
 import { LoadProblem, Skeleton, TopBar } from "@/components/ui/kit";
 import { useOccasionTheme } from "@/features/anniversary/occasion";
 import { BirthdayArt } from "@/features/birthday/art";
-import { MineDay, NotToday, PartnerDay } from "@/features/birthday/day";
+import { MineDay, NotToday, PartnerDay, WeekPreview } from "@/features/birthday/day";
 import { birthdayToday, previewOf } from "@/features/birthday/derive";
 import { useBirthday } from "@/features/birthday/hooks";
 import { useCouple } from "@/features/couple/hooks";
@@ -28,21 +28,27 @@ export default function BirthdayPage() {
  *
  * ?preview=1 is for the writer: exactly what the birthday person will see
  * that morning, built from my side of the data (my own letter shown open),
- * with nothing sent and nothing remembered as seen.
+ * with nothing sent and nothing remembered as seen. ?preview=week is the
+ * same for the days before.
  */
 function Birthday() {
-  const preview = useSearchParams().get("preview") === "1";
+  const asked = useSearchParams().get("preview");
+  const preview = asked === "1" || asked === "week";
+  const [peeks, setPeeks] = useState(0);
   const birthdays = useBirthday();
   const couple = useCouple();
   const b = birthdays.data;
   const whose = birthdayToday(b);
   // Only a preview of a day still to come; on the day itself it is the day.
   const previewing = preview && !whose && b?.partner ? b.partner : null;
+  const week = previewing !== null && asked === "week";
+  // The day brings its own photograph, by candlelight (TodayHero).
+  const night = (previewing !== null && !week) || whose === "mine";
   useOccasionTheme(whose !== null || previewing !== null, "birthday");
 
   return (
     <>
-      <BirthdayArt />
+      {night ? null : <BirthdayArt peeks={peeks} />}
       <TopBar backHref={routes.home} back="Home" />
       <Main className="pb-16">
         {birthdays.isPending || !couple.data ? (
@@ -59,6 +65,12 @@ function Birthday() {
               onRetry={() => void birthdays.refetch()}
             />
           </div>
+        ) : previewing && week ? (
+          <WeekPreview
+            day={previewing}
+            couple={couple.data}
+            onPeek={() => setPeeks((n) => n + 1)}
+          />
         ) : previewing ? (
           <MineDay day={previewOf(previewing)} couple={couple.data} preview />
         ) : whose === "mine" && b.mine ? (

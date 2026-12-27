@@ -21,6 +21,8 @@ import { readableMessage } from "@/lib/query/client";
 import { whenLabel, yearsWord } from "@/features/anniversary/derive";
 import { useAnniversary } from "@/features/anniversary/hooks";
 import { birthdayToday, letterCard, localParts } from "@/features/birthday/derive";
+import { BirthdayArt } from "@/features/birthday/art";
+import { WeekHero } from "@/features/birthday/hero";
 import { useBirthday, useBirthdaySurprises } from "@/features/birthday/hooks";
 import { PlanRow } from "@/features/birthday/plan";
 import { LetterAhead } from "@/features/birthday/sections";
@@ -108,6 +110,8 @@ export function HomeScreen() {
   const [askToken, setAskToken] = useState(0);
   // Persists (no auto-dismiss) since it flags a photo that still needs re-uploading.
   const [photoFailed, setPhotoFailed] = useState(false);
+  // How often the wrapped gift has been tried, in my birthday week.
+  const [peeks, setPeeks] = useState(0);
   const unread = inbox.data?.unread ?? 0;
   const now = today();
   const todayIso = iso(now);
@@ -117,7 +121,10 @@ export function HomeScreen() {
   // Renders only once couple has loaded; other sources can fail independently.
   const coupleData = couple.data;
   const w = week.data;
-  if (!coupleData || (!w && week.fetchStatus === "fetching")) {
+  // A birthday changes the whole screen, so wait for its first answer rather than
+  // show the ordinary Home and swap it. A failed try stops the wait.
+  const birthdayPending = birthdays.isLoading && birthdays.failureCount === 0;
+  if (!coupleData || (!w && week.fetchStatus === "fetching") || birthdayPending) {
     return (
       <Main>
         <div className="pt-4">
@@ -190,6 +197,10 @@ export function HomeScreen() {
   // reaches the birthday person once it has opened (both decided by the server).
   const plan = alone ? null : surprises.data?.for_partner;
   const received = alone ? null : surprises.data?.for_me;
+  // The week before mine: the wrapped gift and the count lead Home, and the
+  // season's snow and countdown wait. One occasion at a time.
+  const mine = birthdays.data?.mine;
+  const myWeek = !alone && mine && mine.days_until >= 1 && mine.days_until <= 7 ? mine : null;
   const coupleToday = localParts(now.toISOString(), coupleData.timezone).date;
 
   const challengeRows = homeChallengeRows(challenges.data);
@@ -266,146 +277,166 @@ export function HomeScreen() {
     ) : null;
 
   return (
-    <Main>
-      {/* The header: masthead and, in season, the countdown, with the snow
+    <>
+      {myWeek ? <BirthdayArt peeks={peeks} /> : null}
+      <Main>
+        {/* The header: masthead and, in season, the countdown, with the snow
           falling behind them from the very top of the screen. */}
-      <div className="relative">
-        {snowing ? (
-          <Snowfall className="absolute -inset-x-6 bottom-0 top-[calc(-8px-var(--safe-top))] md:-inset-x-8" />
-        ) : null}
-        <div className="relative flex items-start justify-between pt-1.5">
-          <div>
-            <Micro>{weekdayDate(todayIso)}</Micro>
-            {/* The masthead: a tab root has no back button, so the display title leads. */}
-            <h1 className="m-0 mt-3 font-text text-display">
-              <span className="font-light italic text-stone">{greeting(now)},</span>
-              <br />
-              {alone ? me.display_name : `${me.display_name} & ${partner}`}
-            </h1>
-          </div>
-          <div data-over-art className="-mr-2 flex items-center gap-1">
-            <Link
-              href={routes.inbox}
-              aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-              className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink"
+        <div className="relative">
+          {snowing && !myWeek ? (
+            <Snowfall className="absolute -inset-x-6 bottom-0 top-[calc(-8px-var(--safe-top))] md:-inset-x-8" />
+          ) : null}
+          <div className="relative flex items-start justify-between pt-1.5">
+            {myWeek ? null : (
+              <div>
+                <Micro>{weekdayDate(todayIso)}</Micro>
+                {/* The masthead: a tab root has no back button, so the display title leads. */}
+                <h1 className="m-0 mt-3 font-text text-display">
+                  <span className="font-light italic text-stone">{greeting(now)},</span>
+                  <br />
+                  {alone ? me.display_name : `${me.display_name} & ${partner}`}
+                </h1>
+              </div>
+            )}
+            <div
+              data-over-art={myWeek ? undefined : true}
+              data-over-photo={myWeek ? true : undefined}
+              className={cx("-mr-2 flex items-center", myWeek ? "ml-auto gap-2" : "gap-1")}
             >
-              <Icon name="bell" size={22} />
-              {unread > 0 ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-plum"
-                />
-              ) : null}
-            </Link>
-            <HomeAdd
-              first={partner.split(" ")[0]}
-              canAsk={!alone && Boolean(requests.data) && !requests.data?.mine?.prayed_at}
-              onAsk={() => setAskToken((n) => n + 1)}
-              onPhotoFailed={() => setPhotoFailed(true)}
-            />
+              <Link
+                href={routes.inbox}
+                aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+                className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink"
+              >
+                <Icon name="bell" size={22} />
+                {unread > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-plum"
+                  />
+                ) : null}
+              </Link>
+              <HomeAdd
+                first={partner.split(" ")[0]}
+                canAsk={!alone && Boolean(requests.data) && !requests.data?.mine?.prayed_at}
+                onAsk={() => setAskToken((n) => n + 1)}
+                onPhotoFailed={() => setPhotoFailed(true)}
+              />
+            </div>
           </div>
+          {myWeek ? (
+            <WeekHero
+              day={myWeek}
+              days={myWeek.days_until}
+              greeting={`${greeting(now)}, ${me.display_name.split(" ")[0]}`}
+              onPeek={() => setPeeks((n) => n + 1)}
+            />
+          ) : null}
+          {/* When something is waiting on you, say so before anything else: one notice, the most important. */}
+          {alone ? null : <HomeNotice partner={partner} meId={me.id} />}
+          {season && !myWeek ? <SeasonCountdown season={season} /> : null}
         </div>
-        {/* When something is waiting on you, say so before anything else: one notice, the most important. */}
-        {alone ? null : <HomeNotice partner={partner} meId={me.id} />}
-        {season ? <SeasonCountdown season={season} /> : null}
-      </div>
-      {/* This morning's birthday note, when one has opened for me: first, but a card, not the screen. */}
-      {received ? (
-        <NoteHomeCard
-          received={received}
-          from={partner.split(" ")[0]}
-          timezone={coupleData.timezone}
-        />
-      ) : null}
-      {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
-      {alone ? null : <HomeIdea partner={partner} />}
+        {/* This morning's birthday note, when one has opened for me: first, but a card, not the screen. */}
+        {received ? (
+          <NoteHomeCard
+            received={received}
+            from={partner.split(" ")[0]}
+            timezone={coupleData.timezone}
+          />
+        ) : null}
+        {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
+        {alone ? null : <HomeIdea partner={partner} />}
 
-      {photoFailed ? (
-        <div className="mt-3 flex flex-col gap-1.5">
-          <Alert message="The moment was saved, but the photo didn’t upload." />
-          <button
-            type="button"
-            onClick={() => setPhotoFailed(false)}
-            className="press self-start px-1 text-[15px] font-semibold text-plum"
-          >
-            Got it
-          </button>
-        </div>
-      ) : null}
+        {photoFailed ? (
+          <div className="mt-3 flex flex-col gap-1.5">
+            <Alert message="The moment was saved, but the photo didn’t upload." />
+            <button
+              type="button"
+              onClick={() => setPhotoFailed(false)}
+              className="press self-start px-1 text-[15px] font-semibold text-plum"
+            >
+              Got it
+            </button>
+          </div>
+        ) : null}
 
-      {/* Thought of you, and thinking of them, together under the masthead. */}
-      {coupleData.partner ? (
-        <Nudge partner={partner} received={nudgesToday(inbox.data?.items ?? [], todayIso)} />
-      ) : null}
+        {/* Thought of you, and thinking of them, together under the masthead. */}
+        {coupleData.partner ? (
+          <Nudge partner={partner} received={nudgesToday(inbox.data?.items ?? [], todayIso)} />
+        ) : null}
 
-      {!alone ? (
-        <AnsweredNow
-          items={answeredToday(answered.data ?? [], todayIso)}
+        {!alone ? (
+          <AnsweredNow
+            items={answeredToday(answered.data ?? [], todayIso)}
+            meId={me.id}
+            meName={me.display_name}
+            partner={partner}
+          />
+        ) : null}
+
+        <Celebrations
+          // My own countdown is the top of the screen in my week.
+          milestones={(milestones.data ?? []).filter(
+            (m) => !(myWeek && m.source === "birthday" && m.about === me.id),
+          )}
           meId={me.id}
-          meName={me.display_name}
           partner={partner}
+          todayIso={todayIso}
+          anniversary={anniversary.data}
+          writerBirthday={writerBirthday}
         />
-      ) : null}
+        {anniversary.data && !alone ? (
+          <AnniversaryAhead a={anniversary.data} partner={partner} />
+        ) : null}
+        {writerBirthday && letterCard(writerBirthday) ? (
+          <LetterAhead partner={writerBirthday} className="mt-4" />
+        ) : null}
+        {writerBirthday && plan?.birthday === writerBirthday.on ? (
+          <PlanRow plan={plan} todayIso={coupleToday} className="mt-3" />
+        ) : null}
 
-      <Celebrations
-        milestones={milestones.data ?? []}
-        meId={me.id}
-        partner={partner}
-        todayIso={todayIso}
-        anniversary={anniversary.data}
-        writerBirthday={writerBirthday}
-      />
-      {anniversary.data && !alone ? (
-        <AnniversaryAhead a={anniversary.data} partner={partner} />
-      ) : null}
-      {writerBirthday && letterCard(writerBirthday) ? (
-        <LetterAhead partner={writerBirthday} className="mt-4" />
-      ) : null}
-      {writerBirthday && plan?.birthday === writerBirthday.on ? (
-        <PlanRow plan={plan} todayIso={coupleToday} className="mt-3" />
-      ) : null}
-
-      {alone ? (
-        <>
-          {/* The one raised leaf: the thing someone is waiting on. */}
-          <div className="pebble mt-8 flex flex-col items-start p-[22px]">
-            <Micro>Just you, so far</Micro>
-            <h2 className="m-0 mt-2 font-text text-section">Amorae is for two.</h2>
-            <Para className="mt-1.5">
-              The week&rsquo;s prayers, the plans, the things you keep &mdash; none of it starts
-              until {partner} is here too.
-            </Para>
-            <LinkButton href={routes.invite} className="mt-4">
-              Invite them
-            </LinkButton>
-          </div>
-          {comingUp}
-        </>
-      ) : (
-        <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
-          <div className="flex flex-col">
-            <TodaysPrayer
-              couple={coupleData}
-              season={season}
-              week={w}
-              reminder={prefs.data ? reminder : null}
-              askToken={askToken}
-              weekPrompt={(raised) =>
-                w && w.status !== "published" ? (
-                  <WeekPrompt week={w} meId={me.id} partner={partner} raised={raised} />
-                ) : null
-              }
-            />
-            <QuestionCard partner={partner} />
-            <OnThisDay todayIso={todayIso} />
-          </div>
-          <div className="flex flex-col">
-            {alsoToday}
+        {alone ? (
+          <>
+            {/* The one raised leaf: the thing someone is waiting on. */}
+            <div className="pebble mt-8 flex flex-col items-start p-[22px]">
+              <Micro>Just you, so far</Micro>
+              <h2 className="m-0 mt-2 font-text text-section">Amorae is for two.</h2>
+              <Para className="mt-1.5">
+                The week&rsquo;s prayers, the plans, the things you keep &mdash; none of it starts
+                until {partner} is here too.
+              </Para>
+              <LinkButton href={routes.invite} className="mt-4">
+                Invite them
+              </LinkButton>
+            </div>
             {comingUp}
+          </>
+        ) : (
+          <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
+            <div className="flex flex-col">
+              <TodaysPrayer
+                couple={coupleData}
+                season={season}
+                week={w}
+                reminder={prefs.data ? reminder : null}
+                askToken={askToken}
+                weekPrompt={(raised) =>
+                  w && w.status !== "published" ? (
+                    <WeekPrompt week={w} meId={me.id} partner={partner} raised={raised} />
+                  ) : null
+                }
+              />
+              <QuestionCard partner={partner} />
+              <OnThisDay todayIso={todayIso} />
+            </div>
+            <div className="flex flex-col">
+              {alsoToday}
+              {comingUp}
+            </div>
           </div>
-        </div>
-      )}
-    </Main>
+        )}
+      </Main>
+    </>
   );
 }
 
