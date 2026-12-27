@@ -256,11 +256,14 @@ export function YourDay({
   from,
   timezone,
   onOpen,
+  past = false,
 }: {
   received: SurprisesReceived | null | undefined;
   from: string;
   timezone: string;
   onOpen: (id: string) => void;
+  /** A birthday gone by, looked back on. */
+  past?: boolean;
 }) {
   const [revealing, setRevealing] = useState<SurpriseItem | null>(null);
   const entries = dayTimeline(received);
@@ -270,14 +273,16 @@ export function YourDay({
   return (
     <BirthdaySection id="your-day">
       <SectionHeading
-        kicker="Today"
+        kicker={past ? "On the day" : "Today"}
         sub={
-          sealedLeft > 0
-            ? `${from} planned these. Each one opens at its time.`
-            : `${from} planned these for you.`
+          past
+            ? "Hour by hour, as it opened."
+            : sealedLeft > 0
+              ? `${from} planned these. Each one opens at its time.`
+              : `${from} planned these for you.`
         }
       >
-        Your day
+        {past ? "How it went" : "Your day"}
       </SectionHeading>
       <ol className="m-0 flex list-none flex-col border-l border-line p-0">
         {entries.map((e) => {
@@ -513,12 +518,15 @@ export function NotesSoFar({
   timezone,
   onOpen,
   collapsed = false,
+  past = false,
 }: {
   received: SurprisesReceived | null | undefined;
   from: string;
   timezone: string;
   onOpen: (id: string) => void;
   collapsed?: boolean;
+  /** A birthday gone by, looked back on. */
+  past?: boolean;
 }) {
   const [revealing, setRevealing] = useState<SurpriseItem | null>(null);
   const notes = openedNotes(received);
@@ -559,7 +567,10 @@ export function NotesSoFar({
   if (!collapsed) {
     return (
       <BirthdaySection id="notes">
-        <SectionHeading kicker="Notes so far" sub="One each morning, the week before.">
+        <SectionHeading
+          kicker={past ? "Before the day" : "Notes so far"}
+          sub="One each morning, the week before."
+        >
           {title}
         </SectionHeading>
         {list}

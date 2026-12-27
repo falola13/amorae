@@ -9,10 +9,17 @@ import { useAnniversary } from "@/features/anniversary/hooks";
 import { useOccasionTheme } from "@/features/anniversary/occasion";
 import { LetterPaper } from "@/features/anniversary/sections";
 import { useCouple } from "@/features/couple/hooks";
-import type { BirthdayDay, BirthdayPhoto, SurprisesReceived } from "@/lib/api/types";
+import type { BirthdayDay, SurprisesReceived } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
-import { ageWords, birthdayToday, giftLine, markOpeningSeen, openingSeen } from "./derive";
+import {
+  ageWords,
+  birthdayToday,
+  giftLine,
+  markOpeningSeen,
+  openingSeen,
+  scoreFor,
+} from "./derive";
 import { Film, SealReveal, Stage, STAGE_PRIMARY, STAGE_TEXT } from "./film";
 import { BigName } from "./hero";
 import { useBirthday, useBirthdaySurprises } from "./hooks";
@@ -71,21 +78,22 @@ const NAME_BEAT = 4200;
  * It waits for the tap because a browser only allows sound after one, and
  * because a present someone opens is better than one that opens itself.
  *
- * `from` is the partner's first name. In the writer's preview `preview`
- * keeps "Open your day" from leaving the preview for the real page.
+ * `from` is the partner's first name. `stay` is for playing it from the page
+ * it belongs to (the writer's preview, or a birthday gone by): "Open your day"
+ * then closes it rather than going anywhere.
  */
 export function BirthdayOpening({
   day,
   from,
   received,
   onClose,
-  preview = false,
+  stay = false,
 }: {
   day: BirthdayDay;
   from: string | null;
   received: SurprisesReceived | null;
   onClose: () => void;
-  preview?: boolean;
+  stay?: boolean;
 }) {
   const router = useRouter();
   const score = useRef<HTMLAudioElement>(null);
@@ -94,8 +102,9 @@ export function BirthdayOpening({
   );
   const photos = received?.photos ?? [];
   const arrived = useArrived(photos);
-  // The ones that made it in time, fixed as they start so the pile never reshuffles.
-  const [prints, setPrints] = useState<BirthdayPhoto[]>([]);
+  // Settled by the tap that starts it: a new address would stop the music.
+  const [music, setMusic] = useState(() => scoreFor(photos.length));
+  if (stage === "sealed" && music !== scoreFor(photos.length)) setMusic(scoreFor(photos.length));
   const [muted, setMuted] = useState(false);
   const letter = day.letter;
 
@@ -124,14 +133,11 @@ export function BirthdayOpening({
   };
   const openDay = () => {
     onClose();
-    if (!preview) router.push(routes.birthday());
+    if (!stay) router.push(routes.birthday());
   };
 
   const afterFilm = () => setStage((s) => (s !== "film" ? s : photos.length ? "name" : "words"));
-  const showPrints = () => {
-    setPrints(arrived);
-    setStage(arrived.length ? "prints" : "words");
-  };
+  const showPrints = () => setStage(arrived.length ? "prints" : "words");
   const showPrintsNow = useRef(showPrints);
   useEffect(() => {
     showPrintsNow.current = showPrints;
@@ -148,7 +154,7 @@ export function BirthdayOpening({
   const gifts = giftLine(from, letter !== null, received);
   return (
     <>
-      <audio ref={score} src="/occasion/score.mp3" preload="auto" muted={muted} />
+      <audio ref={score} src={music} preload="auto" muted={muted} />
       {stage === "letter" && letter ? (
         <SealReveal
           label={`A letter from ${from ?? "your partner"}`}
@@ -175,7 +181,9 @@ export function BirthdayOpening({
               stage === "prints" ? "opacity-60" : "opacity-0",
             )}
           />
-          {stage === "prints" ? <Prints photos={prints} onDone={endPrints} /> : null}
+          {stage === "prints" ? (
+            <Prints photos={arrived} of={photos.length} onDone={endPrints} />
+          ) : null}
 
           {stage !== "sealed" ? (
             <button
@@ -219,7 +227,7 @@ export function BirthdayOpening({
                   <span className="block animate-fade text-[30px] font-light italic leading-[1.15] md:text-[36px]">
                     Happy birthday,
                   </span>
-                  <BigName name={day.first_name} still={prints.length > 0} />
+                  <BigName name={day.first_name} still={words && arrived.length > 0} />
                 </h1>
                 <div className={cx("max-w-[420px]", !words && "hidden")}>
                   <p className="m-0 mt-5 animate-occasion-3 font-text text-[20px] leading-[1.45]">

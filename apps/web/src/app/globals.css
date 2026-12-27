@@ -860,6 +860,31 @@
     translate: 50% 0;
   }
 }
+/* Prints in a row lie a little crooked, each straightening and coming forward
+   as it reaches the middle. Tied to the scroll itself, so it follows the
+   thumb; a browser that can't leaves them lying as they are. */
+.print-row .print {
+  rotate: var(--tilt);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(inline)) {
+    .print-row .print {
+      animation: print-pass linear both;
+      animation-timeline: view(inline);
+    }
+    @keyframes print-pass {
+      0%,
+      100% {
+        rotate: calc(var(--tilt) * 2.4);
+        scale: 0.9;
+      }
+      50% {
+        rotate: 0deg;
+        scale: 1;
+      }
+    }
+  }
+}
 /* One photograph to a screen: where the birthday's is, Christmas's is not
    (the day can fall in Christmastide). */
 [data-screen]:has(.occasion-art) .season-art,

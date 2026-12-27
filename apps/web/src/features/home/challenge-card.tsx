@@ -41,8 +41,13 @@ export function HomeChallengeCard({
         // A section of the page with ruled items, not a second card: Home keeps
         // at most one raised leaf.
         <section
+          id="today-challenges"
           aria-label="Today’s challenges"
-          className={embedded ? "mt-3 flex flex-col" : "mt-8 flex flex-col gap-1"}
+          className={
+            embedded
+              ? "mt-3 flex scroll-mt-24 flex-col rounded-[14px]"
+              : "mt-8 flex scroll-mt-24 flex-col gap-1 rounded-[14px]"
+          }
         >
           {embedded ? null : (
             <h2 className="m-0 font-text text-section italic text-ink">Today’s challenges</h2>

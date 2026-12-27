@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/falola13/amorae/apps/api/internal/modules/anniversary"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
 	"github.com/falola13/amorae/apps/api/internal/platform/photos"
 )
@@ -17,12 +18,16 @@ import (
 // opening, and the wish the birthday person makes to close it.
 
 const (
-	// MaxPhotos is as many as the opening has music for.
-	MaxPhotos = 8
+	// MaxPhotos is as many as the opening has music for (score-long.m4a
+	// in apps/web/public/occasion).
+	MaxPhotos = 24
 	// photoWidth is ample for a print on a phone, and quick to arrive.
 	photoWidth = 1200
 
 	maxWishRunes = 600
+	// wishGrace is how far past midnight the day still counts for a wish: a
+	// candle lit at five to twelve goes out, and is written about, after it.
+	wishGrace = 3 * time.Hour
 )
 
 var (
@@ -157,8 +162,9 @@ func (s *Service) photosBy(ctx context.Context, h household, authorID uuid.UUID,
 	return out, nil
 }
 
-// MakeWish keeps the wish for today's birthday. The first stands: the candle
-// is out, so a second try gets the first back.
+// MakeWish keeps the wish for today's birthday. The candle goes out before
+// anything is written, so a wish may be made without words and given them
+// later that night. Once it has them they stand: a second try gets them back.
 func (s *Service) MakeWish(ctx context.Context, userID uuid.UUID, text string) (Wish, error) {
 	text = strings.TrimSpace(text)
 	if utf8.RuneCountInString(text) > maxWishRunes {
@@ -173,7 +179,11 @@ func (s *Service) MakeWish(ctx context.Context, userID uuid.UUID, text string) (
 	if h.me == nil {
 		return Wish{}, errNotToday
 	}
-	o, ok := Next(*h.me, h.today)
+	today := anniversary.LocalToday(s.now().Add(-wishGrace), h.zone.String())
+	o, ok := Next(*h.me, today)
+	if !ok || o.DaysUntil != 0 {
+		o, ok = Next(*h.me, h.today)
+	}
 	if !ok || o.DaysUntil != 0 {
 		return Wish{}, errNotToday
 	}

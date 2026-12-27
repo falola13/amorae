@@ -3,6 +3,7 @@ import type {
   BirthdayDay,
   Birthdays,
   BirthdaySurprises,
+  KeptBirthday,
   SealedSurprise,
   SurpriseItem,
   SurprisePlan,
@@ -190,6 +191,18 @@ export function noteRows(plan: SurprisePlan, timezone: string, now: Date): NoteR
     });
   }
   return rows;
+}
+
+/** One morning of the week before: whether its note is written, or null when it can't hold one. */
+export function noteOn(
+  plan: SurprisePlan,
+  on: string,
+  timezone: string,
+): { written: boolean } | null {
+  if (plan.note_dates.includes(on)) return { written: false };
+  return plan.notes.some((n) => localParts(n.opens_at, timezone).date === on)
+    ? { written: true }
+    : null;
 }
 
 /** The day's moments in the order they open. */
@@ -392,9 +405,61 @@ export function previewReceived(plan: SurprisePlan, read: ReadonlySet<string>): 
   };
 }
 
+/** The most photographs an opening holds; the API's limit too. */
+export const PHOTOS_MAX = 24;
+/** As many as the first score has time for. Past it the longer one plays. */
+const SHORT_SCORE = 8;
+
+/** The opening's music, long enough for its photographs. */
+export const scoreFor = (photos: number) =>
+  photos > SHORT_SCORE ? "/occasion/score-long.m4a" : "/occasion/score.mp3";
+
 /** Each print's time on the table, in ms: together they fill the music between
  *  the name and the letter, but none goes by too fast to see, or lingers. */
-export const printTime = (n: number) => Math.min(4200, Math.max(3000, 24_000 / Math.max(n, 1)));
+export const printTime = (n: number) =>
+  n > SHORT_SCORE
+    ? Math.min(3000, 60_000 / n)
+    : Math.min(4200, Math.max(3000, 24_000 / Math.max(n, 1)));
+
+/* ---------- A birthday gone by ---------- */
+
+/** The day as it was, for the screens that show one being lived. */
+export function keptDay(k: KeptBirthday, person: { id: string; first: string }): BirthdayDay {
+  return {
+    person_id: person.id,
+    first_name: person.first,
+    on: k.birthday,
+    days_until: 0,
+    turning: k.turning,
+    writable: false,
+    writable_from: k.birthday,
+    letter: k.letter,
+    letter_sealed: false,
+    past: [],
+    year: null,
+  };
+}
+
+/**
+ * What that day held, all of it open. Anything the birthday person never got
+ * to is still under its seal for them; the one who wrote it (`given`) already
+ * knows what it says.
+ */
+export function keptReceived(k: KeptBirthday, given: boolean): SurprisesReceived {
+  return {
+    birthday: k.birthday,
+    days_until: 0,
+    opened: given
+      ? k.opened.map((s) => ({ ...s, opened_at: s.opened_at ?? s.opens_at }))
+      : k.opened,
+    upcoming: [],
+    photos: k.photos,
+  };
+}
+
+/** Whether their birthday was in the last week, going by the next one. */
+export const justHad = (day: BirthdayDay | null | undefined) =>
+  Boolean(day && day.days_until >= 358);
 
 /** From when the candle can be blown out, on the couple's clock. */
 const EVENING = "18:00";

@@ -26,6 +26,10 @@ export const useBirthdaySurprises = () =>
     refetchInterval: (q) => nextRefetchIn(q.state.data, Date.now()),
   });
 
+/** Birthdays gone by, to open again. */
+export const useKeptBirthdays = (enabled = true) =>
+  useQuery({ queryKey: keys.birthdaysKept, queryFn: api.kept, enabled });
+
 export const useAddSurprise = () => useWrite(w.addSurprise);
 export const useChangeSurprise = () => useWrite(w.changeSurprise);
 export const useRemoveSurprise = () => useWrite(w.removeSurprise);

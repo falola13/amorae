@@ -14,9 +14,10 @@ import type { BirthdayDay, Couple } from "@/lib/api/types";
 import { longDate, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { CheerButton } from "./cheer";
-import { ageWords, isSealed, localParts, previewReceived } from "./derive";
+import { ageWords, isSealed, justHad, localParts, previewReceived } from "./derive";
 import { CandleEnd } from "./candle";
-import { useBirthdaySurprises, useMakeWish, useOpenSurprise } from "./hooks";
+import { useBirthdaySurprises, useKeptBirthdays, useMakeWish, useOpenSurprise } from "./hooks";
+import { KeptBirthdayList, TheTwoOfYou } from "./kept";
 import { TodayHero, WeekHero } from "./hero";
 import { BirthdayOpening } from "./occasion";
 import { BirthdayAhead } from "./ahead";
@@ -121,6 +122,7 @@ export function MineDay({
           if (!preview) wish.mutate(text);
         }}
         wishFailed={wish.isError}
+        onReplay={() => setReplay(true)}
         top={onHome}
         actions={actions}
       />
@@ -154,6 +156,7 @@ export function MineDay({
 
       {!onHome && from ? (
         <>
+          <TheTwoOfYou photos={received?.photos ?? []} />
           <YourDay received={received} from={from} timezone={couple.timezone} onOpen={onOpen} />
           <ReasonsDeck received={received} from={from} onOpen={onOpen} />
         </>
@@ -211,9 +214,6 @@ export function MineDay({
         <Button icon="image" variant="secondary" onClick={() => setKeeping(true)}>
           Keep a memory of today
         </Button>
-        <Button variant="text" onClick={() => setReplay(true)}>
-          Play the opening again
-        </Button>
         {preview ? (
           <Button variant="text" onClick={() => setEnding(true)}>
             See how the day ends
@@ -242,7 +242,7 @@ export function MineDay({
             day={day}
             from={from}
             received={received}
-            preview={preview}
+            stay={preview}
             onClose={() => setReplay(false)}
           />
         </OnTop>
@@ -432,6 +432,7 @@ export function NotToday({
   const partnerFirst = couple.partner ? firstOf(couple.partner.display_name) : null;
   const surprises = useBirthdaySurprises();
   const { mutate: openSurprise } = useOpenSurprise();
+  const kept = useKeptBirthdays().data;
   const plan = surprises.data?.for_partner;
   const forMe = surprises.data?.for_me;
   const lead = [partner, mine]
@@ -455,6 +456,9 @@ export function NotToday({
   }
 
   const leadIsMine = lead === mine;
+  const keptMine = kept ? <KeptBirthdayList kept={kept.mine} /> : null;
+  const keptTheirs =
+    kept && partnerFirst ? <KeptBirthdayList kept={kept.partner} of={partnerFirst} /> : null;
   return (
     <>
       <BirthdayHero
@@ -463,6 +467,10 @@ export function NotToday({
         name={capital(whenLabel(lead.days_until))}
         sub={dateLine(lead)}
       />
+
+      {/* Fresh from the day, it leads; after that it waits below what's still to come. */}
+      {justHad(mine) ? keptMine : null}
+      {justHad(partner) ? keptTheirs : null}
 
       {/* Only what has opened: the server sends nothing of what's still sealed. */}
       {mine && partnerFirst && forMe?.birthday === mine.on ? (
@@ -532,10 +540,14 @@ export function NotToday({
         </BirthdaySection>
       ) : null}
 
-      {mine ? (
+      {justHad(mine) ? null : keptMine}
+      {justHad(partner) ? null : keptTheirs}
+
+      {/* Every letter is with the rest of its day above, once those have loaded. */}
+      {mine && !kept ? (
         <PastBirthdayLetters letters={mine.past} nameOf={nameOf} title="Letters you were given" />
       ) : null}
-      {partner ? (
+      {partner && !kept ? (
         <PastBirthdayLetters
           letters={partner.past}
           nameOf={nameOf}

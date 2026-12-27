@@ -211,4 +211,21 @@ func TestService_AWishIsMadeOnceAndReadNextYear(t *testing.T) {
 	if me := mine(); me.LastWish == nil || me.LastWish.Text != "A house by the sea" {
 		t.Errorf("after an untold wish = %+v", me.LastWish)
 	}
+
+	// The candle goes out first. The words can come after, even past midnight
+	// in Lagos, and then they stand.
+	clock = time.Date(2029, 3, 10, 22, 58, 0, 0, time.UTC)
+	if w, err := svc.MakeWish(ctx, ben, ""); err != nil || w.Text != "" {
+		t.Fatalf("blowing it out = %+v %v", w, err)
+	}
+	clock = time.Date(2029, 3, 10, 23, 5, 0, 0, time.UTC)
+	if w, err := svc.MakeWish(ctx, ben, "A garden"); err != nil || w.Text != "A garden" {
+		t.Errorf("written after the candle = %+v %v", w, err)
+	}
+	if w, err := svc.MakeWish(ctx, ben, ""); err != nil || w.Text != "A garden" {
+		t.Errorf("a blank one after it = %+v %v", w, err)
+	}
+	clock = time.Date(2029, 3, 11, 2, 1, 0, 0, time.UTC)
+	_, err = svc.MakeWish(ctx, ben, "Too late")
+	want(err, "not_today")
 }

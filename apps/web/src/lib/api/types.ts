@@ -772,6 +772,26 @@ export interface BirthdaySurprises {
   for_me: SurprisesReceived | null;
 }
 
+/** A birthday gone by, everything it held still together (GET /v1/birthday/kept). */
+export interface KeptBirthday {
+  /** YYYY-MM-DD. */
+  birthday: string;
+  /** The age reached; null when the year they were born isn't saved. */
+  turning: number | null;
+  letter: BirthdayLetter | null;
+  /** Notes, then moments, then reasons, each in the order they opened. */
+  opened: SurpriseItem[];
+  photos: BirthdayPhoto[];
+  /** Mine only: a wish was written down. Its words wait for the next birthday. */
+  wished: boolean;
+}
+
+/** Newest first. `partner` holds only what I gave them. */
+export interface KeptBirthdays {
+  mine: KeptBirthday[];
+  partner: KeptBirthday[];
+}
+
 export interface SurpriseInput {
   kind: SurpriseKind;
   /** A note's morning, YYYY-MM-DD. */

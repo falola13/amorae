@@ -28,6 +28,8 @@ function hasOpened(day: string): boolean {
     return true; // storage unavailable: never nag
   }
 }
+/** Whether that day's two answers have been read here. */
+export const answersRead = hasOpened;
 /** Marks the answers opened; true if this is the first time. */
 function markOpened(day: string): boolean {
   if (typeof window === "undefined") return false;
@@ -46,7 +48,14 @@ function markOpened(day: string): boolean {
  * Once you have, it settles into a ruled block. The seal is the server's:
  * `theirs` simply is not in the response until you have answered.
  */
-export function QuestionCard({ partner }: { partner: string }) {
+export function QuestionCard({
+  partner,
+  writeToken = 0,
+}: {
+  partner: string;
+  /** Bumped by Home's list to open the box for an answer. */
+  writeToken?: number;
+}) {
   const today = useTodayQuestion();
   const first = partner.split(" ")[0];
   if (!today.data) {
@@ -137,7 +146,12 @@ export function QuestionCard({ partner }: { partner: string }) {
         {question}
       </h2>
 
-      <Unanswered first={first} theyAnswered={theyAnswered} canGuess={canGuess} />
+      <Unanswered
+        first={first}
+        theyAnswered={theyAnswered}
+        canGuess={canGuess}
+        writeToken={writeToken}
+      />
 
       <PastLink />
     </section>
@@ -182,12 +196,19 @@ function Unanswered({
   first,
   theyAnswered,
   canGuess,
+  writeToken,
 }: {
   first: string;
   theyAnswered: boolean;
   canGuess: boolean;
+  writeToken: number;
 }) {
   const [writing, setWriting] = useState(false);
+  const [seenToken, setSeenToken] = useState(writeToken);
+  if (writeToken !== seenToken) {
+    setSeenToken(writeToken);
+    setWriting(true);
+  }
   return (
     <>
       <Who first={first} theyAnswered={theyAnswered} iAnswered={false} />
@@ -382,58 +403,6 @@ export function TodayReveal({ today, first }: { today: QuestionEntry; first: str
         <LastTime previous={previous} first={first} />
       </section>
     </>
-  );
-}
-
-/**
- * The notice for today's question when it is waiting on you (HomeNotice decides whether it
- * is the one shown):
- * their answer is in and yours is not, or both are in and you haven't read
- * them yet. Null otherwise; Home is not a list of chores.
- */
-export function useQuestionNotice(partner: string): Notice | null {
-  const today = useTodayQuestion();
-  const d = today.data;
-  if (!d) return null;
-  const first = partner.split(" ")[0];
-  if (d.mine && d.theirs) {
-    if (hasOpened(d.asked_on)) return null;
-    return {
-      href: routes.questionToday,
-      head: "Your answers are open",
-      line: `Read what ${first} wrote.`,
-    };
-  }
-  if (!d.mine && d.theirs_answered) {
-    return {
-      href: "#today-question",
-      head: `${first} has answered today’s question`,
-      line: "Write yours to open theirs.",
-    };
-  }
-  return null;
-}
-
-/** One slim plum row at the top of Home: what needs you, and where it goes. */
-export interface Notice {
-  href: string;
-  head: string;
-  line: string;
-}
-
-export function NoticeRow({ href, head, line }: Notice) {
-  return (
-    <Link
-      href={href}
-      className="press mt-5 flex animate-rise items-center gap-3 rounded-[20px] bg-plum-tint px-4 py-3"
-    >
-      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-plum" />
-      <span className="flex min-w-0 grow flex-col">
-        <span className="text-support font-semibold text-ink">{head}</span>
-        <span className="text-support text-stone">{line}</span>
-      </span>
-      <Icon name="right" size={18} className="shrink-0 text-plum" />
-    </Link>
   );
 }
 

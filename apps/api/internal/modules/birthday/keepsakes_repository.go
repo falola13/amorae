@@ -20,12 +20,22 @@ func scanPhoto(row pgx.Row) (Photo, error) {
 
 // Photos is the ones whose upload finished, in the order they were chosen.
 func (r *PostgresRepository) Photos(ctx context.Context, coupleID, recipientID uuid.UUID, birthday time.Time) ([]Photo, error) {
+	return r.photos(ctx, "birthday = $3", coupleID, recipientID, birthday)
+}
+
+// PastPhotos is the same for every birthday before a date.
+func (r *PostgresRepository) PastPhotos(ctx context.Context, coupleID, recipientID uuid.UUID, before time.Time) ([]Photo, error) {
+	return r.photos(ctx, "birthday < $3", coupleID, recipientID, before)
+}
+
+// photos takes its last condition as SQL, always one of the constants above.
+func (r *PostgresRepository) photos(ctx context.Context, when string, coupleID, recipientID uuid.UUID, date time.Time) ([]Photo, error) {
 	rows, err := r.db.Q(ctx).Query(ctx, `
 		SELECT `+photoColumns+`
 		FROM birthday_photos
-		WHERE couple_id = $1 AND recipient_id = $2 AND birthday = $3 AND photo_id IS NOT NULL
+		WHERE couple_id = $1 AND recipient_id = $2 AND `+when+` AND photo_id IS NOT NULL
 		ORDER BY created_at, id
-	`, coupleID, recipientID, birthday)
+	`, coupleID, recipientID, date)
 	if err != nil {
 		return nil, fmt.Errorf("loading birthday photos: %w", err)
 	}
@@ -113,7 +123,8 @@ func (r *PostgresRepository) Wishes(ctx context.Context, userID uuid.UUID) ([]Wi
 	return out, nil
 }
 
-// MakeWish keeps the first wish made for a birthday, and returns whichever stands.
+// MakeWish keeps the first words given to a birthday's wish, and returns
+// whichever stand. One made without any can still be given them.
 func (r *PostgresRepository) MakeWish(ctx context.Context, userID uuid.UUID, w Wish, at time.Time) (Wish, error) {
 	id, err := uuid.NewV7()
 	if err != nil {
@@ -122,7 +133,7 @@ func (r *PostgresRepository) MakeWish(ctx context.Context, userID uuid.UUID, w W
 	if _, err := r.db.Q(ctx).Exec(ctx, `
 		INSERT INTO birthday_wishes (id, user_id, birthday, text, created_at)
 		VALUES ($1, $2, $3, $4, $5)
-		ON CONFLICT (user_id, birthday) DO NOTHING
+		ON CONFLICT (user_id, birthday) DO UPDATE SET text = EXCLUDED.text WHERE birthday_wishes.text = ''
 	`, id, userID, w.Birthday, w.Text, at); err != nil {
 		return Wish{}, fmt.Errorf("keeping a wish: %w", err)
 	}

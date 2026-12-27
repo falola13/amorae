@@ -5,6 +5,7 @@ import type {
   Birthdays,
   BirthdaySurprises,
   BirthdayWish,
+  KeptBirthdays,
   PhotoTicket,
   SurpriseInput,
   SurpriseItem,
@@ -23,6 +24,8 @@ export const birthdayApi = {
 
   /** The birthday week: what I'm planning for my partner, and what has opened for me. */
   surprises: () => http.get<BirthdaySurprises>("/birthday/surprises").then((r) => r.data),
+  /** Birthdays gone by: mine whole, and what I gave for my partner's. */
+  kept: () => http.get<KeptBirthdays>("/birthday/kept").then((r) => r.data),
   addSurprise: (input: SurpriseInput, key?: string) =>
     http.post<SurpriseItem>("/birthday/surprises", input, withKey(key)).then((r) => r.data),
   /** New words, and for a note or a moment perhaps a new morning or time. Sealed ones only. */
@@ -41,7 +44,7 @@ export const birthdayApi = {
     http.put<BirthdayPhoto>(apiPath`/birthday/photos/${id}`).then((r) => r.data),
   removePhoto: (id: string) =>
     http.delete<void>(apiPath`/birthday/photos/${id}`).then(() => undefined),
-  /** My own wish, on my own birthday. The first one made stands. */
+  /** My own wish, on my own birthday. Words can follow the candle; once written, they stand. */
   makeWish: (text: string) =>
     http.put<BirthdayWish>("/birthday/wish", { text }).then((r) => r.data),
 };

@@ -6,10 +6,9 @@ import { Icon } from "@/components/icons";
 import { Alert, Para, Spinner, cx } from "@/components/ui/kit";
 import type { SurprisePlan } from "@/lib/api/types";
 import { readableMessage } from "@/lib/query/client";
+import { PHOTOS_MAX } from "./derive";
 import { useAddBirthdayPhoto, useRemoveBirthdayPhoto } from "./hooks";
 import { BirthdaySection, SectionHeading } from "./sections";
-
-const PHOTOS_MAX = 8;
 
 /**
  * The writer's photographs for the opening. Kept here rather than in Our

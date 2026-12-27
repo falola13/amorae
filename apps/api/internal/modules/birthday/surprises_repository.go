@@ -23,12 +23,22 @@ func scanSurprise(row pgx.Row) (Surprise, error) {
 // Surprises is everything planned for one person's birthday, sealed or not,
 // in the order it opens. Who may read what is the service's call.
 func (r *PostgresRepository) Surprises(ctx context.Context, coupleID, recipientID uuid.UUID, birthday time.Time) ([]Surprise, error) {
+	return r.surprises(ctx, "birthday = $3", coupleID, recipientID, birthday)
+}
+
+// PastSurprises is the same for every birthday before a date.
+func (r *PostgresRepository) PastSurprises(ctx context.Context, coupleID, recipientID uuid.UUID, before time.Time) ([]Surprise, error) {
+	return r.surprises(ctx, "birthday < $3", coupleID, recipientID, before)
+}
+
+// surprises takes its last condition as SQL, always one of the constants above.
+func (r *PostgresRepository) surprises(ctx context.Context, when string, coupleID, recipientID uuid.UUID, date time.Time) ([]Surprise, error) {
 	rows, err := r.db.Q(ctx).Query(ctx, `
 		SELECT `+surpriseColumns+`
 		FROM birthday_surprises
-		WHERE couple_id = $1 AND recipient_id = $2 AND birthday = $3
+		WHERE couple_id = $1 AND recipient_id = $2 AND `+when+`
 		ORDER BY opens_at, created_at, id
-	`, coupleID, recipientID, birthday)
+	`, coupleID, recipientID, date)
 	if err != nil {
 		return nil, fmt.Errorf("loading surprises: %w", err)
 	}

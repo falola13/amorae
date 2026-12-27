@@ -129,25 +129,29 @@ const HEART =
 
 /**
  * A heart that fills like a glass when `full` turns true: the ember rises,
- * sloshes twice, and settles. `outline` is the empty heart's stroke colour.
+ * sloshes twice, and settles. `level` (0 to 1) fills it part of the way, the
+ * first of it already above the narrow point, where it wouldn't show.
+ * `outline` is the empty heart's stroke colour.
  */
 export function LiquidHeart({
   full,
+  level = full ? 1 : 0,
   size = 26,
   outline = "currentColor",
 }: {
   full: boolean;
+  level?: number;
   size?: number;
   outline?: string;
 }) {
   const id = `lh${useId().replace(/:/g, "")}`;
   const calm = useReducedMotion();
-  // It sloshes when it has just filled: the moment `full` turns true here.
+  // It sloshes when some has just been poured in: the moment `level` rises here.
   const [sloshFrom, setSloshFrom] = useState<boolean | null>(null);
-  const [prevFull, setPrevFull] = useState(full);
-  if (prevFull !== full) {
-    setPrevFull(full);
-    setSloshFrom(full && !calm ? true : null);
+  const [prevLevel, setPrevLevel] = useState(level);
+  if (prevLevel !== level) {
+    setPrevLevel(level);
+    setSloshFrom(level > prevLevel && !calm ? true : null);
   }
   const slosh = sloshFrom === true;
   useEffect(() => {
@@ -165,7 +169,7 @@ export function LiquidHeart({
       <g clipPath={`url(#${id})`}>
         <g
           style={{
-            transform: `translateY(${full ? 0 : 17}px)`,
+            transform: `translateY(${level === 0 ? 17 : 12 * (1 - level)}px)`,
             transition: calm ? "none" : "transform 1.3s cubic-bezier(.3,.6,.2,1)",
           }}
         >

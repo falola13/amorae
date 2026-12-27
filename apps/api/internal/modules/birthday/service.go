@@ -16,6 +16,7 @@ type Repository interface {
 	Keep(ctx context.Context, l Letter, at time.Time) (Letter, error)
 
 	Surprises(ctx context.Context, coupleID, recipientID uuid.UUID, birthday time.Time) ([]Surprise, error)
+	PastSurprises(ctx context.Context, coupleID, recipientID uuid.UUID, before time.Time) ([]Surprise, error)
 	Surprise(ctx context.Context, coupleID, id uuid.UUID) (Surprise, error)
 	AddSurprise(ctx context.Context, s Surprise, at time.Time) (Surprise, error)
 	ChangeSurprise(ctx context.Context, s Surprise, at time.Time) (Surprise, error)
@@ -23,6 +24,7 @@ type Repository interface {
 	OpenSurprise(ctx context.Context, id uuid.UUID, at time.Time) (Surprise, error)
 
 	Photos(ctx context.Context, coupleID, recipientID uuid.UUID, birthday time.Time) ([]Photo, error)
+	PastPhotos(ctx context.Context, coupleID, recipientID uuid.UUID, before time.Time) ([]Photo, error)
 	Photo(ctx context.Context, coupleID, id uuid.UUID) (Photo, error)
 	AddPhoto(ctx context.Context, p Photo, at time.Time) (Photo, error)
 	AttachPhoto(ctx context.Context, id uuid.UUID, photoID string, at time.Time) (Photo, error)

@@ -70,6 +70,9 @@ export const routes = {
   birthday: (opts: { preview?: boolean | "week" } = {}) =>
     `/together/birthday${q({ preview: opts.preview })}`,
   birthdayLetter: "/together/birthday/letter",
+  // One gone by, to open again; `given` is the partner's, as I gave it.
+  birthdayKept: (opts: { on: string; given?: boolean }) =>
+    `/together/birthday/kept${q({ on: opts.on, given: opts.given })}`,
   // The writer's notes, moments and reasons for the partner's birthday week.
   birthdayPlan: "/together/birthday/plan",
   questions: "/together/questions",

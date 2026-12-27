@@ -14,6 +14,7 @@ const NAMES: Record<string, string> = {
   "/settings/couple": "The two of you",
   "/together": "Together",
   "/together/birthday": "Birthdays",
+  "/together/birthday/kept": "Birthday",
   "/together/calendar": "Calendar",
   "/together/challenges": "Challenges",
   "/together/events": "Events",

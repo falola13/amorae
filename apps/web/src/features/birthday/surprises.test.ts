@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type {
+  BirthdayDay,
   BirthdaySurprises,
+  KeptBirthday,
   SealedSurprise,
   SurpriseItem,
   SurprisePlan,
@@ -15,19 +17,25 @@ import {
   evening,
   firstLine,
   giftLine,
+  justHad,
+  keptDay,
+  keptReceived,
   localParts,
   momentsInOrder,
   momentTimeOk,
   nextMoment,
   nextRefetchIn,
   noteForHome,
+  noteOn,
   noteRows,
   openedNotes,
+  PHOTOS_MAX,
   planCard,
   planSummary,
   previewReceived,
   printTime,
   reasonCount,
+  scoreFor,
   surpriseStatus,
   untilLabel,
 } from "./derive";
@@ -435,6 +443,46 @@ describe("evening", () => {
   });
 });
 
+describe("a birthday gone by", () => {
+  const moment = item({ id: "m1", kind: "moment", opens_at: "2031-03-14T18:00:00Z" });
+  const kept: KeptBirthday = {
+    birthday: "2031-03-14",
+    turning: 31,
+    letter: null,
+    opened: [moment],
+    photos: [],
+    wished: true,
+  };
+
+  it("is shown as the day it was", () => {
+    const d = keptDay(kept, { id: "ada", first: "Ada" });
+    expect(d).toMatchObject({ on: "2031-03-14", days_until: 0, turning: 31, first_name: "Ada" });
+  });
+
+  it("keeps the seal on what was never opened, except for the one who wrote it", () => {
+    expect(keptReceived(kept, false).opened[0].opened_at).toBeNull();
+    expect(keptReceived(kept, true).opened[0].opened_at).toBe(moment.opens_at);
+  });
+
+  it("is fresh for a week", () => {
+    const next = (days_until: number) => ({ days_until }) as BirthdayDay;
+    expect(justHad(next(0))).toBe(false);
+    expect(justHad(next(364))).toBe(true);
+    expect(justHad(next(365))).toBe(true); // the year ahead has a 29 February
+    expect(justHad(next(357))).toBe(false);
+    expect(justHad(null)).toBe(false);
+  });
+});
+
+describe("a morning's note", () => {
+  it("is written, still to write, or not one of the seven", () => {
+    const p = plan({ notes: [item()], note_dates: ["2031-03-13"] });
+    expect(noteOn(p, "2031-03-10", TZ)).toEqual({ written: true });
+    expect(noteOn(p, "2031-03-13", TZ)).toEqual({ written: false });
+    expect(noteOn(p, "2031-03-14", TZ)).toBeNull();
+  });
+});
+
 describe("the opening's photos", () => {
   const photos = [{ id: "p1", url: "https://pictures.example/1" }];
 
@@ -447,5 +495,16 @@ describe("the opening's photos", () => {
     expect(printTime(1)).toBe(4200);
     expect(printTime(6)).toBe(4000);
     expect(printTime(8)).toBe(3000);
+  });
+
+  it("plays the longer score for a bigger pile, and gives each photo its moment", () => {
+    expect(scoreFor(0)).toBe("/occasion/score.mp3");
+    expect(scoreFor(8)).toBe("/occasion/score.mp3");
+    expect(scoreFor(9)).toBe("/occasion/score-long.m4a");
+    expect(printTime(9)).toBe(3000);
+    expect(printTime(PHOTOS_MAX)).toBe(2500);
+    // The film, the name, then the pile: all inside the long score (84 s).
+    for (let n = 9; n <= PHOTOS_MAX; n++)
+      expect(6000 + 4200 + n * printTime(n)).toBeLessThan(76_000);
   });
 });

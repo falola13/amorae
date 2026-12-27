@@ -14,6 +14,7 @@ import { BirthdayArt } from "@/features/birthday/art";
 import { WeekHero } from "@/features/birthday/hero";
 import { useBirthday, useBirthdaySurprises } from "@/features/birthday/hooks";
 import { BirthdayAhead } from "@/features/birthday/ahead";
+import { JustHadHomeCard } from "@/features/birthday/kept";
 import { NoteHomeCard } from "@/features/birthday/surprises";
 import { useCouple } from "@/features/couple/hooks";
 import { nudgesToday } from "@/features/notifications/derive";
@@ -33,7 +34,7 @@ import { OnThisDay } from "./on-this-day";
 import { TodaysPrayer } from "./todays-prayer";
 import { QuestionCard } from "./question-card";
 import { HomeIdea } from "./home-idea";
-import { HomeNotice } from "./home-notice";
+import { TodayCard } from "./today-card";
 import { Nudge } from "./nudge";
 import { eventPhase, nowLabel } from "@/features/together/events";
 import { useActiveChallenges, useEvents, useGoals, useMilestones } from "@/features/together/hooks";
@@ -91,6 +92,8 @@ export function HomeScreen() {
   const answered = useAnswered();
   // Bumped by the "+" sheet's "Ask ... to pray for you" to open the request box.
   const [askToken, setAskToken] = useState(0);
+  // Bumped by today's list to open the box for an answer.
+  const [writeToken, setWriteToken] = useState(0);
   // Persists (no auto-dismiss) since it flags a photo that still needs re-uploading.
   const [photoFailed, setPhotoFailed] = useState(false);
   // How often the wrapped gift has been tried, in my birthday week.
@@ -315,8 +318,6 @@ export function HomeScreen() {
               onPeek={() => setPeeks((n) => n + 1)}
             />
           ) : null}
-          {/* When something is waiting on you, say so before anything else: one notice, the most important. */}
-          {alone ? null : <HomeNotice partner={partner} meId={me.id} />}
           {season && !myWeek ? <SeasonCountdown season={season} /> : null}
         </div>
         {/* This morning's birthday note, when one has opened for me: first, but a card, not the screen. */}
@@ -327,6 +328,24 @@ export function HomeScreen() {
             timezone={coupleData.timezone}
           />
         ) : null}
+        <JustHadHomeCard day={alone ? null : mine} />
+        {/* What today holds for me, before anything else is said about it. */}
+        {alone ? null : (
+          <TodayCard
+            meId={me.id}
+            first={partner.split(" ")[0]}
+            now={now}
+            todayIso={todayIso}
+            week={w}
+            events={events.data}
+            birthday={writerBirthday}
+            plan={plan}
+            coupleToday={coupleToday}
+            timezone={coupleData.timezone}
+            anniversary={anniversary.data}
+            onWrite={() => setWriteToken((n) => n + 1)}
+          />
+        )}
         {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
         {alone ? null : <HomeIdea partner={partner} />}
 
@@ -413,7 +432,7 @@ export function HomeScreen() {
                 }
                 onRetry={week.isError ? () => void week.refetch() : undefined}
               />
-              <QuestionCard partner={partner} />
+              <QuestionCard partner={partner} writeToken={writeToken} />
               <OnThisDay todayIso={todayIso} />
             </div>
             <div className="flex flex-col">

@@ -1,4 +1,9 @@
-import type { BirthdaySurprises, SurpriseInput } from "@/lib/api/types";
+import type {
+  BirthdaySurprises,
+  KeptBirthdays,
+  SurpriseInput,
+  SurpriseItem,
+} from "@/lib/api/types";
 import { shrinkPhoto, uploadPhoto } from "@/lib/api/upload";
 import { keys } from "@/lib/query/keys";
 import { defineWrite } from "@/lib/query/mutations";
@@ -73,29 +78,28 @@ export const birthdayWrites = {
     mutationFn: (text: string) => api.makeWish(text),
     invalidates: [keys.birthdaySurprises],
     handlesError: true,
-    idempotent: "the first wish of a birthday stands; a second send is answered with it.",
+    idempotent: "the first words given to a wish stand; a second send is answered with them.",
   }),
   // Marking a surprise read. Shown as read at once (the plum dot goes), and
   // quietly: if it doesn't reach the server, it is only asked again next time.
   openSurprise: defineWrite({
     mutationKey: ["birthday", "surprise", "open"],
     mutationFn: (id: string) => api.openSurprise(id),
-    invalidates: [keys.birthdaySurprises],
+    invalidates: [keys.birthdaySurprises, keys.birthdaysKept],
     handlesError: true,
     idempotent: "the server sets opened_at once; a second open returns the same surprise.",
-    optimistic: (qc, id) =>
+    optimistic: (qc, id) => {
+      const read = (all: SurpriseItem[]) =>
+        all.map((s) =>
+          s.id === id && !s.opened_at ? { ...s, opened_at: new Date().toISOString() } : s,
+        );
       qc.setQueryData<BirthdaySurprises>(keys.birthdaySurprises, (d) =>
-        d?.for_me
-          ? {
-              ...d,
-              for_me: {
-                ...d.for_me,
-                opened: d.for_me.opened.map((s) =>
-                  s.id === id && !s.opened_at ? { ...s, opened_at: new Date().toISOString() } : s,
-                ),
-              },
-            }
-          : d,
-      ),
+        d?.for_me ? { ...d, for_me: { ...d.for_me, opened: read(d.for_me.opened) } } : d,
+      );
+      // One left sealed on the day can still be opened long after it.
+      qc.setQueryData<KeptBirthdays>(keys.birthdaysKept, (d) =>
+        d ? { ...d, mine: d.mine.map((k) => ({ ...k, opened: read(k.opened) })) } : d,
+      );
+    },
   }),
 };

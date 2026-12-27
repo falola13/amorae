@@ -48,7 +48,11 @@ export function TodaysPrayer({
   return (
     <Section label="Today’s prayer" className="mt-8">
       {season ? <SeasonReading season={season} /> : null}
-      {theirs ? <TheirRequest request={theirs} first={first} /> : null}
+      {theirs ? (
+        <div id="today-request" className="scroll-mt-24 rounded-[14px]">
+          <TheirRequest request={theirs} first={first} />
+        </div>
+      ) : null}
 
       {week?.status === "published" ? (
         <>

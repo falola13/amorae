@@ -56,6 +56,7 @@ export function TodayHero({
   onOpen,
   onWish,
   wishFailed = false,
+  onReplay,
   top = false,
   actions,
 }: {
@@ -66,6 +67,8 @@ export function TodayHero({
   onOpen: (id: string) => void;
   onWish: (text: string) => void;
   wishFailed?: boolean;
+  /** Plays the opening again. */
+  onReplay?: () => void;
   top?: boolean;
   actions?: ReactNode;
 }) {
@@ -120,12 +123,22 @@ export function TodayHero({
             wishFailed={wishFailed}
           />
         ) : null}
+        {onReplay ? (
+          <button
+            type="button"
+            onClick={onReplay}
+            className="press -mb-3 mt-2 min-h-11 text-[15px] font-semibold text-[#fbf7f0]"
+          >
+            Play the opening again
+          </button>
+        ) : null}
       </div>
     </section>
   );
 }
 
-const PANEL =
+/** The one thing to do in a birthday hero, under the words. */
+export const PANEL =
   "mt-6 flex w-full max-w-[420px] items-center gap-4 rounded-[20px] px-4 py-3.5 text-left no-underline";
 
 /**
@@ -150,7 +163,8 @@ function NextSurprise({
   onWish: (text: string) => void;
   wishFailed: boolean;
 }) {
-  const [candle, setCandle] = useState(false);
+  // Lit, or already out and gone back to for the page.
+  const [candle, setCandle] = useState<"lit" | "after" | null>(null);
   // Evening comes while the screen is open, with nothing else to redraw it.
   const [, tick] = useState(0);
   useEffect(() => {
@@ -198,7 +212,7 @@ function NextSurprise({
       ) : end === "candle" ? (
         <button
           type="button"
-          onClick={() => setCandle(true)}
+          onClick={() => setCandle("lit")}
           className={cx(PANEL, "press bg-[#fbf7f0] text-[#2a1d22]")}
         >
           <CandleThumb />
@@ -207,12 +221,26 @@ function NextSurprise({
             <span className="text-[15px] font-semibold text-[#7b2c4f]">Make a wish</span>
           </span>
         </button>
+      ) : end === "wished" && !received?.wish?.text ? (
+        <button
+          type="button"
+          onClick={() => setCandle("after")}
+          className={cx(PANEL, "press bg-[#2a241e] text-[#fbf7f0]")}
+        >
+          <CandleThumb out />
+          <span className="flex grow flex-col">
+            <span className="font-text text-[20px] leading-[1.3]">Your wish is made</span>
+            <span className="text-[15px] font-semibold text-[#e9cdd9]">
+              Write it down, only for you
+            </span>
+          </span>
+        </button>
       ) : end === "later" || end === "wished" ? (
         <div className={cx(PANEL, "bg-[#2a241e] text-[#fbf7f0]")}>
           <CandleThumb out={end === "wished"} />
           <span className="flex grow flex-col">
             <span className="font-text text-[20px] leading-[1.3]">
-              {end === "later" ? "Come back tonight" : "Your wish is made"}
+              {end === "later" ? "Come back tonight" : "Your wish is sealed"}
             </span>
             <span className="text-[15px] text-[#e6dccf]">
               {end === "later" ? "There is one last thing." : `Goodnight, ${name}.`}
@@ -226,7 +254,8 @@ function NextSurprise({
             name={name}
             onWish={onWish}
             failed={wishFailed}
-            onClose={() => setCandle(false)}
+            after={candle === "after"}
+            onClose={() => setCandle(null)}
           />
         </OnTop>
       ) : null}
