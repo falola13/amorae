@@ -58,19 +58,16 @@ describe("letterCard", () => {
   it("invites a letter in the writing window", () => {
     expect(letterCard(day())).toEqual({
       title: "Ada’s birthday is in 5 days",
-      sub: "Write a letter that opens on the day",
+      row: "Write Ada a letter",
+      sub: "It opens on the day",
     });
   });
 
   it("says when a written letter opens, and that it can still change", () => {
     // 2031-03-14 is a Friday.
-    expect(letterCard(day({ letter }))?.sub).toBe(
-      "Your letter is sealed until Friday · tap to change it",
-    );
+    expect(letterCard(day({ letter }))?.sub).toBe("Sealed until Friday. You can still change it.");
     expect(letterCard(day({ letter, days_until: 1 }))?.title).toBe("Ada’s birthday is tomorrow");
-    expect(letterCard(day({ letter, days_until: 1 }))?.sub).toMatch(
-      /^Your letter is sealed until tomorrow/,
-    );
+    expect(letterCard(day({ letter, days_until: 1 }))?.sub).toMatch(/^Sealed until tomorrow/);
   });
 
   it("shows nothing before the window, on the day, or without a partner", () => {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
+import { useGoBack } from "@/lib/hooks/use-go-back";
+import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Main } from "@/components/layout/screen";
@@ -73,7 +75,6 @@ type Errors = { title?: string; date?: string; plan?: string; form?: string };
 const GENERIC = "That didn’t go through. Try again in a moment.";
 
 function EditForm({ c }: { c: Challenge }) {
-  const router = useRouter();
   const couple = useCouple();
   const update = useUpdateChallenge();
   const savePlan = useChallengePlan();
@@ -99,7 +100,8 @@ function EditForm({ c }: { c: Challenge }) {
   const startMoved = scheduled && startedOn !== c.started_on;
   const planDirty = planChanged(initialPlan, plan);
   const dirty = title.trim() !== c.title || startMoved || kind !== c.kind || planDirty;
-  const back = () => router.replace(routes.challenge(c.id));
+  const { goBack: back } = useGoBack(routes.challenge(c.id));
+  useAskBeforeBack(dirty, () => setLeaving(true));
   const cancel = () => (dirty ? setLeaving(true) : back());
 
   const apply = (from: number) => {
@@ -197,7 +199,7 @@ function EditForm({ c }: { c: Challenge }) {
           <div className="flex flex-col gap-1">
             <Micro>Start date</Micro>
             <Para size="support" className="text-stone">
-              It’s begun — the start can’t move now.
+              It’s begun, so the start can’t move now.
             </Para>
           </div>
         )}
@@ -218,7 +220,8 @@ function EditForm({ c }: { c: Challenge }) {
             label="Different each day"
             rows={10}
             value={text}
-            className="min-h-[220px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6]"
+            data-field
+            className="min-h-[220px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6] focus:border-plum focus:ring-4 focus:ring-plum/15"
             onChange={(e) => {
               setText(e.target.value);
               setErrors((x) => ({ ...x, plan: undefined }));
@@ -239,7 +242,7 @@ function EditForm({ c }: { c: Challenge }) {
             label="Make every day the same"
             value={line}
             maxLength={MAX_CUSTOM_LINE}
-            placeholder="No soda — fruit only"
+            placeholder="No soda, fruit only"
             onChange={(e) => setLine(e.target.value)}
           />
           <div className="flex flex-wrap gap-1">

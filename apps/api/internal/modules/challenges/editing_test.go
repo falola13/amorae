@@ -121,7 +121,7 @@ func TestEdit_StartedOn_OnlyUntilItBegins(t *testing.T) {
 
 	// Begun: the start cannot move, though the same day sent back is fine.
 	_, err = svc.Edit(ctx, a, v.ID, challenges.EditInput{StartedOn: sp("2026-09-12")})
-	if code(t, err) != "challenge_begun" || messageOf(t, err) != "It’s already begun — the start can’t move now." {
+	if code(t, err) != "challenge_begun" || messageOf(t, err) != "It’s already begun. The start can’t move now." {
 		t.Errorf("moving a begun challenge = %v, want challenge_begun", err)
 	}
 	if _, err := svc.Edit(ctx, a, v.ID, challenges.EditInput{StartedOn: sp("2026-09-10"), Title: sp("Renamed")}); err != nil {
@@ -464,7 +464,7 @@ func TestCap_IsPerPerson(t *testing.T) {
 	if _, err := start(b, mine(custom())); err != nil {
 		t.Errorf("Bo's third own: %v", err)
 	}
-	if _, err := start(b, mine(custom())); code(t, err) != "too_many_challenges" || messageOf(t, err) != "Three at once is plenty — finish or end one first." {
+	if _, err := start(b, mine(custom())); code(t, err) != "too_many_challenges" || messageOf(t, err) != "Three at once is plenty. Finish or end one first." {
 		t.Errorf("Bo's fourth = %v", err)
 	}
 }

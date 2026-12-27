@@ -13,7 +13,7 @@ const PATHS: Record<string, string> = {
   down: "M12 5v14M6 13l6 6 6-6",
   plus: "M12 5v14M5 12h14",
   grip: "M9 6.5h.01M15 6.5h.01M9 12h.01M15 12h.01M9 17.5h.01M15 17.5h.01",
-  more: "M6 12h.01M12 12h.01M18 12h.01",
+  more: "",
   bell: "M6 9.5a6 6 0 0 1 12 0c0 5.5 2 7 2 7H4s2-1.5 2-7zM10 19.5a2 2 0 0 0 4 0",
   share:
     "M12 3.5v11M8 7.5l4-4 4 4M7.5 11H6a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 18 11h-1.5",
@@ -57,6 +57,14 @@ const EXTRA: Record<string, React.ReactNode> = {
   ),
   addsq: <rect x="4" y="4" width="16" height="16" rx="4" />,
   copy: <rect x="9" y="9" width="11" height="11" rx="2.5" />,
+  // Drawn as dots, not points: at the usual stroke a point all but vanishes.
+  more: (
+    <g fill="currentColor" stroke="none">
+      <circle cx="5.5" cy="12" r="1.6" />
+      <circle cx="12" cy="12" r="1.6" />
+      <circle cx="18.5" cy="12" r="1.6" />
+    </g>
+  ),
   user: <circle cx="12" cy="8.5" r="3.75" />,
   users: (
     <>

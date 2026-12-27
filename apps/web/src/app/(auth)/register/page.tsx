@@ -4,10 +4,16 @@ import { SafeTop } from "@/components/layout/screen";
 import { Para, Title, TopBar } from "@/components/ui/kit";
 import { RegisterForm } from "@/features/auth/components/register-form";
 import { routes } from "@/lib/routes";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Create your account" };
 
-export default function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const next = safeNext((await searchParams).next);
   return (
     <>
       <SafeTop />
@@ -16,7 +22,7 @@ export default function RegisterPage() {
         <Title>Create your account</Title>
         <Para>Your partner will make their own, then you&rsquo;ll link the two.</Para>
       </div>
-      <RegisterForm />
+      <RegisterForm next={next} />
     </>
   );
 }

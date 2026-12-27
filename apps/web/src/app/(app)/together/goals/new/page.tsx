@@ -1,25 +1,26 @@
 "use client";
 
+import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
-import { BareTextarea, ComposeBar, Segmented } from "@/components/ui/kit";
+import { BareTextarea, Button, ComposeBar, Para, Segmented, Sheet } from "@/components/ui/kit";
 import { PickRow } from "@/components/ui/pick-row";
 import { useCreateGoal } from "@/features/together/hooks";
 import { goalSchema, type GoalInput } from "@/lib/api/schemas";
 import { addDays, iso, naira } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
 
 export default function NewGoalPage() {
-  const router = useRouter();
   const create = useCreateGoal();
   const {
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<GoalInput>({
     resolver: zodResolver(goalSchema),
     defaultValues: {
@@ -32,18 +33,23 @@ export default function NewGoalPage() {
     },
   });
   const unit = useWatch({ control, name: "unit" });
+  const [leaving, setLeaving] = useState(false);
+  // Started from Our story as well as from Goals.
+  const { goBack: leave } = useGoBack(routes.goals);
+  const cancel = () => (isDirty ? setLeaving(true) : leave());
+  useAskBeforeBack(isDirty, () => setLeaving(true));
   const onSubmit = (v: GoalInput) =>
     create.mutate(
       { ...v, why: v.why || undefined },
       {
-        onSuccess: () => router.replace(routes.goals),
-        onQueued: () => router.replace(routes.goals),
+        onSuccess: leave,
+        onQueued: leave,
       },
     );
   return (
     <>
       <ComposeBar
-        cancelHref={routes.goals}
+        onCancel={cancel}
         label="New goal"
         onDone={() => void handleSubmit(onSubmit)()}
         busy={create.isPending}
@@ -104,7 +110,7 @@ export default function NewGoalPage() {
             render={({ field }) => (
               <div className="flex h-[54px] items-center gap-3.5 border-b border-line text-[16px] font-medium">
                 <span className="w-[22px]" />
-                <span className="grow">Counted in</span>
+                <span className="grow">Unit</span>
                 <Segmented
                   label="Unit"
                   options={[
@@ -149,6 +155,23 @@ export default function NewGoalPage() {
           Save
         </button>
       </form>
+
+      <Sheet
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        title="Leave without saving?"
+        labelledBy="goal-leave-h"
+      >
+        <Para>What you have written here won&rsquo;t be kept.</Para>
+        <div className="flex flex-col gap-1">
+          <Button variant="secondary" onClick={leave}>
+            Leave
+          </Button>
+          <Button variant="text" onClick={() => setLeaving(false)}>
+            Keep writing
+          </Button>
+        </div>
+      </Sheet>
     </>
   );
 }

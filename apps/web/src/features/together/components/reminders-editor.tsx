@@ -80,6 +80,7 @@ export function RemindersEditor({
                   onChange={onChange ? (c) => replaceAt(i, pick(c)) : undefined}
                   placeholder="None"
                   last={!time && i === value.length - 1 && !onChange}
+                  tight={!!onChange}
                 />
               </div>
               {onChange ? (

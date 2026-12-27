@@ -94,7 +94,7 @@ export function ownerLabel(
 }
 
 /** The note on a challenge that is your partner's own. */
-export const cheerOn = (partner: string): string => `${partner}’s own — cheer them on.`;
+export const cheerOn = (partner: string): string => `${partner}’s own. Cheer them on.`;
 
 /** The number to show in "Day N of M", never past the last day. */
 export const shownDay = (c: Pick<Challenge, "today_n" | "days">): number =>
@@ -115,7 +115,7 @@ export interface HomeChallengeRow {
 
 /** How many running challenges a couple can have at once. */
 export const MAX_ACTIVE = 3;
-export const TOO_MANY = "Three at once is plenty — finish or end one first.";
+export const TOO_MANY = "Three at once is plenty. Finish or end one first.";
 
 /** How many of the running ones count against you: together ones, and your own "just me" ones.
  *  Your partner's own do not. */
@@ -337,6 +337,6 @@ export const startedOnToSend = (dateIso: string, now: Date): string | undefined 
 export function startConfirm(kind: ChallengeKind, startedOn: string | undefined): string {
   if (startedOn) return `Day 1 opens ${weekdayDate(startedOn)}.`;
   return kind === "mine"
-    ? "Day 1 opens today — just for you."
+    ? "Day 1 opens today, just for you."
     : "Day 1 opens today for both of you.";
 }

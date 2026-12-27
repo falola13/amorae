@@ -5,32 +5,35 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
-import { BareTextarea, Button, Decode, Para, Seal, StatusMark } from "@/components/ui/kit";
+import { BareTextarea, Button, Decode, Para, Seal, Section, StatusMark } from "@/components/ui/kit";
 import { useAnswerQuestion, useReadGuesses, useTodayQuestion } from "@/features/questions/hooks";
 import { VerdictTag } from "@/features/questions/verdict";
 import type { QuestionAnswer, QuestionEntry, QuestionPrevious } from "@/lib/api/types";
+import { isAbsence } from "@/lib/api/envelope";
 import { longDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
+import { DidntLoad } from "./didnt-load";
 
 const MAX = 1000;
 
 /* Whether today's answers have been opened on this device: the reveal plays
    its decode once, and Home stops asking for attention after that. Device
    storage, not the server: it is about this screen, not about the couple. */
-const openedKey = (question: string) => `amorae:opened:${question}`;
-function hasOpened(question: string): boolean {
+/* By day, not by question: the same question comes round again, sealed again. */
+const openedKey = (day: string) => `amorae:opened:${day}`;
+function hasOpened(day: string): boolean {
   try {
-    return Boolean(window.localStorage.getItem(openedKey(question)));
+    return Boolean(window.localStorage.getItem(openedKey(day)));
   } catch {
     return true; // storage unavailable: never nag
   }
 }
 /** Marks the answers opened; true if this is the first time. */
-function markOpened(question: string): boolean {
+function markOpened(day: string): boolean {
   if (typeof window === "undefined") return false;
-  if (hasOpened(question)) return false;
+  if (hasOpened(day)) return false;
   try {
-    window.localStorage.setItem(openedKey(question), "1");
+    window.localStorage.setItem(openedKey(day), "1");
   } catch {
     /* storage unavailable: just play */
   }
@@ -46,7 +49,15 @@ function markOpened(question: string): boolean {
 export function QuestionCard({ partner }: { partner: string }) {
   const today = useTodayQuestion();
   const first = partner.split(" ")[0];
-  if (!today.data) return null;
+  if (!today.data) {
+    // Said, not hidden: a missing question looks like a day without one.
+    if (!today.isError || isAbsence(today.error)) return null;
+    return (
+      <Section label="Today’s question" className="mt-8">
+        <DidntLoad what="Today’s question" onRetry={() => void today.refetch()} />
+      </Section>
+    );
+  }
   const {
     question,
     mine,
@@ -68,7 +79,7 @@ export function QuestionCard({ partner }: { partner: string }) {
           {question}
         </h2>
         {theirs ? (
-          <Both question={question} mine={mine} theirs={theirs} first={first} />
+          <Both day={today.data.asked_on} mine={mine} theirs={theirs} first={first} />
         ) : (
           <Sealed
             question={question}
@@ -296,17 +307,17 @@ function Sealed({
 
 /** You both answered: one row on Home, opening the reveal on its own screen. */
 function Both({
-  question,
+  day,
   mine,
   theirs,
   first,
 }: {
-  question: string;
+  day: string;
   mine: QuestionAnswer;
   theirs: QuestionAnswer;
   first: string;
 }) {
-  const opened = hasOpened(question);
+  const opened = hasOpened(day);
   const guessed = Boolean(mine.guess || theirs.guess);
   return (
     <Link
@@ -337,7 +348,7 @@ function Both({
  */
 export function TodayReveal({ today, first }: { today: QuestionEntry; first: string }) {
   const { question, mine, theirs, previous, can_judge: canJudge } = today;
-  const [fresh] = useState(() => markOpened(question));
+  const [fresh] = useState(() => markOpened(today.asked_on));
   // Seen whole for a beat after the page settles, then broken.
   const [cracking, setCracking] = useState(false);
   useEffect(() => {
@@ -386,7 +397,7 @@ export function useQuestionNotice(partner: string): Notice | null {
   if (!d) return null;
   const first = partner.split(" ")[0];
   if (d.mine && d.theirs) {
-    if (hasOpened(d.question)) return null;
+    if (hasOpened(d.asked_on)) return null;
     return {
       href: routes.questionToday,
       head: "Your answers are open",

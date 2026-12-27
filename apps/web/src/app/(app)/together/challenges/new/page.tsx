@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { useState, type FormEvent } from "react";
 
 import {
@@ -49,7 +50,6 @@ const MODES: { value: CustomMode; label: string }[] = [
  * "Different each day" is one box, a line per day, so a list can be pasted.
  */
 export default function NewChallengePage() {
-  const router = useRouter();
   const start = useStartCustomChallenge();
   const [title, setTitle] = useState("");
   const [mode, setMode] = useState<CustomMode>("same");
@@ -71,7 +71,8 @@ export default function NewChallengePage() {
   const days = Number(daysText);
   const listed = linesToPrompts(list).length;
   const dirty = title.trim() !== "" || line.trim() !== "" || list.trim() !== "";
-  const leave = () => router.replace(routes.challenges);
+  const { goBack: leave } = useGoBack(routes.challenges);
+  useAskBeforeBack(dirty, () => setLeaving(true));
   const cancel = () => (dirty ? setLeaving(true) : leave());
 
   const submit = (e?: FormEvent) => {
@@ -152,7 +153,7 @@ export default function NewChallengePage() {
               label="What to do each day"
               value={line}
               maxLength={MAX_CUSTOM_LINE}
-              placeholder="No soda — fruit only"
+              placeholder="No soda, fruit only"
               onChange={(e) => setLine(e.target.value)}
             />
             <div className="flex flex-col gap-2">
@@ -186,12 +187,13 @@ export default function NewChallengePage() {
               placeholder={
                 "Pray for each other’s week\nCook something new together\nWrite one thing you’re grateful for"
               }
-              className="min-h-[180px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6]"
+              data-field
+              className="min-h-[180px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6] focus:border-plum focus:ring-4 focus:ring-plum/15"
               onChange={(e) => setList(e.target.value)}
             />
             <Para size="support" className="text-stone">
               {listed === 0
-                ? `Write or paste a line for each day — ${MIN_CUSTOM_DAYS} to ${MAX_CUSTOM_DAYS}.`
+                ? `Write or paste a line for each day: ${MIN_CUSTOM_DAYS} to ${MAX_CUSTOM_DAYS}.`
                 : `${listed} ${listed === 1 ? "day" : "days"}`}
             </Para>
           </div>

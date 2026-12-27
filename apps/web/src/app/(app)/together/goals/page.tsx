@@ -52,7 +52,7 @@ export default function Goals() {
   const hasAny = (goals.data?.length ?? 0) > 0;
   return (
     <>
-      <TopBar back="Our story" backHref={routes.story} />
+      <TopBar back="Together" backHref={routes.together} />
       <Main>
         <div className="pt-2">
           <Title size="display">Goals</Title>

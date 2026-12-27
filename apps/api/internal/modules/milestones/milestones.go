@@ -19,7 +19,7 @@ var (
 	// ErrDerived is Delete's answer for an id that isn't a row here at
 	// all — it's the anniversary or a birthday, worked out from the couple
 	// or a profile, and there is nothing here to remove.
-	ErrDerived = apperr.Conflict("milestone_derived", "This one comes from your space or a profile — change it there.")
+	ErrDerived = apperr.Conflict("milestone_derived", "This one comes from your space or a profile. Change it there.")
 )
 
 const (

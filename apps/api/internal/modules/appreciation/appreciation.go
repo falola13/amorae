@@ -23,7 +23,7 @@ var (
 	ErrNotFound = apperr.NotFound("not_found", "That note isn’t here.")
 	// Deliberately not a 404: the note is visible on screen, so pretending it doesn't exist would be stranger.
 	ErrNotYours     = apperr.Forbidden("forbidden", "That note isn’t yours to take back.")
-	ErrWindowClosed = apperr.Conflict("undo_window_closed", "Too late to take that one back — they may have read it already.")
+	ErrWindowClosed = apperr.Conflict("undo_window_closed", "Too late to take that one back. They may have read it already.")
 )
 
 type Appreciation struct {

@@ -41,7 +41,10 @@ export function KeepAsMemorySheet({
           onKept?.();
         },
         // Queued offline, the event is left open: it closes only once the memory is known to have landed.
-        onQueued: onClose,
+        onQueued: () => {
+          onClose();
+          onKept?.();
+        },
       },
     );
   };
@@ -64,7 +67,7 @@ export function KeepAsMemorySheet({
           hideLabel
           rows={4}
           autoFocus
-          placeholder="Anything worth remembering about it — or leave it as it is."
+          placeholder="Anything worth remembering about it, or leave it as it is."
           className="min-h-[110px] text-[19px] leading-[1.6]"
           value={note}
           onChange={(ev) => setNote(ev.target.value)}

@@ -37,6 +37,8 @@ export const Field = forwardRef<
           className={cx(
             "h-[52px] w-full rounded-input border bg-surface px-4 text-[16px] text-ink focus:border-plum focus:ring-4 focus:ring-plum/15",
             error ? "border-[1.5px] border-red" : "border-edge",
+            // Room for the button, or a long password runs under it.
+            trailing ? "pr-20" : null,
             className,
           )}
           {...rest}

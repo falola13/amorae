@@ -8,11 +8,10 @@ import { Icon } from "@/components/icons";
 import { SafeTop } from "@/components/layout/screen";
 import { Button, LinkButton, Micro, Para, Title, TopBar } from "@/components/ui/kit";
 import { Bottom, Fact } from "@/components/ui/onboarding-bits";
-import { logoutAction } from "@/features/auth/actions";
+import { logOut } from "@/features/auth/logout";
 import { useCouple, useCreateCouple, useEndedCouples, useMe } from "@/features/couple/hooks";
-import { clearSignedInState } from "@/lib/query/persist";
 import { routes } from "@/lib/routes";
-import { zoneLabel } from "@/lib/timezones";
+import { cityLabel } from "@/features/settings/zone";
 
 export default function CreateCouplePage() {
   const router = useRouter();
@@ -57,7 +56,7 @@ export default function CreateCouplePage() {
           {/* Seeds the couple's timezone from the creator's own; changeable later in the space itself (DEC-27). */}
           <Fact
             icon="globe"
-            title={zoneLabel(me.data?.timezone ?? "UTC")}
+            title={`${cityLabel(me.data?.timezone ?? "UTC")} time`}
             text="Your prayer week turns over on Sunday here. You can change it later."
           />
         </div>
@@ -77,13 +76,10 @@ export default function CreateCouplePage() {
             Your past space
           </LinkButton>
         ) : null}
-        <Button
-          variant="text"
-          onClick={async () => {
-            clearSignedInState(qc);
-            await logoutAction();
-          }}
-        >
+        <LinkButton href={routes.settings} variant="text">
+          Settings
+        </LinkButton>
+        <Button variant="text" onClick={() => logOut(qc)}>
           Not you? Log out
         </Button>
       </Bottom>

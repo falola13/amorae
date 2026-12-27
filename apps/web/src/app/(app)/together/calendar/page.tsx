@@ -21,6 +21,7 @@ import {
   time12,
   weekdayDate,
 } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import { Icon, type IconName } from "@/components/icons";
 import { today } from "@/lib/today";
@@ -70,6 +71,7 @@ export default function Calendar() {
   const meId = couple.data?.me.id;
   const partnerName = couple.data?.partner?.display_name;
   const todayIso = iso(today());
+  const { bar } = useGoBack(routes.together);
 
   // A single anchor (not a week offset) keeps week/month toggling on the same date.
   const [anchor, setAnchor] = useState(todayIso);
@@ -86,7 +88,7 @@ export default function Calendar() {
 
   return (
     <>
-      <TopBar back="Our space" backHref={routes.together} />
+      <TopBar {...bar} />
       <Main>
         <div className="flex items-center justify-between pt-2">
           <Title size="display">Calendar</Title>
@@ -147,25 +149,26 @@ export default function Calendar() {
             const byDay = new Map<string, Item[]>();
             const push = (d: string, it: Item) => byDay.set(d, [...(byDay.get(d) ?? []), it]);
 
-            for (const e of eventsData)
-              if (!e.done) {
-                const owner = eventOwnerLabel(e, meId, partnerName);
-                const base =
-                  e.location ??
+            for (const e of eventsData) {
+              const owner = eventOwnerLabel(e, meId, partnerName);
+              // A done plan stays on its day, so the day doesn't read as empty.
+              const base = e.done
+                ? "Done"
+                : (e.location ??
                   (e.reminders.length > 1
                     ? remindersSummary(e.reminders)
                     : e.reminders.length
                       ? `Reminder ${remindersSummary(e.reminders).toLowerCase()}`
-                      : "");
-                push(e.date, {
-                  at: e.start_time ?? "",
-                  rank: 1,
-                  ...clock(e.start_time, e.end_time),
-                  title: e.title,
-                  sub: owner ? (base ? `${base} · ${owner}` : owner) : base,
-                  href: routes.event(e.id),
-                });
-              }
+                      : ""));
+              push(e.date, {
+                at: e.start_time ?? "",
+                rank: 1,
+                ...clock(e.start_time, e.end_time),
+                title: e.title,
+                sub: owner ? (base ? `${base} · ${owner}` : owner) : base,
+                href: routes.event(e.id),
+              });
+            }
 
             // Checks each visible day against each milestone (not each milestone's next occurrence) and only for ones with a reminder set.
             for (const d of days)
@@ -382,7 +385,7 @@ export default function Calendar() {
           href={routes.eventNew({ on: selected ?? (atToday ? undefined : days[0]) })}
           icon="plus"
         >
-          Add an event
+          Add a plan
         </LinkButton>
       </BottomActions>
     </>

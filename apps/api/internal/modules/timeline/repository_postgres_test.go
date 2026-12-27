@@ -440,8 +440,8 @@ func TestTimeline_JustMeChallenges(t *testing.T) {
 	}
 	want := map[string]string{
 		"Shared and done": "Finished together",
-		"Mine and done":   "Finished — just Ada",
-		"Mine and left":   "Ended early — just Ada",
+		"Mine and done":   "Finished, just Ada",
+		"Mine and left":   "Ended early, just Ada",
 		"Shared and left": "Ended early",
 	}
 	if len(subs) != len(want) {

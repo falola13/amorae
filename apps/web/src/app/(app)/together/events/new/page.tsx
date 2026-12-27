@@ -1,16 +1,19 @@
 "use client";
 
+import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import {
   BareInput,
   BareTextarea,
+  Button,
   ComposeBar,
   Para,
   Segmented,
+  Sheet,
   Skeleton,
 } from "@/components/ui/kit";
 import { QueryState, inPage } from "@/components/ui/query-state";
@@ -24,6 +27,7 @@ import { usePrefs } from "@/features/settings/hooks";
 import { eventSchema, type EventInput } from "@/lib/api/schemas";
 import type { Event } from "@/lib/api/types";
 import { iso } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
 
@@ -42,6 +46,7 @@ function EventForm() {
   const on = params.get("on");
   const startOn = on && /^\d{4}-\d{2}-\d{2}$/.test(on) ? on : undefined;
   const existing = useEvent(editId ?? "");
+  const { goBack } = useGoBack(editId ? routes.event(editId) : routes.events);
 
   if (!editId) return <EventComposer startOn={startOn} />;
   return (
@@ -50,7 +55,7 @@ function EventForm() {
       frame={inPage}
       loading={
         <>
-          <ComposeBar cancelHref={routes.events} label="Edit event" busy />
+          <ComposeBar onCancel={goBack} label="Edit event" busy />
           <Skeleton />
         </>
       }
@@ -69,16 +74,17 @@ function EventComposer({
   event?: Event;
   startOn?: string;
 }) {
-  const router = useRouter();
+  // Back to where the form was opened from, which also drops it from history.
+  const { goBack } = useGoBack(editId ? routes.event(editId) : routes.events);
+  const [leaving, setLeaving] = useState(false);
   const save = useSaveEvent();
   const couple = useCouple();
   const prefs = usePrefs();
   const meId = couple.data?.me.id;
   const partnerName = couple.data?.partner?.display_name;
   // Ticking checklist items off happens on the event page, not here.
-  const [checklist, setChecklist] = useState(
-    event?.checklist.map((item) => item.text).join("\n") ?? "",
-  );
+  const keptChecklist = event?.checklist.map((item) => item.text).join("\n") ?? "";
+  const [checklist, setChecklist] = useState(keptChecklist);
   const {
     register,
     handleSubmit,
@@ -123,6 +129,11 @@ function EventComposer({
     setValue("reminders", d ? [d] : []);
   }, [event, prefs.data?.default_event_reminder, dirtyFields.reminders, setValue]);
 
+  // dirtyFields, not isDirty: filling in the default reminder isn't typing.
+  const dirty = Object.keys(dirtyFields).length > 0 || checklist !== keptChecklist;
+  const cancel = () => (dirty ? setLeaving(true) : goBack());
+  useAskBeforeBack(dirty, () => setLeaving(true));
+
   const kind = watch("kind");
   // Only the creator gets to change this; an edit by anyone else keeps it hidden.
   const canPickKind = !event || canChangeEventKind(event, meId);
@@ -142,8 +153,8 @@ function EventComposer({
     save.mutate(
       { id: editId, input },
       {
-        onSuccess: () => router.replace(editId ? routes.event(editId) : routes.events),
-        onQueued: () => router.replace(editId ? routes.event(editId) : routes.events),
+        onSuccess: goBack,
+        onQueued: goBack,
         onError: (err) => {
           const m = isApiError(err) ? err.fields?.reminders : undefined;
           if (m) setError("reminders", { message: m });
@@ -155,8 +166,8 @@ function EventComposer({
   return (
     <>
       <ComposeBar
-        cancelHref={editId ? routes.event(editId) : routes.events}
-        label={editId ? "Edit event" : "New event"}
+        onCancel={cancel}
+        label={editId ? "Edit event" : "New plan"}
         onDone={() => void handleSubmit(onSubmit)()}
         busy={save.isPending}
       />
@@ -300,6 +311,23 @@ function EventComposer({
           Save
         </button>
       </form>
+
+      <Sheet
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        title="Leave without saving?"
+        labelledBy="event-leave-h"
+      >
+        <Para>What you have written here won&rsquo;t be kept.</Para>
+        <div className="flex flex-col gap-1">
+          <Button variant="secondary" onClick={goBack}>
+            Leave
+          </Button>
+          <Button variant="text" onClick={() => setLeaving(false)}>
+            Keep writing
+          </Button>
+        </div>
+      </Sheet>
     </>
   );
 }

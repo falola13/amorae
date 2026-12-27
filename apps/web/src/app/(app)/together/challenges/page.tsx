@@ -19,7 +19,7 @@ export default function Challenges() {
 
   return (
     <>
-      <TopBar back="Our space" backHref={routes.together} />
+      <TopBar back="Together" backHref={routes.together} />
       <QueryState
         queries={[active]}
         frame={inPage}

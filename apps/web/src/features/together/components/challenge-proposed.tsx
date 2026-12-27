@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useReplace } from "@/lib/hooks/use-go-back";
 
 import { Main } from "@/components/layout/screen";
 import { Button, Micro, Para, Title } from "@/components/ui/kit";
@@ -25,7 +25,7 @@ export function ChallengeProposed({
   partner: string;
   meId?: string;
 }) {
-  const router = useRouter();
+  const replace = useReplace();
   const respond = useRespondToChallenge();
   const withdraw = useLeaveChallenge();
   const first = partner.split(" ")[0];
@@ -48,7 +48,7 @@ export function ChallengeProposed({
           if (accept) notify("It’s on. Day 1 is yours.");
           else {
             notify("Maybe another time.");
-            router.replace(routes.challenges);
+            replace(routes.challenges);
           }
         },
       },
@@ -57,7 +57,7 @@ export function ChallengeProposed({
     withdraw.mutate(c.id, {
       onSuccess: () => {
         notify("Taken back");
-        router.replace(routes.challenges);
+        replace(routes.challenges);
       },
     });
 

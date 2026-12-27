@@ -5,30 +5,18 @@ import { useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
-import {
-  Alert,
-  Button,
-  LinkButton,
-  Micro,
-  Para,
-  Row,
-  Section,
-  cx,
-  Skeleton,
-} from "@/components/ui/kit";
+import { Alert, LinkButton, Micro, Para, Row, Section, cx, Skeleton } from "@/components/ui/kit";
 import { isAbsence } from "@/lib/api/envelope";
-import { readableMessage } from "@/lib/query/client";
 import { whenLabel, yearsWord } from "@/features/anniversary/derive";
 import { useAnniversary } from "@/features/anniversary/hooks";
 import { birthdayToday, letterCard, localParts } from "@/features/birthday/derive";
 import { BirthdayArt } from "@/features/birthday/art";
 import { WeekHero } from "@/features/birthday/hero";
 import { useBirthday, useBirthdaySurprises } from "@/features/birthday/hooks";
-import { PlanRow } from "@/features/birthday/plan";
-import { LetterAhead } from "@/features/birthday/sections";
+import { BirthdayAhead } from "@/features/birthday/ahead";
 import { NoteHomeCard } from "@/features/birthday/surprises";
 import { useCouple } from "@/features/couple/hooks";
-import { nudgeLine, nudgesToday } from "@/features/notifications/derive";
+import { nudgesToday } from "@/features/notifications/derive";
 import { useInbox } from "@/features/notifications/hooks";
 import { useAnswered, useTodayRequests, useWeek } from "@/features/prayers/hooks";
 import { SeasonCountdown } from "@/features/season/components";
@@ -46,14 +34,9 @@ import { TodaysPrayer } from "./todays-prayer";
 import { QuestionCard } from "./question-card";
 import { HomeIdea } from "./home-idea";
 import { HomeNotice } from "./home-notice";
+import { Nudge } from "./nudge";
 import { eventPhase, nowLabel } from "@/features/together/events";
-import {
-  useActiveChallenges,
-  useEvents,
-  useGoals,
-  useMilestones,
-  useNudge,
-} from "@/features/together/hooks";
+import { useActiveChallenges, useEvents, useGoals, useMilestones } from "@/features/together/hooks";
 import {
   celebrationCopy,
   daysAwayLabel,
@@ -349,7 +332,7 @@ export function HomeScreen() {
 
         {photoFailed ? (
           <div className="mt-3 flex flex-col gap-1.5">
-            <Alert message="The moment was saved, but the photo didn’t upload." />
+            <Alert message="The memory was saved, but the photo didn’t upload." />
             <button
               type="button"
               onClick={() => setPhotoFailed(false)}
@@ -388,11 +371,14 @@ export function HomeScreen() {
         {anniversary.data && !alone ? (
           <AnniversaryAhead a={anniversary.data} partner={partner} />
         ) : null}
-        {writerBirthday && letterCard(writerBirthday) ? (
-          <LetterAhead partner={writerBirthday} className="mt-4" />
-        ) : null}
-        {writerBirthday && plan?.birthday === writerBirthday.on ? (
-          <PlanRow plan={plan} todayIso={coupleToday} className="mt-3" />
+        {writerBirthday ? (
+          <BirthdayAhead
+            partner={writerBirthday}
+            plan={plan}
+            todayIso={coupleToday}
+            titled
+            className="mt-4"
+          />
         ) : null}
 
         {alone ? (
@@ -402,8 +388,8 @@ export function HomeScreen() {
               <Micro>Just you, so far</Micro>
               <h2 className="m-0 mt-2 font-text text-section">Amorae is for two.</h2>
               <Para className="mt-1.5">
-                The week&rsquo;s prayers, the plans, the things you keep &mdash; none of it starts
-                until {partner} is here too.
+                The week&rsquo;s prayers, the plans, the things you keep: none of it starts until{" "}
+                {partner} is here too.
               </Para>
               <LinkButton href={routes.invite} className="mt-4">
                 Invite them
@@ -420,11 +406,12 @@ export function HomeScreen() {
                 week={w}
                 reminder={prefs.data ? reminder : null}
                 askToken={askToken}
-                weekPrompt={(raised) =>
+                weekPrompt={
                   w && w.status !== "published" ? (
-                    <WeekPrompt week={w} meId={me.id} partner={partner} raised={raised} />
+                    <WeekPrompt week={w} meId={me.id} partner={partner} embedded />
                   ) : null
                 }
+                onRetry={week.isError ? () => void week.refetch() : undefined}
               />
               <QuestionCard partner={partner} />
               <OnThisDay todayIso={todayIso} />
@@ -503,7 +490,7 @@ function Celebrations({
 }) {
   const todays = todaysMilestones(milestones, todayIso);
   // The anniversary's own card (AnniversaryAhead) says it, with the letters;
-  // so does the partner's birthday's (LetterAhead) while a letter can be written.
+  // so does the partner's birthday's (BirthdayAhead) while a letter can be written.
   const soon = upcomingMilestones(milestones, todayIso).filter(
     (m) =>
       !(anniversary && m.source === "anniversary" && aheadShown(anniversary)) &&
@@ -619,64 +606,6 @@ function AnniversaryAhead({ a, partner }: { a: Anniversary; partner: string }) {
 }
 
 /**
- * One tap, no message, nothing to reply to. It says what happened in place
- * rather than as a toast, including the refusals — that they are asleep, or
- * that today's three are spent — because those are the answer, not errors.
- */
-function Nudge({
-  partner,
-  received,
-}: {
-  partner: string;
-  received: { count: number; last: Date } | null;
-}) {
-  const nudge = useNudge();
-  const [said, setSaid] = useState<string | null>(null);
-  const first = partner.split(" ")[0];
-
-  return (
-    // One row: what they sent on the left, yours to send back on the right.
-    // The button sits in a shrink-wrapped span because Button is full-width by
-    // default and its own className can't override that.
-    <div className="mt-3 flex items-center justify-between gap-x-3">
-      {received ? (
-        <p className="m-0 min-w-0 text-support text-stone" role="status">
-          {nudgeLine(first, received.count, received.last)}
-        </p>
-      ) : null}
-      {said ? (
-        <p className="m-0 py-2 text-support text-stone" role="status">
-          {said}
-        </p>
-      ) : (
-        <span className="shrink-0">
-          <Button
-            variant="text"
-            icon={received ? undefined : "together"}
-            loading={nudge.isPending}
-            className="w-auto px-0"
-            onClick={() =>
-              nudge.mutate(undefined, {
-                onSuccess: ({ left }) =>
-                  setSaid(
-                    `${first} will know you were thinking of them. ${
-                      left === 0 ? "That was today’s last." : `${left} more today.`
-                    }`,
-                  ),
-                onError: (e) => setSaid(readableMessage(e)),
-              })
-            }
-          >
-            {/* Beside their line it's a reply, and the shorter label keeps the row whole. */}
-            {received ? "Send one back" : `Thinking of ${first}`}
-          </Button>
-        </span>
-      )}
-    </div>
-  );
-}
-
-/**
  * The week's prayers aren't shared yet. Once this was the whole of Home,
  * which hid everything else for days at a time; now it is the first card,
  * with the rest of the week underneath it.
@@ -685,24 +614,19 @@ function WeekPrompt({
   week: w,
   meId,
   partner,
-  raised = true,
+  embedded = false,
 }: {
   week: PrayerWeek;
   meId: string;
   partner: string;
-  raised?: boolean;
+  /** Inside a section that is already a card. */
+  embedded?: boolean;
 }) {
   const first = partner.split(" ")[0];
   const mine = w.setter_id === meId;
   const waiting = w.status === "waiting";
   return (
-    // The screen's one raised leaf while it shows, unless a request already is.
-    <div
-      className={cx(
-        "flex flex-col items-start",
-        raised ? "pebble mt-8 p-[22px]" : "pebble mt-3 p-[22px]",
-      )}
-    >
+    <div className={cx("flex flex-col items-start", embedded ? "py-4" : "pebble mt-8 p-[22px]")}>
       <Micro className="lining">{range(w.week_start, w.week_end)}</Micro>
       <h2 className="m-0 mt-2 font-text text-section">
         {waiting

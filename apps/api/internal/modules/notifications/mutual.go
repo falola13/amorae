@@ -237,7 +237,7 @@ func ForGoalCrossing(c GoalCrossingCandidate) (Notification, bool) {
 		Message: push.Message{
 			Title: c.Title,
 			Body:  body,
-			Path:  "/together/goals",
+			Path:  "/together/goals/" + c.GoalID.String(),
 			Tag:   KindGoalCrossing,
 		},
 	}, true

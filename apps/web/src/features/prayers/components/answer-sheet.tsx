@@ -45,7 +45,7 @@ export function AnswerSheet({
           hideLabel
           rows={4}
           autoFocus
-          placeholder="A line about how this was answered — or leave it blank."
+          placeholder="A line about how this was answered, or leave it blank."
           className="min-h-[110px] text-[19px] leading-[1.6]"
           value={text}
           onChange={(e) => setText(e.target.value)}

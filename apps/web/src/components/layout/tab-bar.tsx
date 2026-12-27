@@ -8,13 +8,29 @@ import { Icon } from "@/components/icons";
 import { cx, useGlide } from "@/components/ui/kit";
 import { NAV } from "./nav-items";
 
-/** Hides while the on-screen keyboard is up (visualViewport shrinks). */
+/**
+ * Hides while the on-screen keyboard is up, or it would sit on top of it with
+ * the field squeezed between. On an iPhone the visible part of the page
+ * shrinks and the page doesn't; on Android both do (layout.tsx,
+ * interactive-widget), so there it is measured against the tallest seen.
+ */
 function useKeyboardOpen() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const check = () => setOpen(window.innerHeight - vv.height > 150);
+    let width = window.innerWidth;
+    let tallest = window.innerHeight;
+    const check = () => {
+      // Turned on its side: a new shape, so a new tallest.
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        tallest = 0;
+      }
+      tallest = Math.max(tallest, window.innerHeight);
+      const writing = document.activeElement?.matches("input, textarea, [contenteditable]");
+      setOpen(Boolean(writing) && tallest - vv.height > 150);
+    };
     vv.addEventListener("resize", check);
     return () => vv.removeEventListener("resize", check);
   }, []);

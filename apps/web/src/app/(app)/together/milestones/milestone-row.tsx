@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { dayNum, shortMonth } from "@/lib/dates";
 import { Icon, type IconName } from "@/components/icons";
 import { cx } from "@/components/ui/kit";
@@ -33,6 +34,7 @@ export function MilestoneRow({
   action,
   right,
   onAction,
+  href,
   last,
 }: {
   date: string;
@@ -44,17 +46,18 @@ export function MilestoneRow({
   action?: string;
   right?: string;
   onAction?: () => void;
+  /** Makes the whole row a link. Not for a row that also has `onAction`. */
+  href?: string;
   last?: boolean;
 }) {
   const icon = sourceIcon(source);
-  return (
-    <div
-      className={cx(
-        "flex min-h-[76px] items-center gap-4",
-        // Today is a change of paper, not a gradient: a tone band marks a different kind of row.
-        isToday ? "-mx-3 rounded-input bg-paper px-3" : !last && "border-b border-line",
-      )}
-    >
+  const rowClass = cx(
+    "flex min-h-[76px] items-center gap-4",
+    // Today is a change of paper, not a gradient: a tone band marks a different kind of row.
+    isToday ? "-mx-3 rounded-input bg-paper px-3" : !last && "border-b border-line",
+  );
+  const body = (
+    <>
       <span className="flex w-10 shrink-0 flex-col items-center gap-0.5">
         {icon ? <Icon name={icon} size={16} className="text-stone" /> : null}
         <span className="lining font-text text-[22px] leading-[1.1] text-ink">{dayNum(date)}</span>
@@ -63,7 +66,8 @@ export function MilestoneRow({
       <span className="flex grow flex-col gap-px">
         <span className="flex items-center gap-2">
           <span className="font-text text-bodylg text-ink">{title}</span>
-          {isToday ? (
+          {/* The countdown on the right already says how soon. */}
+          {right ? null : isToday ? (
             <Chip tone="today">Today</Chip>
           ) : isSoon ? (
             <Chip tone="soon">Soon</Chip>
@@ -85,6 +89,13 @@ export function MilestoneRow({
           <Icon name="more" size={20} />
         </button>
       ) : null}
-    </div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={cx(rowClass, "press text-ink no-underline")}>
+      {body}
+    </Link>
+  ) : (
+    <div className={rowClass}>{body}</div>
   );
 }

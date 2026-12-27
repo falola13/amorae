@@ -66,7 +66,7 @@ function Body({
 
 /** What accepting did, in the words of a toast. */
 const doneLine = (kind: ChallengeKind, partner: string): string =>
-  kind === "together" ? `Sent to ${partner}` : "Started — just for you";
+  kind === "together" ? `Sent to ${partner}` : "Started, just for you";
 
 function Look({
   idea,
@@ -157,6 +157,7 @@ function Adjust({
   const accept = useAcceptIdea();
   const [asking, setAsking] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [typed, setTyped] = useState(false);
 
   // A rewritten idea replaces the form's starting point: the fields are keyed on its content,
   // so they begin again from the new version without an effect copying props into state.
@@ -179,6 +180,7 @@ function Adjust({
         onSuccess: (next) => {
           qc.setQueryData(keys.challengeSuggestion, next);
           setAsking("");
+          setTyped(false);
         },
         onError: (e) => setError(readableMessage(e)),
       },
@@ -186,12 +188,19 @@ function Adjust({
   };
 
   return (
-    <Sheet open onClose={onClose} title="Make it yours" labelledBy="idea-adjust-h">
+    <Sheet
+      open
+      onClose={onClose}
+      dirty={typed || asking.trim() !== ""}
+      title="Make it yours"
+      labelledBy="idea-adjust-h"
+    >
       <Fields
         key={version}
         idea={idea}
         partner={partner}
         busy={tweak.isPending}
+        onTyped={() => setTyped(true)}
         accepting={accept.isPending}
         error={error}
         onBack={onBack}
@@ -244,6 +253,7 @@ function Fields({
   idea,
   partner,
   busy,
+  onTyped,
   accepting,
   error,
   onBack,
@@ -253,6 +263,8 @@ function Fields({
   idea: ChallengeSuggestion;
   partner: string;
   busy: boolean;
+  /** Something was typed over the idea, so closing should ask first. */
+  onTyped: () => void;
   accepting: boolean;
   error: string | null;
   onBack: () => void;
@@ -301,7 +313,10 @@ function Fields({
         value={title}
         maxLength={80}
         error={titleProblem ?? undefined}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          onTyped();
+        }}
       />
       <Stepper
         label="How many days"
@@ -318,14 +333,20 @@ function Fields({
             inputMode="decimal"
             value={target}
             error={targetProblem ?? undefined}
-            onChange={(e) => setTarget(e.target.value)}
+            onChange={(e) => {
+              setTarget(e.target.value);
+              onTyped();
+            }}
           />
           <Field
             label="Unit"
             value={unit}
             maxLength={20}
             error={unitProblem ?? undefined}
-            onChange={(e) => setUnit(e.target.value)}
+            onChange={(e) => {
+              setUnit(e.target.value);
+              onTyped();
+            }}
           />
         </div>
       ) : null}
@@ -336,7 +357,10 @@ function Fields({
           maxLength={20}
           hint="The unit for the number, like kg or pages."
           error={unitProblem ?? undefined}
-          onChange={(e) => setUnit(e.target.value)}
+          onChange={(e) => {
+            setUnit(e.target.value);
+            onTyped();
+          }}
         />
       ) : null}
       <KindChips value={kind} onChange={setKind} />

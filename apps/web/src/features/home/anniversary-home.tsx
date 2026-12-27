@@ -15,6 +15,7 @@ import type { Anniversary, Couple, Event, Goal, PrayerWeek } from "@/lib/api/typ
 import { naira, relativeDay, time12, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { HomeChallengeCard } from "./challenge-card";
+import { StillToday } from "./still-today";
 
 /**
  * Home, on the anniversary. Not the everyday screen in new colours: the
@@ -98,7 +99,7 @@ export function AnniversaryHome({
       {weekPrompt}
 
       <section className="mt-12">
-        <Heading sub={todays.length ? undefined : "Nothing planned yet — make it a day"}>
+        <Heading sub={todays.length ? undefined : "Nothing planned yet. Make it a day."}>
           Today, together
         </Heading>
         {todays.length ? (
@@ -166,6 +167,7 @@ export function AnniversaryHome({
         todayIso={todayIso}
         partner={couple.partner?.display_name ?? "your partner"}
       />
+      <StillToday partner={couple.partner?.display_name ?? "your partner"} todayIso={todayIso} />
 
       <div className="mt-10 flex flex-col items-center gap-3 text-center">
         <Link
@@ -198,7 +200,7 @@ export function AnniversaryHome({
 /** The letter, as the first thing after the keepsake. */
 function LetterCard({ a, partner }: { a: Anniversary; partner: string }) {
   const [title, sub] = a.theirs
-    ? [`A letter from ${partner}`, "Sealed until today — open it now"]
+    ? [`A letter from ${partner}`, "Sealed until today. Open it now."]
     : a.mine
       ? [
           `${partner} can read your letter now`,

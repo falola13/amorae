@@ -28,10 +28,13 @@ import {
   useUploadMyPhoto,
 } from "@/features/couple/hooks";
 import { BirthdayField } from "@/features/settings/components/birthday-field";
+import { cityLabel } from "@/features/settings/zone";
 import { isApiError } from "@/lib/api/errors";
 import { profileSchema, type ProfileInput } from "@/lib/api/schemas";
 import { routes } from "@/lib/routes";
-import { ZONES, zoneLabel } from "@/lib/timezones";
+import { notify } from "@/lib/store/toast";
+import { readableMessage } from "@/lib/query/client";
+import { ZONES } from "@/lib/timezones";
 
 // "photos_unavailable": the server has no photo storage configured. Everything
 // else the upload can fail with gets the generic retry message.
@@ -88,9 +91,11 @@ export default function ProfilePage() {
         setTimeout(() => setSaved(false), 2000);
       },
       onError: (e) => {
-        if (isApiError(e))
-          for (const [k, m] of Object.entries(e.fields ?? {}))
+        const fields = isApiError(e) ? e.fields : undefined;
+        if (fields)
+          for (const [k, m] of Object.entries(fields))
             setError(k as keyof ProfileInput, { message: m });
+        else notify(readableMessage(e));
       },
     });
   return (
@@ -190,7 +195,7 @@ export default function ProfilePage() {
                       <BirthdayField
                         value={field.value}
                         onChange={field.onChange}
-                        hint={`${partner ?? "Your partner"} gets a reminder before it — you won’t get one for your own.`}
+                        hint={`${partner ?? "Your partner"} gets a reminder before it. You won’t get one for your own.`}
                         // A bad day or year is reported on the nested field, which the
                         // top-level message alone never showed — a silent failed save.
                         error={
@@ -214,9 +219,9 @@ export default function ProfilePage() {
                     <span className="shrink-0 text-[15px] font-semibold text-plum">Change</span>
                   </button>
                   <Select
-                    label="Timezone"
-                    hint="When your own reminders arrive. Your prayer week follows your space's timezone."
-                    options={ZONES.map((z) => ({ value: z, label: zoneLabel(z) }))}
+                    label="Time zone"
+                    hint="When your own reminders arrive. Your prayer week follows your space’s time zone."
+                    options={ZONES.map((z) => ({ value: z, label: cityLabel(z) }))}
                     {...register("timezone")}
                   />
                   <button

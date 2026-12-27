@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@/components/layout/toaster";
+import { Trail } from "@/components/layout/trail";
 import { anniversaryWrites } from "@/features/anniversary/writes";
 import { birthdayWrites } from "@/features/birthday/writes";
 import { prayerWrites } from "@/features/prayers/writes";
@@ -11,6 +12,7 @@ import { questionWrites } from "@/features/questions/writes";
 import { settingsWrites } from "@/features/settings/writes";
 import { togetherWrites } from "@/features/together/writes";
 import { useKeyboardInset } from "@/lib/hooks/use-keyboard-inset";
+import { useInstallPrompt } from "@/lib/pwa/install";
 import { createQueryClient } from "@/lib/query/client";
 import { registerWrites, type AnyWriteDef } from "@/lib/query/mutations";
 
@@ -34,8 +36,10 @@ export function Providers({ children }: { children: ReactNode }) {
     return qc;
   });
   useKeyboardInset();
+  useInstallPrompt();
   return (
     <QueryClientProvider client={client}>
+      <Trail />
       {children}
       <Toaster />
     </QueryClientProvider>

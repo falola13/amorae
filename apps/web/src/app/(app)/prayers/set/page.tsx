@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCouple } from "@/features/couple/hooks";
 import { daysLabel, isForDay, weekdayOf } from "@/features/prayers/derive";
@@ -12,14 +11,17 @@ import {
   useSuggestPrayers,
   useWeek,
 } from "@/features/prayers/hooks";
+import { prayerWrites } from "@/features/prayers/writes";
+import { usePausedVariables } from "@/lib/query/offline";
 import { SuggestSheet } from "@/features/prayers/components/suggest-sheet";
 import { useDragReorder } from "@/features/prayers/use-drag-reorder";
 import { dayName, range } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import type { PrayerPoint } from "@/lib/api/types";
 import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
-import { Button, cx, LinkButton, Micro, Para, Sheet, Skeleton } from "@/components/ui/kit";
+import { Button, cx, Micro, Para, Sheet, Skeleton } from "@/components/ui/kit";
 import { QueryState, inPage } from "@/components/ui/query-state";
 
 const MAX = 10;
@@ -30,9 +32,11 @@ export default function SetPrayers() {
   const couple = useCouple();
   const save = useSavePoints();
   const publish = usePublish();
-  const router = useRouter();
   const [confirm, setConfirm] = useState(false);
-  const [saved, setSaved] = useState(true);
+  const [state, setState] = useState<"saved" | "saving" | "failed">("saved");
+  const waiting = usePausedVariables(prayerWrites.savePoints.mutationKey).length > 0;
+  // Close, Done and publishing all return to where this was opened from.
+  const { goBack } = useGoBack(routes.home);
   const [suggesting, setSuggesting] = useState(false);
   const suggest = useSuggestPrayers();
   // Offers the most recent non-empty week to copy from (Q-26).
@@ -40,8 +44,12 @@ export default function SetPrayers() {
   const previous = history.data?.find((h) => h.points.length > 0);
   const partner = couple.data?.partner?.display_name ?? "your partner";
   const commit = (next: PrayerPoint[]) => {
-    setSaved(false);
-    save.mutate(next, { onSuccess: () => setSaved(true) });
+    setState("saving");
+    save.mutate(next, {
+      onSuccess: () => setState("saved"),
+      onQueued: () => setState("saved"),
+      onError: () => setState("failed"),
+    });
   };
   // Ids are dropped so the server creates new rows instead of reusing last week's.
   const startFromLast = () => {
@@ -70,27 +78,38 @@ export default function SetPrayers() {
         const shared = w.status === "published";
         const doPublish = () =>
           publish.mutate(undefined, {
-            onSuccess: () => router.replace(routes.home),
-            onQueued: () => router.replace(routes.home),
+            onSuccess: goBack,
+            onQueued: goBack,
           });
         return (
           <>
             <div className="flex h-11 shrink-0 items-center justify-between px-3">
-              <Link
-                href={routes.home}
+              <button
+                type="button"
+                onClick={goBack}
                 aria-label="Close"
                 className="press flex h-11 w-11 items-center justify-center text-ink"
               >
                 <Icon name="x" size={22} />
-              </Link>
+              </button>
               <div role="status" className="flex items-center gap-1.5 pr-3 text-support text-stone">
-                {saved ? (
+                {waiting ? (
+                  <>
+                    <Icon name="offline" size={16} />
+                    Saved on this phone
+                  </>
+                ) : state === "failed" ? (
+                  <>
+                    <Icon name="alert" size={16} className="text-red" />
+                    Didn&rsquo;t save. Try again.
+                  </>
+                ) : state === "saving" ? (
+                  "Saving…"
+                ) : (
                   <>
                     <Icon name="check" size={16} strokeWidth={2} className="text-green" />
                     {shared ? "Saved" : "Draft saved"}
                   </>
-                ) : (
-                  "Saving…"
                 )}
               </div>
             </div>
@@ -103,7 +122,7 @@ export default function SetPrayers() {
               </h1>
               <Para className="mt-1.5">
                 {!mine
-                  ? `It’s ${partner}’s turn this week — you can still write it.`
+                  ? `It’s ${partner}’s turn this week. You can still write it.`
                   : shared
                     ? `${partner} can see these. Add another whenever you think of one, and change any they haven’t prayed yet.`
                     : `Write what’s on your heart. One is enough, and you can have up to ${MAX}.`}
@@ -220,68 +239,73 @@ export default function SetPrayers() {
                   </li>
                 )}
               </ol>
-              <section className="mt-10">
-                <p className="m-0 text-support font-semibold text-stone">This week</p>
-                <Para className="mt-1 text-stone">
-                  What&rsquo;s set for each day &mdash; a prayer with no days chosen shows up on all
-                  of them.
-                </Para>
-                <ol className="pebble m-0 mt-3 list-none px-[22px] py-2">
-                  {w.days.map((day) => {
-                    const weekday = weekdayOf(day.date);
-                    const dayItems = items.filter((p) => isForDay(p, weekday));
-                    const isToday = w.today === day.date;
-                    const name = dayName(day.date);
-                    return (
-                      <li
-                        key={day.date}
-                        className={cx(
-                          "flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-b-0",
-                          isToday && "-mx-3 rounded-input bg-plum-tint px-3",
-                        )}
-                      >
-                        <div className="flex min-w-0 grow flex-col gap-0.5 py-1">
-                          <span
-                            className={cx(
-                              "text-support font-semibold",
-                              isToday ? "text-plum" : "text-stone",
-                            )}
-                          >
-                            {name}
-                          </span>
-                          {dayItems.length === 0 ? (
-                            <span className="text-support text-stone">Nothing set</span>
-                          ) : (
-                            <span className="text-support text-ink">
-                              {dayItems.map((p) => p.title || "Untitled prayer").join(" · ")}
-                            </span>
+              {items.length > 0 && w.days.length > 0 ? (
+                <section className="mt-10">
+                  <p className="m-0 text-support font-semibold text-stone">This week</p>
+                  <Para className="mt-1 text-stone">
+                    What&rsquo;s set for each day. A prayer with no days chosen shows up on all of
+                    them.
+                  </Para>
+                  <ol className="pebble m-0 mt-3 list-none px-[22px] py-2">
+                    {w.days.map((day) => {
+                      const weekday = weekdayOf(day.date);
+                      const dayItems = items.filter((p) => isForDay(p, weekday));
+                      const isToday = w.today === day.date;
+                      const name = dayName(day.date);
+                      return (
+                        <li
+                          key={day.date}
+                          className={cx(
+                            "flex items-start justify-between gap-3 border-b border-line py-2.5 last:border-b-0",
+                            isToday && "-mx-3 rounded-input bg-plum-tint px-3",
                           )}
-                        </div>
-                        {items.length < MAX ? (
-                          <Link
-                            href={`${routes.prayerEdit()}?day=${weekday}`}
-                            className="press shrink-0 self-center text-support font-semibold text-plum no-underline"
-                          >
-                            Add for {name}
-                          </Link>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
+                        >
+                          <div className="flex min-w-0 grow flex-col gap-0.5 py-1">
+                            <span
+                              className={cx(
+                                "text-support font-semibold",
+                                isToday ? "text-plum" : "text-stone",
+                              )}
+                            >
+                              {name}
+                            </span>
+                            {dayItems.length === 0 ? (
+                              <span className="text-support text-stone">Nothing set</span>
+                            ) : (
+                              <span className="text-support text-ink">
+                                {dayItems.map((p) => p.title || "Untitled prayer").join(" · ")}
+                              </span>
+                            )}
+                          </div>
+                          {items.length < MAX ? (
+                            <Link
+                              href={`${routes.prayerEdit()}?day=${weekday}`}
+                              className="press shrink-0 self-center text-support font-semibold text-plum no-underline"
+                            >
+                              Add for {name}
+                            </Link>
+                          ) : null}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              ) : null}
             </Main>
             <div className="flex shrink-0 flex-col gap-2 px-6 pt-4 pb-safe">
               {shared ? (
-                <LinkButton href={routes.home}>Done</LinkButton>
+                <Button onClick={goBack}>Done</Button>
               ) : (
                 <>
-                  <Button onClick={() => setConfirm(true)} disabled={items.length === 0 || !saved}>
+                  <Button
+                    onClick={() => setConfirm(true)}
+                    disabled={items.length === 0 || (state === "saving" && !waiting)}
+                  >
                     Publish prayers
                   </Button>
-                  <LinkButton href={routes.home} variant="text">
+                  <Button variant="text" onClick={goBack}>
                     Save draft and finish later
-                  </LinkButton>
+                  </Button>
                 </>
               )}
             </div>
@@ -307,8 +331,8 @@ export default function SetPrayers() {
               <Para>
                 {/* "they" is used since a display name doesn't indicate pronoun. */}
                 {partner} will see {items.length === 1 ? "it" : `all ${items.length}`}. You can keep
-                adding and changing them all week &mdash; only the ones they&rsquo;ve already prayed
-                stay as they are.
+                adding and changing them all week. Only the ones they&rsquo;ve already prayed stay
+                as they are.
               </Para>
               <ol className="m-0 list-none border-y border-line py-1">
                 {items.map((p, i) => (

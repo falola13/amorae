@@ -265,7 +265,7 @@ export function Toast({
   return (
     <div
       role="status"
-      className="fixed inset-x-5 bottom-[calc(100px+var(--safe-bottom))] z-50 flex min-h-[54px] animate-rise items-center justify-between gap-2.5 rounded-[27px] bg-ink py-1 pl-5 pr-2 text-[15px] font-medium text-surface shadow-nav md:inset-x-auto md:bottom-8 md:left-1/2 md:w-[420px] md:-translate-x-1/2"
+      className="fixed inset-x-5 bottom-[calc(100px+var(--safe-bottom)+var(--kb,0px))] z-50 flex min-h-[54px] animate-rise items-center justify-between gap-2.5 rounded-[27px] bg-ink py-1 pl-5 pr-2 text-[15px] font-medium text-surface shadow-nav md:inset-x-auto md:bottom-8 md:left-1/2 md:w-[420px] md:-translate-x-1/2"
     >
       {message}
       {action ? (

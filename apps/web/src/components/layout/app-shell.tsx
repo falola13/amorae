@@ -64,7 +64,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (couple.isPending && !outlivesCouple) return <SplashView />;
   // An ended space doesn't need a live couple to render.
-  if (outlivesCouple && !couple.data) return <>{children}</>;
+  if (outlivesCouple && !couple.data)
+    return (
+      <Screen>
+        <div className="shrink-0" style={{ height: "calc(var(--safe-top) + 8px)" }} />
+        {children}
+      </Screen>
+    );
   // Full-screen error only when there's nothing to show; once loaded, a failed
   // background refetch keeps the app usable and each screen shows its own errors.
   if (!couple.data && couple.isError && !unpaired(couple.error)) {

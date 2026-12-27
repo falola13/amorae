@@ -6,6 +6,7 @@ import { useCouple, useMe } from "@/features/couple/hooks";
 import { useDeleteMilestone, useMilestones } from "@/features/together/hooks";
 import { MilestoneComposer } from "@/features/together/components/milestone-composer";
 import { countdown, daysAway, nextOccurrence, occursOn } from "@/features/together/milestones";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { iso } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { MilestoneRow } from "./milestone-row";
@@ -33,6 +34,14 @@ function derivedSub(m: Milestone, meId: string | undefined, partner: string): st
     return m.about === meId ? "From your profile" : `From ${partner}’s profile`;
   return null;
 }
+
+/** A date the app derived has its own page; one added by hand has a menu instead. */
+const pageFor = (source: Milestone["source"]) =>
+  source === "anniversary"
+    ? routes.ourDay()
+    : source === "birthday"
+      ? routes.birthday()
+      : undefined;
 
 function MilestoneActions({ date, onClose }: { date: Milestone | null; onClose: () => void }) {
   const remove = useDeleteMilestone();
@@ -68,12 +77,13 @@ export default function Milestones() {
   const hasAny = (ms.data?.length ?? 0) > 0;
   const [open, setOpen] = useState(false);
   const todayIso = iso(today());
+  const { bar } = useGoBack(routes.together);
   return (
     <>
-      <TopBar back="Our space" backHref={routes.together} />
+      <TopBar {...bar} />
       <Main>
         <div className="pt-2">
-          <Title size="display">Milestones</Title>
+          <Title size="display">Important dates</Title>
         </div>
         <QueryState queries={[ms, couple, me]} loading={<Skeleton />}>
           {(milestones, coupleData, meData) => {
@@ -144,6 +154,7 @@ export default function Milestones() {
                           title={d.title}
                           sub={derivedSub(d, meId, partner) ?? d.sub}
                           source={d.source}
+                          href={pageFor(d.source)}
                           isToday={isToday}
                           isSoon={!isToday && days > 0 && days <= 7}
                           right={countdown(d.next, today())}
@@ -170,6 +181,7 @@ export default function Milestones() {
                             (d.year_known === false ? "" : d.date.slice(0, 4))
                           }
                           source={d.source}
+                          href={pageFor(d.source)}
                           isToday={isToday}
                           isSoon={!isToday && days > 0 && days <= 7}
                           onAction={d.source ? undefined : () => setActing(d)}

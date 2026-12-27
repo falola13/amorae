@@ -110,7 +110,7 @@ export const relativeDay = (isoDate: string, today: string) => {
   return longDate(isoDate);
 };
 
-export const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+export const naira = (n: number) => `${n < 0 ? "−" : ""}₦${Math.abs(n).toLocaleString("en-NG")}`;
 
 /** "just now" / "2 hours ago" / "3 days ago", then falls back to a date. */
 export const timeAgo = (isoTimestamp: string, now = new Date()) => {

@@ -38,7 +38,7 @@ export function SectionHeading({
   sub?: ReactNode;
 }) {
   return (
-    <div className="mb-6">
+    <div className="mb-6 last:mb-0">
       {kicker ? <p className={cx("m-0", KICKER)}>{kicker}</p> : null}
       <h2 className="m-0 mt-2 font-text text-title font-normal text-ink">{children}</h2>
       {sub ? <p className="m-0 mt-1.5 text-support text-stone">{sub}</p> : null}
@@ -306,38 +306,14 @@ export function PastBirthdayLetters({
   );
 }
 
-/**
- * The writer's letter, before the day: a card to write it, change it, or see
- * when writing opens. Only ever given the partner's day — never mine — so the
- * birthday person cannot be shown a hint of what is waiting for them.
- */
-export function LetterAhead({ partner, className }: { partner: BirthdayDay; className?: string }) {
-  const card = letterCard(partner);
-  if (!card) {
-    if (partner.days_until <= 0) return null;
-    // Outside the window: say when it opens, plainly, and nothing more.
-    return (
-      <p className={cx("m-0 text-support text-stone", className)}>
-        You can write {partner.first_name} a letter from {writableFromLabel(partner)}. It stays
-        sealed until the morning of their birthday.
-      </p>
-    );
-  }
+/** The partner's birthday, too far off to write for yet: when writing opens, said plainly. */
+export function WritingOpens({ partner }: { partner: BirthdayDay }) {
+  if (partner.days_until <= 0 || letterCard(partner)) return null;
   return (
-    <Link
-      href={routes.birthdayLetter}
-      className={cx(
-        "press pebble flex items-center gap-4 px-5 py-4 text-ink no-underline",
-        className,
-      )}
-    >
-      <Icon name={partner.letter ? "letter" : "pencil"} size={22} className="shrink-0 text-plum" />
-      <span className="flex grow flex-col">
-        <span className="text-[16px] font-semibold">{card.title}</span>
-        <span className="text-support text-stone">{card.sub}</span>
-      </span>
-      <Icon name="right" size={18} className="text-stone" />
-    </Link>
+    <p className="m-0 text-support text-stone">
+      You can write {partner.first_name} a letter from {writableFromLabel(partner)}. It stays sealed
+      until the morning of their birthday.
+    </p>
   );
 }
 

@@ -9,6 +9,7 @@ import type { Season } from "@/features/season/derive";
 import { useTodayRequests } from "@/features/prayers/hooks";
 import type { Couple, PrayerWeek } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
+import { DidntLoad } from "./didnt-load";
 import { MyRequest, TheirRequest } from "./prayer-request-card";
 
 /**
@@ -16,14 +17,12 @@ import { MyRequest, TheirRequest } from "./prayer-request-card";
  * asked, the week's progress and the one primary action, whether they have
  * prayed, and your own request as a quiet line underneath. Until the week is
  * shared it holds the prompt to share it instead of progress.
- *
- * `weekPrompt` is told whether it may be the raised leaf: it may not while
- * their unprayed request already is.
  */
 export function TodaysPrayer({
   couple,
   week,
   weekPrompt,
+  onRetry,
   reminder,
   askToken,
   season,
@@ -32,7 +31,9 @@ export function TodaysPrayer({
   /** Advent to Epiphany: the day's reading leads the section. */
   season?: Season | null;
   week: PrayerWeek | undefined;
-  weekPrompt: (raised: boolean) => ReactNode;
+  weekPrompt: ReactNode;
+  /** The week couldn’t be fetched: try again. */
+  onRetry?: () => void;
   reminder: string | null;
   askToken?: number;
 }) {
@@ -97,8 +98,10 @@ export function TodaysPrayer({
             {reminder ? <> &middot; reminder {reminder}</> : null}
           </div>
         </>
+      ) : week || !onRetry ? (
+        weekPrompt
       ) : (
-        weekPrompt(Boolean(requests.data) && !(theirs && !theirs.prayed_at))
+        <DidntLoad what="This week’s prayers" onRetry={onRetry} />
       )}
 
       {requests.data ? <MyRequest request={mine} first={first} askToken={askToken} /> : null}

@@ -59,7 +59,7 @@ func TestForWritten_ChallengeStarted(t *testing.T) {
 		c := base
 		c.Mine = true
 		n, ok := ForWritten(c, sent.Add(time.Second))
-		if !ok || n.Message.Title != "Ada started Ten conversations" || n.Message.Body != "Just them — cheer them on." {
+		if !ok || n.Message.Title != "Ada started Ten conversations" || n.Message.Body != "Just them. Cheer them on." {
 			t.Fatalf("got %+v, %v", n.Message, ok)
 		}
 	})

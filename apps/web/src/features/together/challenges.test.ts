@@ -282,7 +282,7 @@ describe("marking rights", () => {
     expect(ownerLabel(theirs, "Adeola")).toBe("Adeola’s");
     expect(ownerLabel({ kind: "mine", can_edit: true }, "Adeola")).toBe("Just you");
     expect(ownerLabel({ kind: "together", can_edit: true }, "Adeola")).toBeNull();
-    expect(cheerOn("Adeola")).toBe("Adeola’s own — cheer them on.");
+    expect(cheerOn("Adeola")).toBe("Adeola’s own. Cheer them on.");
   });
   it("keeps a partner's own out of Home, the limit and the running keys", () => {
     const theirsC = challenge({ id: "p", kind: "mine", can_edit: false });
@@ -349,7 +349,7 @@ describe("starting", () => {
   });
   it("confirms in the right words", () => {
     expect(startConfirm("together", undefined)).toBe("Day 1 opens today for both of you.");
-    expect(startConfirm("mine", undefined)).toBe("Day 1 opens today — just for you.");
+    expect(startConfirm("mine", undefined)).toBe("Day 1 opens today, just for you.");
     expect(startConfirm("together", "2026-10-05")).toBe("Day 1 opens Monday 5 October.");
   });
 });

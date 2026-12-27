@@ -32,7 +32,10 @@ export async function loginAction(input: LoginInput): Promise<ActionError | unde
   redirect(next);
 }
 
-export async function registerAction(input: RegisterInput): Promise<ActionError | undefined> {
+export async function registerAction(
+  input: RegisterInput,
+  next?: string,
+): Promise<ActionError | undefined> {
   const parsed = registerSchema.safeParse(input);
   if (!parsed.success)
     return { message: "Check the highlighted fields.", fields: zodFields(parsed.error) };
@@ -44,7 +47,9 @@ export async function registerAction(input: RegisterInput): Promise<ActionError 
     return toActionError(error);
   }
   await setSession(result.token, result.expires_at);
-  redirect(routes.couple());
+  // A new account has no space yet, so an invitation is the only place worth returning to.
+  const after = safeNext(next);
+  redirect(after.startsWith(`${routes.join()}?`) ? after : routes.couple());
 }
 
 export async function logoutAction(): Promise<void> {

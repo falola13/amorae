@@ -20,7 +20,7 @@ var (
 	// The same curated challenge twice at once; one they wrote can be repeated.
 	ErrAlreadyRunning = apperr.Conflict("challenge_already_running", "That one’s already running.")
 	// MaxActive going at once.
-	ErrTooMany         = apperr.Conflict("too_many_challenges", "Three at once is plenty — finish or end one first.")
+	ErrTooMany         = apperr.Conflict("too_many_challenges", "Three at once is plenty. Finish or end one first.")
 	ErrUnknownTemplate = apperr.Invalid("challenge_unknown", "That challenge isn’t one of ours.")
 	ErrUnknownDay      = apperr.NotFound("challenge_day_not_found", "That day isn’t part of this challenge.")
 	// Days open one at a time, on the couple's own calendar.
@@ -32,13 +32,13 @@ var (
 	// A past challenge asked for by id that is not this couple's, or not anyone's.
 	ErrNoSuchChallenge = apperr.NotFound("challenge_not_found", "We can’t find that challenge.")
 	// The start can move only while nobody has begun.
-	ErrBegun = apperr.Conflict("challenge_begun", "It’s already begun — the start can’t move now.")
+	ErrBegun = apperr.Conflict("challenge_begun", "It’s already begun. The start can’t move now.")
 	// Together to just-me only while the other partner has not joined in.
 	ErrKindLocked = apperr.Conflict("challenge_kind_locked", "Your partner has already joined in.")
 	// Proposed and not yet answered: nothing to mark or change until it is.
 	ErrAwaitingAnswer = apperr.Conflict("challenge_proposed", "This one is waiting for a yes from your partner.")
 	// More proposals waiting than MaxProposed.
-	ErrTooManyProposed = apperr.Conflict("too_many_proposed", "Two are already waiting for an answer — let those be settled first.")
+	ErrTooManyProposed = apperr.Conflict("too_many_proposed", "Two are already waiting for an answer. Let those be settled first.")
 	// Only the partner it was proposed to answers it, and only while it waits.
 	ErrNotYoursToAnswer = apperr.Conflict("challenge_not_yours_to_answer", "That one isn’t waiting on you.")
 )

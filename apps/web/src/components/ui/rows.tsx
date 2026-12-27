@@ -74,7 +74,7 @@ export function Section({
   return (
     <section className={cx("flex flex-col gap-2.5", className)}>
       {/* Hearth: a small serif head, then the rows on one raised pebble. */}
-      <div className="flex items-baseline justify-between gap-3 px-1">
+      <div className="flex items-baseline justify-between gap-3">
         <h2 className="m-0 font-text text-[20px] font-[500] tracking-[-0.01em] text-ink">
           {label}
         </h2>
@@ -325,9 +325,12 @@ export function SettingRow({
 export function Checkbox({
   checked,
   onChange,
+  todo = true,
   children,
 }: {
   checked: boolean;
+  /** A thing to do goes quiet once ticked; something agreed to does not. */
+  todo?: boolean;
   onChange: (v: boolean) => void;
   children: ReactNode;
 }) {
@@ -339,7 +342,7 @@ export function Checkbox({
       onClick={() => onChange(!checked)}
       className={cx(
         "press flex h-12 w-full items-center gap-3.5 bg-transparent p-0 text-left text-[16px] font-medium",
-        checked ? "text-stone" : "text-ink",
+        checked && todo ? "text-stone" : "text-ink",
       )}
     >
       {checked ? (

@@ -8,6 +8,7 @@ import { usePastQuestions } from "@/features/questions/hooks";
 import { VerdictTag } from "@/features/questions/verdict";
 import type { QuestionAnswer, QuestionEntry } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 
 /** Every earlier day's question, with both answers where you wrote yours. */
@@ -15,9 +16,11 @@ export default function PastQuestions() {
   const past = usePastQuestions();
   const partner = (useCouple().data?.partner?.display_name ?? "your partner").split(" ")[0];
 
+  const { bar } = useGoBack(routes.together);
+
   return (
     <>
-      <TopBar back="Our space" backHref={routes.together} />
+      <TopBar {...bar} />
       <Main>
         <div className="pt-2">
           <Title size="display">Past questions</Title>
@@ -68,9 +71,9 @@ function Day({ day, partner, last }: { day: QuestionEntry; partner: string; last
   const right = day.theirs
     ? null
     : day.mine
-      ? `Sealed — ${partner} didn’t answer that day`
+      ? `Sealed: ${partner} didn’t answer that day`
       : day.theirs_answered
-        ? `Sealed — ${partner} answered, and yours wasn’t written`
+        ? `Sealed: ${partner} answered, and yours wasn’t written`
         : `${partner} didn’t answer that day`;
   return (
     <article className={`flex flex-col gap-3 py-5 ${last ? "" : "border-b border-line"}`}>

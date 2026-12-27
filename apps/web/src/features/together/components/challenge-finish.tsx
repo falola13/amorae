@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useReplace } from "@/lib/hooks/use-go-back";
 import { useState } from "react";
 
 import { Main } from "@/components/layout/screen";
@@ -104,7 +104,7 @@ export function ChallengeFinish({
   partner: string;
   canStartAnother: boolean;
 }) {
-  const router = useRouter();
+  const replace = useReplace();
   const reflect = useChallengeReflection();
   const again = useStartChallenge();
   const markable = isMarkable(c);
@@ -156,8 +156,8 @@ export function ChallengeFinish({
               again.mutate(
                 { again: c.id },
                 {
-                  onSuccess: (v) => router.replace(routes.challenge(v.id)),
-                  onQueued: () => router.replace(routes.challenges),
+                  onSuccess: (v) => replace(routes.challenge(v.id)),
+                  onQueued: () => replace(routes.challenges),
                 },
               )
             }
@@ -232,7 +232,7 @@ export function ChallengeFinish({
       <StartChallengeSheet
         template={picked}
         onClose={() => setStarting(null)}
-        onStarted={() => router.replace(routes.challenges)}
+        onStarted={() => replace(routes.challenges)}
       />
     </Main>
   );

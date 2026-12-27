@@ -34,9 +34,9 @@ export default function Devices() {
         {(list) => (
           <Main>
             <div className="pt-3">
-              <Title>Where you&rsquo;re signed in</Title>
+              <Title>Where you&rsquo;re logged in</Title>
               <Para className="mt-1.5">
-                Every device signed in to your account. Signing out of the others ends them straight
+                Every device logged in to your account. Logging out the others ends them straight
                 away; this one stays.
               </Para>
             </div>
@@ -56,12 +56,12 @@ export default function Devices() {
                   onClick={() => setConfirm(true)}
                   loading={signOutOthers.isPending}
                 >
-                  Sign out {others === 1 ? "the other device" : `the other ${others} devices`}
+                  Log out {others === 1 ? "the other device" : `the other ${others} devices`}
                 </Button>
               </div>
             ) : (
               <Para size="support" className="mt-6">
-                This is the only device signed in.
+                This is the only device logged in.
               </Para>
             )}
           </Main>
@@ -70,19 +70,19 @@ export default function Devices() {
       <Sheet
         open={confirm}
         onClose={() => setConfirm(false)}
-        title="Sign out other devices?"
+        title="Log out other devices?"
         labelledBy="so-h"
       >
         <Para>
           {others === 1 ? "That device" : "Those devices"} will need your email and password again.
-          You&rsquo;ll stay signed in here.
+          You&rsquo;ll stay logged in here.
         </Para>
         <div className="flex flex-col gap-1 pt-1">
           <Button onClick={endOthers} loading={signOutOthers.isPending}>
-            Sign {others === 1 ? "it" : "them"} out
+            Log {others === 1 ? "it" : "them"} out
           </Button>
           <Button variant="text" onClick={() => setConfirm(false)}>
-            Keep {others === 1 ? "it" : "them"} signed in
+            Keep {others === 1 ? "it" : "them"} logged in
           </Button>
         </div>
       </Sheet>
@@ -103,7 +103,7 @@ function SessionRow({ session, last }: { session: SessionInfo; last?: boolean })
         {session.current ? <Micro tone="plum">This device</Micro> : null}
       </div>
       <span className="text-support text-stone">
-        {used} &middot; signed in {longDate(session.created_at.slice(0, 10))}
+        {used} &middot; logged in {longDate(session.created_at.slice(0, 10))}
       </span>
     </div>
   );

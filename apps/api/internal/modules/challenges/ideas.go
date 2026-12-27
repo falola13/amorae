@@ -18,11 +18,11 @@ import (
 // of them wave it away, a newer one replaces it, or it runs out.
 
 var (
-	ErrNoSuggestion = apperr.NotFound("suggestion_not_found", "That idea has gone — ask for a new one.")
+	ErrNoSuggestion = apperr.NotFound("suggestion_not_found", "That idea has gone. Ask for a new one.")
 	// No model configured, or it failed twice in a row.
 	ErrIdeasUnavailable = apperr.Conflict("ideas_unavailable", "Ideas aren’t available right now. Try again a little later.")
 	ErrIdeasToday       = apperr.Conflict("ideas_limit", "That’s three ideas today. Come back tomorrow for more.")
-	ErrNoTweaksLeft     = apperr.Conflict("no_tweaks_left", "That’s all the changes for this one — adjust it yourself, or ask for a new idea.")
+	ErrNoTweaksLeft     = apperr.Conflict("no_tweaks_left", "That’s all the changes for this one. Adjust it yourself, or ask for a new idea.")
 )
 
 // The categories an idea, and a challenge, can be filed under.

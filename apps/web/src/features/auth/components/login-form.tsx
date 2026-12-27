@@ -2,11 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Alert, Button, Field, LinkButton } from "@/components/ui/kit";
 import { Bottom, ShowButton } from "@/components/ui/onboarding-bits";
+import { NETWORK_ERROR_MESSAGE } from "@/lib/api/envelope";
 import { loginSchema, type LoginInput } from "@/lib/api/schemas";
 import { loginAction } from "../actions";
 import { routes } from "@/lib/routes";
@@ -25,7 +27,14 @@ export function LoginForm({ next, expired }: { next: string; expired?: boolean }
 
   const onSubmit = async (input: LoginInput) => {
     setMessage(null);
-    const err = await loginAction(input); // redirects on success
+    let err;
+    try {
+      err = await loginAction(input); // redirects on success
+    } catch (error) {
+      unstable_rethrow(error);
+      setMessage(NETWORK_ERROR_MESSAGE);
+      return;
+    }
     if (err) {
       setMessage(err.message);
       for (const [k, v] of Object.entries(err.fields ?? {}))
@@ -65,7 +74,12 @@ export function LoginForm({ next, expired }: { next: string; expired?: boolean }
         <Button type="submit" loading={isSubmitting}>
           Log in
         </Button>
-        <LinkButton href={routes.register} variant="text">
+        <LinkButton
+          href={
+            next === "/" ? routes.register : `${routes.register}?next=${encodeURIComponent(next)}`
+          }
+          variant="text"
+        >
           Create an account instead
         </LinkButton>
       </Bottom>

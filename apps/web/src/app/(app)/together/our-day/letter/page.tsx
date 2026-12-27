@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
 import { useState } from "react";
 
 import { Main } from "@/components/layout/screen";
@@ -9,6 +9,7 @@ import { useAnniversary, useWriteLetter } from "@/features/anniversary/hooks";
 import { useCouple } from "@/features/couple/hooks";
 import { isApiError } from "@/lib/api/errors";
 import { weekdayDate } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 
 const MAX = 6000;
@@ -19,7 +20,6 @@ const MAX = 6000;
  * person writing it most wants to be sure of.
  */
 export default function LetterPage() {
-  const router = useRouter();
   const anniversary = useAnniversary();
   const couple = useCouple();
   const write = useWriteLetter();
@@ -34,7 +34,8 @@ export default function LetterPage() {
   const kept = a?.mine?.text ?? "";
   const draft = text ?? kept;
   const dirty = draft.trim() !== kept.trim();
-  const leave = () => router.replace(routes.ourDay());
+  const { goBack: leave } = useGoBack(routes.ourDay());
+  useAskBeforeBack(dirty, () => setLeaving(true));
 
   const keep = () => {
     if (!draft.trim()) {

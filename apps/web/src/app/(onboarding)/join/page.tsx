@@ -34,7 +34,8 @@ function JoinForm() {
   const couple = useCouple();
 
   // Already in a space: entering another code can only fail, so don't offer it.
-  const paired = Boolean(couple.data?.partner);
+  // Only before joining, or this would override the next step after a successful join.
+  const paired = Boolean(couple.data?.partner) && join.isIdle;
   useEffect(() => {
     if (paired) router.replace(routes.home);
   }, [paired, router]);
@@ -58,7 +59,7 @@ function JoinForm() {
 
   const onSubmit = (v: Form) =>
     join.mutate(inviteChars(v.code), {
-      onSuccess: () => router.push(routes.install),
+      onSuccess: () => router.replace(routes.install),
       onError: (e) =>
         setError("code", {
           message: isApiError(e)

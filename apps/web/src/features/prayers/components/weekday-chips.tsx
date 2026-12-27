@@ -12,8 +12,8 @@ const DAYS = [
 
 const chipClass = (active: boolean, wide = false) =>
   cx(
-    "press flex h-9 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold",
-    wide ? "px-3.5" : "w-9",
+    "press flex h-11 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold",
+    wide ? "px-3" : "max-w-11 flex-1",
     active ? "bg-plum-tint text-plum" : "text-stone",
   );
 
@@ -49,43 +49,48 @@ export function WeekdayChips({
   };
 
   return (
-    <div role="group" aria-label="Which days?" className="-mx-1 flex flex-wrap gap-1">
-      <button
-        type="button"
-        aria-pressed={everyDay}
-        onClick={() => onChange([])}
-        className={chipClass(everyDay, true)}
-      >
-        Every day
-      </button>
-      <button
-        type="button"
-        aria-pressed={sameDays(value, WEEKDAYS)}
-        onClick={() => onChange(WEEKDAYS)}
-        className={chipClass(sameDays(value, WEEKDAYS), true)}
-      >
-        Weekdays
-      </button>
-      <button
-        type="button"
-        aria-pressed={sameDays(value, WEEKEND)}
-        onClick={() => onChange(WEEKEND)}
-        className={chipClass(sameDays(value, WEEKEND), true)}
-      >
-        Weekend
-      </button>
-      {DAYS.map((d) => (
+    <div role="group" aria-label="Which days?" className="-mx-1 flex flex-col gap-1">
+      <div className="flex flex-wrap gap-1">
         <button
-          key={d.value}
           type="button"
-          aria-pressed={!everyDay && value.includes(d.value)}
-          aria-label={d.full}
-          onClick={() => toggle(d.value)}
-          className={chipClass(!everyDay && value.includes(d.value))}
+          aria-pressed={everyDay}
+          onClick={() => onChange([])}
+          className={chipClass(everyDay, true)}
         >
-          {d.short}
+          Every day
         </button>
-      ))}
+        <button
+          type="button"
+          aria-pressed={sameDays(value, WEEKDAYS)}
+          onClick={() => onChange(WEEKDAYS)}
+          className={chipClass(sameDays(value, WEEKDAYS), true)}
+        >
+          Weekdays
+        </button>
+        <button
+          type="button"
+          aria-pressed={sameDays(value, WEEKEND)}
+          onClick={() => onChange(WEEKEND)}
+          className={chipClass(sameDays(value, WEEKEND), true)}
+        >
+          Weekend
+        </button>
+      </div>
+      {/* The week on its own line, so it is never split across two. */}
+      <div className="flex max-w-[340px] justify-between">
+        {DAYS.map((d) => (
+          <button
+            key={d.value}
+            type="button"
+            aria-pressed={!everyDay && value.includes(d.value)}
+            aria-label={d.full}
+            onClick={() => toggle(d.value)}
+            className={chipClass(!everyDay && value.includes(d.value))}
+          >
+            {d.short}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

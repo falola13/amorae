@@ -16,6 +16,7 @@ import { QueryState } from "@/components/ui/query-state";
 import { useAnswered } from "@/features/prayers/hooks";
 import type { AnsweredPrayer } from "@/lib/api/types";
 import { longDate, monthName } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 
 // Deliberately no count or filter of unanswered prayers.
@@ -39,9 +40,11 @@ function Answered({ a }: { a: AnsweredPrayer }) {
 
 export default function AnsweredPage() {
   const answered = useAnswered();
+  // Opened from Home and Together too.
+  const { bar } = useGoBack(routes.prayers);
   return (
     <>
-      <TopBar back="Prayers" backHref={routes.prayers} />
+      <TopBar {...bar} />
       <Main>
         <div className="pt-2">
           <Title size="display">Answered</Title>
@@ -53,7 +56,7 @@ export default function AnsweredPage() {
                 <EmptyState
                   ghost="dots"
                   title="Nothing marked yet."
-                  text="When something you prayed for happens, mark it — from the prayer itself, however long afterwards. It will be kept here."
+                  text="When something you prayed for happens, mark it from the prayer itself, however long afterwards. It will be kept here."
                   cta={<LinkButton href={routes.prayers}>Go to this week’s prayers</LinkButton>}
                 />
               );

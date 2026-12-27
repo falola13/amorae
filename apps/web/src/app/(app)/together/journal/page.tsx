@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useCouple } from "@/features/couple/hooks";
 import { useJournal } from "@/features/together/hooks";
 import { JournalComposer } from "@/features/together/components/journal-composer";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { iso, relativeDay } from "@/lib/dates";
 import type { JournalEntry } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
@@ -34,9 +35,10 @@ export default function Journal() {
   const partner = couple.data?.partner?.display_name ?? "Partner";
   const partnerPhoto = couple.data?.partner?.photo_url;
   const todayIso = iso(today());
+  const { bar } = useGoBack(routes.together);
   return (
     <>
-      <TopBar back="Our story" backHref={routes.story} />
+      <TopBar {...bar} />
       <Main>
         <div className="pt-2">
           <Title size="display">Journal</Title>

@@ -143,7 +143,7 @@ export const togetherWrites = {
   // queue like the rest (FR-PWA-009).
   updateGoal: defineWrite({
     mutationKey: ["goals", "update"],
-    mutationFn: ({ id, patch }: { id: string; patch: { done?: boolean } }) =>
+    mutationFn: ({ id, patch }: { id: string; patch: Partial<GoalInput> & { done?: boolean } }) =>
       api.updateGoal(id, patch),
     invalidates: [keys.goals, keys.timelineAll],
     idempotent: "sets the fields it names to the values it carries, however often it lands.",

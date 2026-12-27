@@ -157,7 +157,7 @@ func (s *Service) Answer(ctx context.Context, userID uuid.UUID, text string, gue
 	if guess != nil {
 		if !assemble(userID, day, "", answers).CanGuess {
 			return Entry{}, apperr.Validation(map[string]string{
-				"guess": "Both answers are already open — a guess has to come before that.",
+				"guess": "Both answers are already open. A guess has to come before that.",
 			})
 		}
 		cleanGuess, err := ValidateGuess(*guess)

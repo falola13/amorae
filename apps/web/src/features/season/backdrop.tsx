@@ -15,11 +15,12 @@ import { useSeason } from "./hooks";
 
    Each screen gets the part that suits it:
      hero    welcome and sign-in: the whole arrangement; on a wide screen it
-             fills the window and the form sits in the empty paper beside it
+             fills the window and the form sits in the empty paper beside it.
+             On a phone only welcome has room for it; the forms get the tip
      corner  Home: the branch and bauble over the greeting, faded out before
              the first card
-     sprig   everywhere else: just the tip of the branch in the corner
-   Legal pages get none; sheets and the tab bar get none.
+     sprig   Together and Settings: just the tip of the branch in the corner
+   Screens deeper in get none; neither do legal pages, sheets and the tab bar.
 
    The art is CSS backgrounds (globals.css, .season-art), not <img>, so the
    browser only fetches the one frame the theme and screen width call for.
@@ -28,6 +29,12 @@ import { useSeason } from "./hooks";
    and then a glint crosses the bauble. */
 
 type Variant = "hero" | "corner" | "sprig";
+
+// The tabs with that corner free: Prayers needs the whole line for its title,
+// and Our story has its buttons there. Not the
+// screens deeper in: there the top right corner holds Save, Send and Done, and
+// nothing may lie under those.
+const TAB_ROOTS = ["/together", "/settings"];
 
 function variantFor(path: string): Variant | null {
   if (path.startsWith("/terms") || path.startsWith("/privacy") || path.startsWith("/legal"))
@@ -42,7 +49,7 @@ function variantFor(path: string): Variant | null {
   )
     return "hero";
   if (path === "/" || path.startsWith("/onboarding") || path.startsWith("/pair")) return "corner";
-  return "sprig";
+  return TAB_ROOTS.includes(path) ? "sprig" : null;
 }
 
 /**
@@ -61,7 +68,13 @@ export function SeasonBackdrop() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden md:overflow-visible"
     >
-      <div className={cx("season-art", `season-art--${v}`)}>
+      <div
+        className={cx(
+          "season-art",
+          `season-art--${v}`,
+          v === "hero" && path !== "/welcome" && "season-art--form",
+        )}
+      >
         {/* The bauble's highlight, placed on the bauble in the tall frame. */}
         <span className="season-art__glint" />
       </div>

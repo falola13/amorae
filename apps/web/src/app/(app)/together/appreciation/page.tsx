@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -14,11 +13,22 @@ import {
   useUndoAppreciation,
 } from "@/features/together/hooks";
 import { appreciationSchema } from "@/lib/api/schemas";
+import { useGoBack } from "@/lib/hooks/use-go-back";
+import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
 import { iso, relativeDay } from "@/lib/dates";
 import { useOnline } from "@/lib/query/offline";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
-import { BareTextarea, ComposeBar, Micro, Toast } from "@/components/ui/kit";
+import {
+  BareTextarea,
+  Button,
+  ComposeBar,
+  Micro,
+  Para,
+  Sheet,
+  Title,
+  Toast,
+} from "@/components/ui/kit";
 
 type AppreciationFormInput = z.infer<typeof appreciationSchema>;
 
@@ -26,12 +36,13 @@ type AppreciationFormInput = z.infer<typeof appreciationSchema>;
 const UNDO_VISIBLE_MS = 5000;
 
 export default function Appreciation() {
-  const router = useRouter();
+  const { goBack } = useGoBack(routes.together);
   const couple = useCouple();
   const list = useAppreciations();
   const send = useSendAppreciation();
   const undo = useUndoAppreciation();
   const online = useOnline();
+  const [leaving, setLeaving] = useState(false);
   const [sentId, setSentId] = useState<string | null>(null);
   const me = couple.data?.me;
   const partner = couple.data?.partner?.display_name ?? "your partner";
@@ -40,11 +51,12 @@ export default function Appreciation() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<AppreciationFormInput>({
     resolver: zodResolver(appreciationSchema),
     defaultValues: { text: "" },
   });
+  useAskBeforeBack(isDirty, () => setLeaving(true));
   const onSubmit = (v: AppreciationFormInput) =>
     send.mutate(
       { text: v.text },
@@ -61,7 +73,7 @@ export default function Appreciation() {
   return (
     <>
       <ComposeBar
-        cancelHref={routes.together}
+        onCancel={() => (isDirty ? setLeaving(true) : goBack())}
         label={`To ${partner}`}
         done="Send"
         onDone={() => void handleSubmit(onSubmit)()}
@@ -73,9 +85,7 @@ export default function Appreciation() {
         className="flex flex-col gap-2.5 px-6 pt-6"
         noValidate
       >
-        <p aria-hidden="true" className="text-title leading-[1.2] text-stone">
-          Something I appreciate about you&hellip;
-        </p>
+        <Title>Something I appreciate about you&hellip;</Title>
         <BareTextarea
           id="ap"
           label="Something I appreciate about you"
@@ -83,7 +93,7 @@ export default function Appreciation() {
           rows={4}
           autoFocus
           placeholder="One true sentence is plenty."
-          className="min-h-[128px] text-reading"
+          className="min-h-[110px] text-[19px] leading-[1.6]"
           error={errors.text?.message}
           {...register("text")}
         />
@@ -92,6 +102,22 @@ export default function Appreciation() {
           Send
         </button>
       </form>
+      <Sheet
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        title="Leave without sending?"
+        labelledBy="appreciation-leave-h"
+      >
+        <Para>What you have written here won&rsquo;t be kept.</Para>
+        <div className="flex flex-col gap-1">
+          <Button variant="secondary" onClick={goBack}>
+            Leave
+          </Button>
+          <Button variant="text" onClick={() => setLeaving(false)}>
+            Keep writing
+          </Button>
+        </div>
+      </Sheet>
       <section className="mt-7 flex grow flex-col px-6">
         <Micro className="pb-3">Between you, lately</Micro>
         <div className="flex flex-col gap-3">
@@ -123,9 +149,6 @@ export default function Appreciation() {
           }}
         />
       ) : null}
-      <button type="button" className="sr-only" onClick={() => router.push(routes.together)}>
-        Back to our space
-      </button>
     </>
   );
 }

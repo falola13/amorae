@@ -11,6 +11,7 @@ import { MAX_PHOTO_BYTES } from "@/features/together/writes";
 import { MemoryComposer } from "@/features/together/components/memory-composer";
 import { MemoryEditSheet } from "@/features/together/components/memory-edit-sheet";
 import type { Memory } from "@/lib/api/types";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { longDate, monthName } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { Icon } from "@/components/icons";
@@ -97,7 +98,7 @@ function MomentActions({ memory, onClose }: { memory: Memory | null; onClose: ()
 
   if (confirming) {
     return (
-      <Sheet open onClose={close} title="Delete this moment?" labelledBy="del-mem-h">
+      <Sheet open onClose={close} title="Delete this memory?" labelledBy="del-mem-h">
         <Para>
           “{memory.title}” goes for both of you
           {memory.has_photo ? ", and the photo with it" : ""}. There is no undo.
@@ -157,7 +158,7 @@ function MomentActions({ memory, onClose }: { memory: Memory | null; onClose: ()
           disabled={busy}
           onClick={() => setConfirming(true)}
         >
-          Delete this moment
+          Delete this memory
         </Button>
       </div>
     </Sheet>
@@ -165,8 +166,8 @@ function MomentActions({ memory, onClose }: { memory: Memory | null; onClose: ()
 }
 
 function keptLine(count: number, oldest: string) {
-  const moments = count === 1 ? "One moment" : `${count} moments`;
-  return `${moments} kept, back to ${monthName(oldest)} ${oldest.slice(0, 4)}.`;
+  const memories = count === 1 ? "One memory" : `${count} memories`;
+  return `${memories} kept, back to ${monthName(oldest)} ${oldest.slice(0, 4)}.`;
 }
 
 export default function Memories() {
@@ -177,16 +178,17 @@ export default function Memories() {
   const [acting, setActing] = useState<Memory | null>(null);
   // Persists (no auto-dismiss) since it flags a photo that still needs re-uploading.
   const [photoFailed, setPhotoFailed] = useState(false);
+  const { bar } = useGoBack(routes.together);
   return (
     <>
-      <TopBar back="Our story" backHref={routes.story} />
+      <TopBar {...bar} />
       <Main>
         <div className="pt-2">
           <Title size="display">Memories</Title>
         </div>
         {photoFailed ? (
           <div className="mt-3 flex flex-col gap-1.5">
-            <Alert message="The moment was saved, but the photo didn’t upload." />
+            <Alert message="The memory was saved, but the photo didn’t upload." />
             <button
               type="button"
               onClick={() => setPhotoFailed(false)}
@@ -203,10 +205,10 @@ export default function Memories() {
                 <EmptyState
                   ghost="frames"
                   title="Your story starts here."
-                  text="Save your first shared moment."
+                  text="Save your first shared memory."
                   cta={
                     <Button icon="plus" onClick={() => setOpen(true)}>
-                      Save a moment
+                      Save a memory
                     </Button>
                   }
                 />
@@ -265,7 +267,7 @@ export default function Memories() {
       {hasAny ? (
         <BottomActions>
           <Button icon="plus" onClick={() => setOpen(true)}>
-            Save a moment from today
+            Save a memory from today
           </Button>
         </BottomActions>
       ) : null}

@@ -199,7 +199,7 @@ WITH items AS (
 	       ch.title,
 	       CASE
 	           WHEN ch.kind = 'mine' AND u.display_name IS NOT NULL THEN
-	               CASE WHEN ch.status = 'finished' THEN 'Finished — just ' ELSE 'Ended early — just ' END
+	               CASE WHEN ch.status = 'finished' THEN 'Finished, just ' ELSE 'Ended early, just ' END
 	               || u.display_name
 	           WHEN ch.status = 'finished' THEN 'Finished together'
 	           ELSE 'Ended early'

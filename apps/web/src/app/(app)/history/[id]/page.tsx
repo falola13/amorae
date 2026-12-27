@@ -3,10 +3,12 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useCouple } from "@/features/couple/hooks";
+import { AnsweredBlock } from "@/features/prayers/components/answered-block";
 import { DaysRow } from "@/features/prayers/components/days-row";
 import { setterSentence, prayerCount } from "@/features/prayers/derive";
 import { useSaveReflection, useWeekById } from "@/features/prayers/hooks";
 import { range } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import { Main } from "@/components/layout/screen";
 import { BareTextarea, Button, Micro, Para, Skeleton, Title, TopBar } from "@/components/ui/kit";
@@ -20,10 +22,11 @@ export default function HistoryDetail() {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const partner = couple.data?.partner?.display_name ?? "your partner";
+  const { bar } = useGoBack(routes.history);
 
   return (
     <>
-      <TopBar back="History" backHref={routes.history} />
+      <TopBar {...bar} />
       <QueryState
         queries={[week]}
         frame={inPage}
@@ -68,12 +71,14 @@ export default function HistoryDetail() {
                     <span className="tabular w-[22px] pt-[3px] text-support font-semibold text-stone">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="flex flex-col gap-px">
+                    <div className="flex min-w-0 grow flex-col gap-px">
                       <span className="text-bodylg font-semibold tracking-[-0.01em]">
                         {p.title}
                       </span>
                       <span className="text-support text-stone">{who(p.id)}</span>
-                    </span>
+                      {/* A week that was never shared can't be answered. */}
+                      {w.status === "published" ? <AnsweredBlock p={p} /> : null}
+                    </div>
                   </li>
                 ))}
               </ol>

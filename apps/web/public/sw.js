@@ -17,7 +17,7 @@
 // only installs a new worker when these bytes change, and installing is what
 // refreshes the precached offline page and clears old caches.
 
-const VERSION = "v2";
+const VERSION = "v3";
 const PRECACHE = `amorae-precache-${VERSION}`;
 const STATIC_CACHE = `amorae-static-${VERSION}`;
 const ASSET_CACHE = `amorae-assets-${VERSION}`;
@@ -202,6 +202,20 @@ function show({ title, body, path, tag }) {
   });
 }
 
+// Whether the page took it (components/pwa/open-from-push.tsx). A page from before it
+// knew how, or one the phone has frozen, says nothing.
+function askToOpen(client, path) {
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    const timer = setTimeout(() => resolve(false), 800);
+    port1.onmessage = () => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    client.postMessage({ type: "open", path }, [port2]);
+  });
+}
+
 // Tapping it goes where the notification is about — reusing the open tab if
 // there is one, so people do not collect windows.
 self.addEventListener("notificationclick", (event) => {
@@ -213,7 +227,10 @@ self.addEventListener("notificationclick", (event) => {
       const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const client of clients) {
         if (new URL(client.url).origin === self.location.origin) {
-          await client.focus();
+          const shown = await client.focus();
+          // The open app goes there itself, keeping what it has loaded and
+          // anything half written; only one that doesn't answer is navigated.
+          if (await askToOpen(shown ?? client, path)) return;
           if ("navigate" in client) await client.navigate(path);
           return;
         }

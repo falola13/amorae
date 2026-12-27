@@ -103,7 +103,7 @@ export function ChallengeRunning({
   return (
     <Main>
       <div className="pt-2">
-        <Title size="display">Running now</Title>
+        <Title size="display">Challenges</Title>
         <Para className="mt-1.5">One small thing a day. Skip any day you need to.</Para>
       </div>
       <ol className="m-0 mt-4 flex list-none flex-col gap-3 p-0">

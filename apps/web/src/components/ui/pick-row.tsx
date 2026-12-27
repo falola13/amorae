@@ -50,6 +50,7 @@ export function PickRow({
   placeholder,
   disabled,
   last,
+  tight,
 }: {
   icon: IconName;
   label: string;
@@ -62,6 +63,8 @@ export function PickRow({
   placeholder?: string;
   disabled?: boolean;
   last?: boolean;
+  /** Drops the chevron, for a row that shares its line with a button. */
+  tight?: boolean;
 }) {
   const id = useId();
   // null follows `value`; a string once the user is typing their own keystrokes.
@@ -85,7 +88,7 @@ export function PickRow({
       )}
     >
       <Icon name={icon} size={22} className="shrink-0 text-stone" />
-      <span className="grow truncate">{label}</span>
+      <span className="shrink-0 grow">{label}</span>
       <span
         className={cx(
           "tabular truncate",
@@ -140,12 +143,14 @@ export function PickRow({
         />
       ) : null}
 
-      <Icon
-        name="right"
-        size={16}
-        className={cx("shrink-0 text-stone", !onChange && "invisible")}
-        aria-hidden="true"
-      />
+      {tight ? null : (
+        <Icon
+          name="right"
+          size={16}
+          className={cx("shrink-0 text-stone", !onChange && "invisible")}
+          aria-hidden="true"
+        />
+      )}
     </label>
   );
 }

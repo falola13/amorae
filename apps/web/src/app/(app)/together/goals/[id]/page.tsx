@@ -4,23 +4,26 @@ import { PartnerNotice } from "@/features/couple/components/partner-notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { useCouple } from "@/features/couple/hooks";
 import { useAddProgress, useGoal, useUpdateGoal } from "@/features/together/hooks";
 import { sumOf } from "@/features/together/goals";
-import { progressSchema } from "@/lib/api/schemas";
+import { goalSchema, progressSchema } from "@/lib/api/schemas";
+import type { Goal } from "@/lib/api/types";
 import { dayNum, daysUntil, naira, range, shortMonth } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
 import { Main } from "@/components/layout/screen";
+import { PickRow } from "@/components/ui/pick-row";
 import { QueryState, inPage } from "@/components/ui/query-state";
 import {
   BareInput,
   Bar,
   BottomActions,
   Button,
+  Field,
   Initial,
   Micro,
   Para,
@@ -42,6 +45,104 @@ const progressFormSchema = z.object({
 type ProgressFormInput = z.input<typeof progressFormSchema>;
 type ProgressFormOutput = z.output<typeof progressFormSchema>;
 
+// The unit stays as it was: changing it would give what's already added a new meaning.
+const editSchema = goalSchema
+  .pick({ title: true, why: true, target: true, start_date: true, end_date: true })
+  .refine((v) => v.end_date >= v.start_date, {
+    path: ["end_date"],
+    message: "This is before it starts.",
+  });
+type EditInput = z.infer<typeof editSchema>;
+
+/** Mounted only while open, so it starts from the goal as it is now. */
+function EditGoalSheet({ goal, onClose }: { goal: Goal; onClose: () => void }) {
+  const update = useUpdateGoal();
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isDirty },
+  } = useForm<EditInput>({
+    resolver: zodResolver(editSchema),
+    defaultValues: {
+      title: goal.title,
+      why: goal.why ?? "",
+      target: goal.target,
+      start_date: goal.start_date,
+      end_date: goal.end_date,
+    },
+  });
+  const onSubmit = (v: EditInput) =>
+    update.mutate(
+      // An empty "why" is sent too, so it can be cleared.
+      { id: goal.id, patch: { ...v, why: v.why ?? "" } },
+      { onSuccess: onClose, onQueued: onClose },
+    );
+  return (
+    <Sheet open onClose={onClose} dirty={isDirty} title="Edit goal" labelledBy="goal-edit-h">
+      <form method="post" onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
+        <Field label="Name" maxLength={80} error={errors.title?.message} {...register("title")} />
+        <Field label="Why it matters" maxLength={200} {...register("why")} />
+        <Controller
+          name="target"
+          control={control}
+          render={({ field }) => (
+            <Field
+              label={goal.unit === "naira" ? "Target (₦)" : "Target"}
+              inputMode="numeric"
+              value={field.value ? String(field.value) : ""}
+              onChange={(e) => field.onChange(Number(e.target.value.replace(/\D/g, "")) || 0)}
+              error={errors.target?.message}
+            />
+          )}
+        />
+        <div className="flex flex-col">
+          <Controller
+            name="start_date"
+            control={control}
+            render={({ field }) => (
+              <PickRow
+                icon="calendar"
+                label="Starts"
+                value={field.value}
+                type="date"
+                onChange={field.onChange}
+              />
+            )}
+          />
+          <Controller
+            name="end_date"
+            control={control}
+            render={({ field }) => (
+              <PickRow
+                icon="calendar"
+                label="Ends"
+                value={field.value}
+                type="date"
+                onChange={field.onChange}
+                last
+              />
+            )}
+          />
+          {errors.end_date ? (
+            <div role="alert" className="text-support text-red">
+              {errors.end_date.message}
+            </div>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1">
+          <Button type="submit" loading={update.isPending}>
+            Save
+          </Button>
+          <Button type="button" variant="text" onClick={onClose}>
+            Not now
+          </Button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}
+
 export default function GoalDetail() {
   const { id } = useParams<{ id: string }>();
   const goal = useGoal(id);
@@ -49,10 +150,14 @@ export default function GoalDetail() {
   const add = useAddProgress();
   const update = useUpdateGoal();
   const [open, setOpen] = useState(false);
+  // Putting right an amount entered wrong: the same box, taking off instead.
+  const [taking, setTaking] = useState(false);
+  const [editing, setEditing] = useState(false);
   const {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isDirty },
   } = useForm<ProgressFormInput, unknown, ProgressFormOutput>({
     resolver: zodResolver(progressFormSchema),
@@ -61,10 +166,28 @@ export default function GoalDetail() {
   const close = () => {
     reset();
     setOpen(false);
+    setTaking(false);
   };
   return (
     <>
-      <TopBar back="Goals" backHref={routes.goals} />
+      <TopBar
+        back="Goals"
+        backHref={routes.goals}
+        right={
+          goal.data ? (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="press flex h-11 items-center px-3 text-support font-semibold text-plum"
+            >
+              Edit
+            </button>
+          ) : undefined
+        }
+      />
+      {editing && goal.data ? (
+        <EditGoalSheet goal={goal.data} onClose={() => setEditing(false)} />
+      ) : null}
       <QueryState
         queries={[goal]}
         frame={inPage}
@@ -82,8 +205,16 @@ export default function GoalDetail() {
           const fmt = (n: number) =>
             g.unit === "naira" ? naira(n) : `${n} ${g.unit_label ?? ""}`.trim();
           const partner = couple.data?.partner?.display_name ?? "Partner";
-          const onSubmit = (v: ProgressFormOutput) =>
-            add.mutate({ id: g.id, amount: v.amount }, { onSuccess: close, onQueued: close });
+          const onSubmit = (v: ProgressFormOutput) => {
+            if (taking && v.amount > total) {
+              setError("amount", { message: `There’s only ${fmt(total)} to take off.` });
+              return;
+            }
+            add.mutate(
+              { id: g.id, amount: taking ? -v.amount : v.amount },
+              { onSuccess: close, onQueued: close },
+            );
+          };
           return (
             <>
               <Main>
@@ -167,7 +298,7 @@ export default function GoalDetail() {
                 open={open}
                 onClose={close}
                 dirty={isDirty}
-                title="What did you add?"
+                title={taking ? "Take how much off?" : "What did you add?"}
                 labelledBy="prog-h"
               >
                 <form
@@ -182,15 +313,22 @@ export default function GoalDetail() {
                     inputMode="numeric"
                     autoFocus
                     placeholder={g.unit === "naira" ? "₦40,000" : "1"}
-                    className="tabular h-16 w-full rounded-input border border-edge bg-surface px-4 text-[28px] font-semibold text-ink"
+                    data-field
+                    className="tabular h-16 w-full rounded-input border border-edge bg-surface px-4 focus:border-plum focus:ring-4 focus:ring-plum/15 text-[28px] font-semibold text-ink"
                     error={errors.amount?.message}
                     {...register("amount")}
                   />
-                  <PartnerNotice />
+                  {/* Taking some off is a correction: nobody is told. */}
+                  {taking ? null : <PartnerNotice />}
                   <div className="flex flex-col gap-1">
                     <Button type="submit" loading={add.isPending}>
-                      Add it
+                      {taking ? "Take it off" : "Add it"}
                     </Button>
+                    {total > 0 && !taking ? (
+                      <Button type="button" variant="text" onClick={() => setTaking(true)}>
+                        Added too much? Take some off
+                      </Button>
+                    ) : null}
                     <Button type="button" variant="text" onClick={close}>
                       Not now
                     </Button>

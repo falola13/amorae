@@ -23,13 +23,13 @@ const SYMBOLS: Record<number, YearSymbol> = {
   },
   2: {
     material: "Cotton",
-    meaning: "Two threads woven until they are one cloth — comfortable, everyday, strong.",
+    meaning: "Two threads woven until they are one cloth: comfortable, everyday, strong.",
     idea: "Something soft for the home you share: new sheets, a throw, a quilt.",
   },
   3: {
     material: "Leather",
     meaning:
-      "Shelter and protection. Leather softens with use and becomes more yours the longer you keep it — like three years of being known.",
+      "Shelter and protection. Leather softens with use and becomes more yours the longer you keep it, like three years of being known.",
     idea: "A leather journal for the next year's prayers, or a strap with your date stamped inside.",
   },
   4: {
@@ -154,7 +154,7 @@ export const IDEAS: Idea[] = [
 export function anniversaryPrayer(years: number, me: string, partner: string): string[] {
   const next = years + 1;
   return [
-    `Father, thank you for ${years === 1 ? "this first year" : `these ${yearsWord(years).toLowerCase()}`} — for ${me} and ${partner}, and for every day you kept us.`,
+    `Father, thank you for ${years === 1 ? "this first year" : `these ${yearsWord(years).toLowerCase()}`}, for ${me} and ${partner}, and for every day you kept us.`,
     "Thank you for the prayers you answered, and for the ones you answered differently than we asked.",
     `Bind us together like a cord of three strands as we step into year ${next}. Make our home a place of peace, our words gentle, and our love patient.`,
     "Where we have hurt each other, heal us. Where we have grown apart, draw us close. Where we have been faithful, keep us faithful.",

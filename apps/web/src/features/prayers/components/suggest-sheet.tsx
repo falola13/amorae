@@ -41,27 +41,50 @@ export function SuggestSheet({
   existing: number;
   onAdd: (points: PrayerPoint[]) => void;
 }) {
+  // Held here so the sheet knows there is something to lose.
+  const [asking, setAsking] = useState("");
+  const close = () => {
+    setAsking("");
+    onClose();
+  };
   return (
-    <Sheet open={open} onClose={onClose} title="Suggested prayers" labelledBy="suggest-h">
-      <Body suggest={suggest} onClose={onClose} room={room} existing={existing} onAdd={onAdd} />
+    <Sheet
+      open={open}
+      onClose={close}
+      dirty={asking.trim() !== ""}
+      title="Suggested prayers"
+      labelledBy="suggest-h"
+    >
+      <Body
+        suggest={suggest}
+        asking={asking}
+        setAsking={setAsking}
+        onClose={close}
+        room={room}
+        existing={existing}
+        onAdd={onAdd}
+      />
     </Sheet>
   );
 }
 
 function Body({
   suggest,
+  asking,
+  setAsking,
   onClose,
   room,
   existing,
   onAdd,
 }: {
   suggest: Suggest;
+  asking: string;
+  setAsking: (v: string) => void;
   onClose: () => void;
   room: number;
   existing: number;
   onAdd: (points: PrayerPoint[]) => void;
 }) {
-  const [asking, setAsking] = useState("");
   const ideas = suggest.data;
   const again = () => suggest.mutate(asking.trim());
 

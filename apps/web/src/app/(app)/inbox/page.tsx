@@ -6,10 +6,20 @@ import { useEffect, useRef } from "react";
 import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
 import { QueryState } from "@/components/ui/query-state";
-import { EmptyState, LinkButton, Micro, Para, Skeleton, Title, cx } from "@/components/ui/kit";
+import {
+  EmptyState,
+  LinkButton,
+  Micro,
+  Para,
+  Skeleton,
+  Title,
+  TopBar,
+  cx,
+} from "@/components/ui/kit";
 import { iconForKind, groupInbox } from "@/features/notifications/derive";
 import { useInbox, useMarkAllRead } from "@/features/notifications/hooks";
 import type { NotificationItem } from "@/lib/api/types";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { iso, timeAgo } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
@@ -22,15 +32,23 @@ function InboxRow({ item }: { item: NotificationItem }) {
     >
       <Icon name={iconForKind(item.kind)} size={22} className="mt-0.5 shrink-0 text-stone" />
       <span className="flex min-w-0 grow flex-col gap-0.5">
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-start gap-1.5">
           {!item.read ? (
-            <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-plum" />
+            <span
+              aria-hidden="true"
+              className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-plum"
+            />
           ) : null}
-          <span className={cx("truncate text-[16px]", item.read ? "font-medium" : "font-bold")}>
+          <span
+            className={cx(
+              "line-clamp-2 min-w-0 text-[16px]",
+              item.read ? "font-medium" : "font-bold",
+            )}
+          >
             {item.title}
           </span>
         </span>
-        <span className="truncate text-support text-stone">{item.body}</span>
+        <span className="line-clamp-2 text-support text-stone">{item.body}</span>
       </span>
       <span className="shrink-0 whitespace-nowrap pl-1 text-support text-stone">
         {timeAgo(item.created_at)}
@@ -44,6 +62,7 @@ export default function Inbox() {
   const markAllRead = useMarkAllRead();
   const todayIso = iso(today());
   const firedRef = useRef(false);
+  const { bar } = useGoBack(routes.home);
 
   useEffect(() => {
     if (firedRef.current) return;
@@ -57,15 +76,7 @@ export default function Inbox() {
 
   return (
     <>
-      <div className="flex h-11 shrink-0 items-center px-3">
-        <Link
-          href={routes.home}
-          className="press flex h-11 items-center gap-0.5 pl-1 pr-2 text-[16px] font-medium text-ink no-underline"
-        >
-          <Icon name="left" size={22} />
-          Home
-        </Link>
-      </div>
+      <TopBar {...bar} />
       <Main>
         <div className="pt-2">
           <Title>Notifications</Title>

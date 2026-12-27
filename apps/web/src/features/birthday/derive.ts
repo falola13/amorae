@@ -26,13 +26,14 @@ export function birthdayToday(b: Birthdays | undefined): "mine" | "partner" | nu
  */
 export function letterCard(
   partner: BirthdayDay | null | undefined,
-): { title: string; sub: string } | null {
+): { title: string; row: string; sub: string } | null {
   if (!partner || partner.days_until <= 0 || !partner.writable) return null;
   const title = `${partner.first_name}’s birthday is ${whenLabel(partner.days_until)}`;
   const sub = partner.letter
-    ? `Your letter is sealed until ${partner.days_until === 1 ? "tomorrow" : dayName(partner.on)} · tap to change it`
-    : "Write a letter that opens on the day";
-  return { title, sub };
+    ? `Sealed until ${partner.days_until === 1 ? "tomorrow" : dayName(partner.on)}. You can still change it.`
+    : "It opens on the day";
+  const row = partner.letter ? "Your letter" : `Write ${partner.first_name} a letter`;
+  return { title, row, sub };
 }
 
 /**

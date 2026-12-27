@@ -240,6 +240,8 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 			FROM goal_progress gp
 			JOIN goals g ON g.id = gp.goal_id AND NOT g.done
 			WHERE gp.logged_at >= $1
+			  -- A correction takes some off; it is not news.
+			  AND gp.amount > 0
 			UNION ALL
 			-- A prayer one of them marked answered. answered_at is set by an
 			-- update rather than an insert, but it only ever goes from null
@@ -336,7 +338,7 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 		       COALESCE(p.prayer_requests, true),
 		       COALESCE(p.daily_question, true),
 		       c.timezone, written.starts_on, written.mine,
-		       COALESCE(g.title, written.subject, ''),
+		       COALESCE(g.title, written.subject, ''), g.id,
 		       CASE WHEN written.kind IN ($12, $13, $14)
 		            THEN (SELECT count(*) FROM challenge_days d WHERE d.challenge_id = written.id)::int
 		            ELSE 0 END
@@ -361,11 +363,15 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 	for rows.Next() {
 		var c WrittenCandidate
 		var startsOn *time.Time
+		var goalID *uuid.UUID
 		if err := rows.Scan(&c.UserID, &c.AuthorID, &c.AuthorName, &c.ItemID, &c.Kind,
 			&c.WrittenAt, &c.Prefs.Appreciation, &c.Prefs.Journal, &c.Prefs.Goals,
 			&c.Prefs.PrayerAnswered, &c.Prefs.PartnerEvents, &c.Prefs.PartnerChallenges,
-			&c.Prefs.PrayerRequests, &c.Prefs.DailyQuestion, &c.Timezone, &startsOn, &c.Mine, &c.Subject, &c.Days); err != nil {
+			&c.Prefs.PrayerRequests, &c.Prefs.DailyQuestion, &c.Timezone, &startsOn, &c.Mine, &c.Subject, &goalID, &c.Days); err != nil {
 			return nil, fmt.Errorf("scanning something written: %w", err)
+		}
+		if goalID != nil {
+			c.GoalID = *goalID
 		}
 		if startsOn != nil {
 			c.StartsOn = *startsOn

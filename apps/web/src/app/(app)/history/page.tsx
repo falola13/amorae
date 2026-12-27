@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { goalNothingYet, goalSub, sumOf } from "@/features/together/goals";
@@ -23,7 +23,6 @@ import {
   Skeleton,
   Tabs,
   Title,
-  TopBar,
 } from "@/components/ui/kit";
 import { QueryState, inPage } from "@/components/ui/query-state";
 import { useCouple, useMe } from "@/features/couple/hooks";
@@ -351,6 +350,17 @@ function JumpSheet({
   );
 }
 
+// The chosen filter outlives a visit to an entry, whose back link comes here bare.
+const FILTER_KEY = "story:filter";
+
+function recallFilter(): string | null {
+  try {
+    return window.sessionStorage.getItem(FILTER_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export default function HistoryPage() {
   return (
     <Suspense fallback={null}>
@@ -362,9 +372,24 @@ export default function HistoryPage() {
 function History() {
   // ?filter=prayer opens straight onto past prayer weeks (the Prayers page links here).
   const asked = useSearchParams().get("filter");
-  const [filter, setFilter] = useState<TimelineFilter>(
-    FILTERS.some((f) => f.value === asked) ? (asked as TimelineFilter) : "all",
-  );
+  const [filter, setFilter] = useState<TimelineFilter>(() => {
+    const wanted = asked ?? recallFilter();
+    return FILTERS.some((f) => f.value === wanted) ? (wanted as TimelineFilter) : "all";
+  });
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(FILTER_KEY, filter);
+    } catch {
+      // Private mode: the filter just isn't remembered.
+    }
+  }, [filter]);
+  // A restored filter may sit past the edge of the scrolling row.
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    tabs.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, []);
   // Set by "Jump to": starts the feed at the end of that month (YYYY-MM).
   const [month, setMonth] = useState<string | undefined>();
   const [jumping, setJumping] = useState(false);
@@ -396,26 +421,21 @@ function History() {
 
   return (
     <>
-      {/* A tab of its own, so nothing to go back to; the bar only carries the add button. */}
-      <TopBar
-        right={
+      <Main>
+        <div className="flex items-start justify-between pt-1.5">
+          <Title size="display">Our story</Title>
           <button
             type="button"
             aria-label="Add to our story"
             onClick={() => setAdding(true)}
-            className="press -mr-1 flex h-11 w-11 items-center justify-center text-ink"
+            className="press -mr-2.5 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink"
           >
             <Icon name="plus" size={24} />
           </button>
-        }
-      />
-      <Main>
-        <div className="pt-1.5">
-          <Title size="display">Our story</Title>
         </div>
         {photoFailed ? (
           <div className="mt-3 flex flex-col gap-1.5">
-            <Alert message="The moment was saved, but the photo didn’t upload." />
+            <Alert message="The memory was saved, but the photo didn’t upload." />
             <button
               type="button"
               onClick={() => setPhotoFailed(false)}
@@ -425,11 +445,18 @@ function History() {
             </button>
           </div>
         ) : null}
-        <Para size="support" className="mt-2">
-          Everything you’ve done together, newest first.
-        </Para>
-        {/* "Jump to" keeps its place at the right end; only the tabs scroll. */}
-        <div className="mt-4 flex items-center gap-1">
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <Para size="support">Everything you’ve done together, newest first.</Para>
+          <button
+            type="button"
+            onClick={() => setJumping(true)}
+            className="press flex h-11 shrink-0 items-center pl-2 text-support font-semibold text-plum"
+          >
+            Jump to
+          </button>
+        </div>
+        {/* The row fades out at the edge, so a part-shown tab reads as "scroll for more". */}
+        <div ref={tabs} className="mt-2">
           <Tabs
             label="Filter"
             options={FILTERS}
@@ -437,16 +464,14 @@ function History() {
             onChange={(f) => {
               setFilter(f);
               setMonth(undefined);
+              window.history.replaceState(
+                null,
+                "",
+                f === "all" ? routes.history : `${routes.history}?filter=${f}`,
+              );
             }}
-            className="min-w-0 grow"
+            className="pr-7 [mask-image:linear-gradient(to_right,#000_calc(100%_-_28px),transparent)]"
           />
-          <button
-            type="button"
-            onClick={() => setJumping(true)}
-            className="press flex h-11 shrink-0 items-center border-b border-line pl-2.5 pr-3.5 text-support font-semibold text-plum md:pr-5.5"
-          >
-            Jump to
-          </button>
         </div>
         {month ? (
           <div className="flex items-center justify-between gap-3 border-t border-line pt-1 text-support text-stone">
@@ -491,9 +516,14 @@ function History() {
                     title="Nothing here yet"
                     text="Your story fills in as you go."
                     cta={
-                      <LinkButton href={routes.together} variant="secondary">
-                        Back to Together
-                      </LinkButton>
+                      <div className="flex flex-col gap-1">
+                        <Button icon="plus" onClick={() => setAdding(true)}>
+                          Add to our story
+                        </Button>
+                        <LinkButton href={routes.together} variant="text">
+                          Back to Together
+                        </LinkButton>
+                      </div>
                     }
                   />
                 </div>

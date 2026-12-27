@@ -19,17 +19,18 @@ import { CandleEnd } from "./candle";
 import { useBirthdaySurprises, useMakeWish, useOpenSurprise } from "./hooks";
 import { TodayHero, WeekHero } from "./hero";
 import { BirthdayOpening } from "./occasion";
-import { PlanOnTheDay, PlanRow } from "./plan";
+import { BirthdayAhead } from "./ahead";
+import { PlanOnTheDay } from "./plan";
 import {
   BirthdayHero,
   BirthdaySection,
   Blessing,
-  LetterAhead,
   LetterFrom,
   PastBirthdayLetters,
   PreviewNote,
   SectionHeading,
   YourYear,
+  WritingOpens,
 } from "./sections";
 import { NoteCard, NotesSoFar, ReasonsDeck, YourDay } from "./surprises";
 
@@ -485,10 +486,8 @@ export function NotToday({
           >
             {leadIsMine ? `${partner.first_name}’s birthday` : `For ${partner.first_name}`}
           </SectionHeading>
-          <LetterAhead partner={partner} />
-          {plan?.birthday === partner.on ? (
-            <PlanRow plan={plan} todayIso={coupleToday(couple)} className="mt-3" />
-          ) : null}
+          <WritingOpens partner={partner} />
+          <BirthdayAhead partner={partner} plan={plan} todayIso={coupleToday(couple)} />
           {partner.letter || partner.writable || plan?.birthday === partner.on ? (
             <div className="mt-3 flex flex-col items-start">
               <Link

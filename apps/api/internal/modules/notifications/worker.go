@@ -267,9 +267,9 @@ func howFarOff(date, on time.Time, days int, yearKnown bool) string {
 	}
 	if days > 0 {
 		if years > 0 {
-			return fmt.Sprintf("%s — %s.", plural(years, "year"), on.Format("Monday 2 January"))
+			return fmt.Sprintf("%s, on %s.", plural(years, "year"), on.Format("Monday 2 January"))
 		}
-		return fmt.Sprintf("In a week — %s.", on.Format("Monday 2 January"))
+		return fmt.Sprintf("In a week, on %s.", on.Format("Monday 2 January"))
 	}
 	if years > 0 {
 		return plural(years, "year") + " today."
@@ -312,7 +312,7 @@ func ForWritten(c WrittenCandidate, now time.Time) (Notification, bool) {
 		message = push.Message{
 			Title: c.AuthorName + " put something towards " + c.Subject,
 			Body:  "See where the two of you are up to.",
-			Path:  "/together/goals",
+			Path:  "/together/goals/" + c.GoalID.String(),
 			Tag:   KindGoal,
 		}
 	case KindEventAdded:
@@ -458,7 +458,7 @@ func letterBody(c WrittenCandidate, now time.Time) string {
 // calendar, or that a "just me" one is not theirs to do.
 func challengeStartedBody(c WrittenCandidate, now time.Time) string {
 	if c.Mine {
-		return "Just them — cheer them on."
+		return "Just them. Cheer them on."
 	}
 	zone, err := time.LoadLocation(c.Timezone)
 	if err != nil {
@@ -645,6 +645,8 @@ type WrittenCandidate struct {
 	ItemID     uuid.UUID
 	// The goal's name, when there is one; empty for journal/appreciation.
 	Subject string
+	// For KindGoal, whose ItemID is the entry that went in: the goal itself.
+	GoalID uuid.UUID
 	// KindAppreciation, KindJournal or KindGoal.
 	Kind      string
 	WrittenAt time.Time

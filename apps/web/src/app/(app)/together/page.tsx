@@ -6,13 +6,15 @@ import {
   useAppreciations,
   useActiveChallenges,
   useEvents,
+  useGoals,
   useMilestones,
 } from "@/features/together/hooks";
-import { useTimeline } from "@/features/timeline/hooks";
+import { activeGoal } from "@/features/home/derive";
+import { useBirthday } from "@/features/birthday/hooks";
 import { useAnniversary } from "@/features/anniversary/hooks";
-import { ordinal } from "@/features/anniversary/derive";
+import { ordinal, whenLabel } from "@/features/anniversary/derive";
 import { useAnswered } from "@/features/prayers/hooks";
-import { usePastQuestions, useTodayQuestion } from "@/features/questions/hooks";
+import { usePastQuestions } from "@/features/questions/hooks";
 import { challengesLine } from "@/features/together/challenges";
 import { eventPhase } from "@/features/together/events";
 import type { Event } from "@/lib/api/types";
@@ -39,13 +41,13 @@ export default function Together() {
   const couple = useCouple();
   const events = useEvents();
   const challenge = useActiveChallenges();
-  const story = useTimeline("all");
+  const goals = useGoals();
+  const birthdays = useBirthday();
   const milestones = useMilestones();
   const anniversary = useAnniversary();
   const answered = useAnswered();
   const appr = useAppreciations();
   const pastQuestions = usePastQuestions();
-  const todayQuestion = useTodayQuestion();
   const partner = couple.data?.partner?.display_name ?? "your partner";
   const todayIso = iso(today());
 
@@ -72,32 +74,35 @@ export default function Together() {
   // are on the same day now.
   const challengeLine = challengesLine(challenge.data ?? []);
   const lastAppreciated = (appr.data ?? [])[0];
-  const latestStory = story.data?.pages[0]?.items[0];
+  const goal = activeGoal(goals.data ?? []);
+  const nextBirthday = [birthdays.data?.mine, birthdays.data?.partner]
+    .flatMap((b) => (b ? [b] : []))
+    .sort((a, b) => a.days_until - b.days_until)[0];
   const soonestDate = (milestones.data ?? [])
     .filter((d) => d.reminder)
     .map((d) => ({ ...d, next: nextOccurrence(d.date, todayIso) }))
     .sort((a, b) => a.next.localeCompare(b.next))[0];
   const answeredCount = (answered.data ?? []).length;
-  // Days you both answered: the first page of the archive plus today, so a long
-  // run reads "20+" rather than a number that quietly stops counting.
-  const bothAnswered =
-    (pastQuestions.data?.pages[0]?.items ?? []).filter((d) => d.mine && d.theirs).length +
-    (todayQuestion.data?.mine && todayQuestion.data.theirs ? 1 : 0);
+  // Days you both answered, from the first page of the archive, so a long run
+  // reads "20+" rather than a number that quietly stops counting.
+  const bothAnswered = (pastQuestions.data?.pages[0]?.items ?? []).filter(
+    (d) => d.mine && d.theirs,
+  ).length;
   const moreQuestions = Boolean(pastQuestions.data?.pages[0]?.next);
 
   return (
     <Main>
-      <div className="flex items-start justify-between pt-1.5">
+      <div data-over-art className="flex items-start justify-between pt-1.5">
         <div>
-          <Title size="display">Our space</Title>
+          <Title size="display">Together</Title>
           <Para size="support" className="mt-2">
             Everything we&rsquo;re building together.
           </Para>
         </div>
         <Link
           href={routes.eventNew()}
-          aria-label="Add an event"
-          className="press -mr-2.5 -mt-1 flex h-11 w-11 items-center justify-center text-ink"
+          aria-label="Add a plan"
+          className="press -mr-2.5 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink"
         >
           <Icon name="plus" size={24} />
         </Link>
@@ -128,7 +133,6 @@ export default function Together() {
                 : "The dates that matter to us",
             )}
             href={routes.milestones}
-            last={!anniversary.data}
           />
           {/* Always here, not only near the day: it's where last year's letters are kept. */}
           {anniversary.data ? (
@@ -140,31 +144,30 @@ export default function Together() {
                   : `Our ${ordinal(anniversary.data.years)} in ${anniversary.data.days_until} ${anniversary.data.days_until === 1 ? "day" : "days"}${anniversary.data.past.length > 0 ? " · past letters" : ""}`
               }
               href={routes.ourDay()}
-              last
             />
           ) : null}
-        </Section>
-        {/* Our story is read, not used, so it opens like a chapter: an ink rule,
-            the title in the serif and the latest entry, rather than one more row. */}
-        <Link
-          href={routes.story}
-          className="press pebble mt-8 block p-[22px] pb-3 text-ink no-underline"
-        >
-          <h2 className="m-0 font-text text-[20px] font-[500] tracking-[-0.01em]">Our story</h2>
-          <p className="m-0 mt-2 font-text text-[17px] italic text-stone">
-            {summary(
-              story,
-              latestStory
-                ? `Latest: ${latestStory.title}`
-                : "Memories, journal and goals, all in one place",
+          <Row
+            title="Birthdays"
+            sub={summary(
+              birthdays,
+              nextBirthday
+                ? `${nextBirthday === birthdays.data?.mine ? "You turn" : `${nextBirthday.first_name} turns`} a year older ${whenLabel(nextBirthday.days_until)}`
+                : "Letters for the day, and the ones you’ve kept",
             )}
-          </p>
-          <span className="-mb-3 inline-flex h-11 items-center gap-1 text-[15px] font-semibold text-plum">
-            Read our story
-            <Icon name="right" size={18} />
-          </span>
-        </Link>
-        <Section label="Grow" className="mt-8">
+            href={routes.birthday()}
+            last
+          />
+        </Section>
+        <Section label="Kept" className="mt-8">
+          <Row title="Memories" sub="Photos and days worth remembering" href={routes.memories} />
+          <Row title="Journal" sub="Longer things, written down" href={routes.journal} last />
+        </Section>
+        <Section label="Working towards" className="mt-8">
+          <Row
+            title="Goals"
+            sub={summary(goals, goal ? goal.goal.title : "Something to build together")}
+            href={routes.goals}
+          />
           <Row
             title="Challenges"
             sub={summary(challenge, challengeLine)}
@@ -172,7 +175,7 @@ export default function Together() {
             last
           />
         </Section>
-        <Section label="Connect" className="mb-6 mt-8">
+        <Section label="Between you" className="mb-6 mt-8">
           <Row
             title="Appreciation"
             sub={summary(
@@ -184,7 +187,7 @@ export default function Together() {
             href={routes.appreciation}
           />
           <Row
-            title="Questions"
+            title="Past questions"
             sub={summary(
               pastQuestions,
               bothAnswered

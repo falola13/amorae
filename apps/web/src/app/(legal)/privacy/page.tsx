@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <LegalSection title="What we keep">
         <ul>
           <li>
-            <strong className="text-ink">Your account:</strong> your first name, email, timezone,
+            <strong className="text-ink">Your account:</strong> your first name, email, time zone,
             when you joined and when you last logged in.
           </li>
           <li>
@@ -47,10 +47,10 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Signing in and cookies">
+      <LegalSection title="Logging in and cookies">
         <p className="m-0">
-          When you log in, your browser keeps a random sign-in token in one cookie. Scripts on the
-          page can&rsquo;t read it, and we store only a scrambled copy of it. A sign-in lasts up to{" "}
+          When you log in, your browser keeps a random log-in token in one cookie. Scripts on the
+          page can&rsquo;t read it, and we store only a scrambled copy of it. A log-in lasts up to{" "}
           {legal.sessionDays} days, and logging out ends it immediately. We don&rsquo;t use any
           other cookies.
         </p>
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Keeping it safe">
         <p className="m-0">
-          Connections to Amorae are encrypted. Passwords and sign-in tokens are stored only in
+          Connections to Amorae are encrypted. Passwords and log-in tokens are stored only in
           scrambled form, and changing your email needs your current password. Repeated wrong
           passwords are slowed down.
         </p>
@@ -75,8 +75,8 @@ export default function PrivacyPage() {
 
       <LegalSection title="Deleting your data">
         <p className="m-0">
-          You can change your name, email and timezone in Settings. Deleting your account (Settings,
-          then Delete account) removes your account and the content you added.
+          You can change your name, email and time zone in Settings. Deleting your account
+          (Settings, then Delete account) removes your account and the content you added.
         </p>
         <p className="m-0">
           Depending on where you live, data protection law may give you further rights, such as

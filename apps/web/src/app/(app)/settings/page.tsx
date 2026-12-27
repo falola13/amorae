@@ -18,17 +18,19 @@ import {
   TopBar,
 } from "@/components/ui/kit";
 import { QueryState } from "@/components/ui/query-state";
-import { logoutAction } from "@/features/auth/actions";
+import { logOut } from "@/features/auth/logout";
 import { DeleteAccountSheet } from "@/features/couple/components/delete-account-sheet";
 import { useCouple, useEndedCouples, useMe } from "@/features/couple/hooks";
 import { setSeasonsOn, setSnowOn, useSeasonsOn, useSnowOn } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
+import { cityLabel } from "@/features/settings/zone";
 import { usePausedCount } from "@/lib/query/offline";
 import { clearSignedInState } from "@/lib/query/persist";
 import { longDate, time12 } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { useTheme } from "@/lib/theme";
 import { useInstall } from "@/lib/pwa/install";
+import { usePush } from "@/lib/pwa/push";
 
 export default function SettingsPage() {
   // Reads the account rather than the couple, so it works before pairing and after leaving one.
@@ -37,6 +39,7 @@ export default function SettingsPage() {
   const ended = useEndedCouples();
   const prefs = usePrefs();
   const install = useInstall();
+  const push = usePush();
   const seasons = useSeasonsOn();
   const snow = useSnowOn();
   const theme = useTheme();
@@ -49,9 +52,11 @@ export default function SettingsPage() {
   const pastSpace = ended.data?.[0];
   // Unsynced local changes are dropped on logout, so the confirmation warns about it.
   const unsynced = usePausedCount();
-  const logout = async () => {
+  const logout = () => logOut(qc);
+  // The account is already gone, so clear this device even if the logout can't be sent.
+  const deleted = async () => {
     clearSignedInState(qc);
-    await logoutAction();
+    await logOut(qc);
   };
   return (
     <>
@@ -106,7 +111,16 @@ export default function SettingsPage() {
                 <SettingRow
                   icon="bell"
                   label="Notifications"
-                  value={Object.values(p).some((v) => v === true) ? "On" : "Off"}
+                  value={
+                    // What the phone allows comes first: a saved "on" reaches nobody without it.
+                    push.state === "denied"
+                      ? "Blocked"
+                      : push.state !== "granted"
+                        ? "Off on this phone"
+                        : Object.values(p).some((v) => v === true)
+                          ? "On"
+                          : "Off"
+                  }
                   href={routes.settingsNotifications}
                 />
                 <SettingRow
@@ -121,8 +135,8 @@ export default function SettingsPage() {
           {me ? (
             <SettingRow
               icon="globe"
-              label="Timezone"
-              value={me.timezone === "Africa/Lagos" ? "Lagos" : me.timezone}
+              label="Time zone"
+              value={cityLabel(me.timezone)}
               href={routes.settingsProfile}
               last
             />
@@ -143,7 +157,16 @@ export default function SettingsPage() {
               options={[
                 { value: "light", label: "Light" },
                 { value: "dark", label: "Night" },
-                { value: "system", label: "Match phone" },
+                {
+                  value: "system",
+                  // "Match phone" doesn't fit a third of a narrow screen; it is still what's read aloud.
+                  label: (
+                    <>
+                      <span aria-hidden="true">Auto</span>
+                      <span className="sr-only">Match phone</span>
+                    </>
+                  ),
+                },
               ]}
             />
           </div>
@@ -167,21 +190,13 @@ export default function SettingsPage() {
             icon="phone"
             label="Install Amorae"
             value={install.standalone ? "Installed" : "Not yet"}
-            href={routes.install}
+            href={`${routes.install}?from=settings`}
           />
           {/* Was a "Coming soon" row that went nowhere; the policy is what exists. */}
           <SettingRow icon="lock" label="Privacy" href={routes.privacy} last />
         </Section>
         <Section label="Account" className="mt-[26px]">
-          {me ? (
-            <SettingRow
-              icon="user"
-              label="Account"
-              value={me.email}
-              href={routes.settingsProfile}
-            />
-          ) : null}
-          <SettingRow icon="lock" label="Where you're signed in" href={routes.settingsDevices} />
+          <SettingRow icon="lock" label="Where you're logged in" href={routes.settingsDevices} />
           <SettingRow
             icon="share"
             label="Download my data"
@@ -237,7 +252,7 @@ export default function SettingsPage() {
         open={confirm === "delete"}
         onClose={() => setConfirm(null)}
         partner={partner}
-        onDeleted={logout}
+        onDeleted={deleted}
       />
     </>
   );

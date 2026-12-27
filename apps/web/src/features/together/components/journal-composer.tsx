@@ -9,6 +9,7 @@ import { PartnerNotice } from "@/features/couple/components/partner-notice";
 import { useAddJournal, useDeleteJournal, useUpdateJournal } from "@/features/together/hooks";
 import { journalSchema } from "@/lib/api/schemas";
 import type { JournalEntry } from "@/lib/api/types";
+import { notify } from "@/lib/store/toast";
 import { BareTextarea, Button, Para, Segmented, Sheet } from "@/components/ui/kit";
 
 const TAGS: JournalEntry["tag"][] = ["Gratitude", "Reflection", "Memory", "Appreciation", "Plans"];
@@ -46,10 +47,15 @@ export function JournalComposer({
     setDeleting(false);
     onClose();
   };
+  // Queued offline, the app has already said so: only a real save is announced.
+  const saved = () => {
+    close();
+    notify("Saved to our story");
+  };
   const onSubmit = (v: JournalFormInput) =>
     entry
-      ? update.mutate({ id: entry.id, ...v }, { onSuccess: close, onQueued: close })
-      : add.mutate(v, { onSuccess: close, onQueued: close });
+      ? update.mutate({ id: entry.id, ...v }, { onSuccess: saved, onQueued: close })
+      : add.mutate(v, { onSuccess: saved, onQueued: close });
 
   if (entry && deleting) {
     return (

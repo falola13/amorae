@@ -936,7 +936,7 @@ func TestForWritten_Goals(t *testing.T) {
 	sent := time.Date(2026, 9, 24, 12, 0, 0, 0, time.UTC)
 	base := WrittenCandidate{
 		UserID: partner, AuthorID: author, AuthorName: "Ada",
-		ItemID: uuid.New(), Subject: "A place of our own",
+		ItemID: uuid.New(), GoalID: uuid.New(), Subject: "A place of our own",
 		Kind: KindGoal, WrittenAt: sent,
 		Prefs: Preferences{Goals: true},
 	}
@@ -949,7 +949,7 @@ func TestForWritten_Goals(t *testing.T) {
 		if !strings.Contains(n.Message.Title, "A place of our own") {
 			t.Errorf("title = %q, should name the goal", n.Message.Title)
 		}
-		if n.Message.Path != "/together/goals" {
+		if n.Message.Path != "/together/goals/"+base.GoalID.String() {
 			t.Errorf("path = %q", n.Message.Path)
 		}
 	})

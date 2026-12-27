@@ -9,8 +9,8 @@ import type { PrayerRequest } from "@/lib/api/types";
 
 /**
  * Their request, for the "Today's prayer" section. Unprayed, it is the
- * screen's one raised leaf: the thing someone is waiting on. Prayed, it
- * collapses to a single ruled line.
+ * section's first thing: someone is waiting on it. Prayed, it collapses to a
+ * single line.
  */
 export function TheirRequest({ request, first }: { request: PrayerRequest; first: string }) {
   const pray = usePrayedFor();
@@ -33,7 +33,7 @@ export function TheirRequest({ request, first }: { request: PrayerRequest; first
     );
   }
   return (
-    <div className="pebble mt-3 flex flex-col gap-4 p-[22px]">
+    <div className="flex flex-col gap-4 border-b border-line pb-5 pt-4 last:border-b-0">
       <div className="flex flex-col gap-2">
         <span className="lining text-micro uppercase text-stone">
           {first} · {prayedAtLabel(request.asked_at)}

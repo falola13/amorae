@@ -3,6 +3,7 @@ import { Fraunces } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
+import { OpenFromPush } from "@/components/pwa/open-from-push";
 import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar";
 import { Providers } from "@/components/providers";
 import { brand } from "@/lib/brand";
@@ -112,6 +113,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col bg-bg font-sans text-ink antialiased">
         <Providers>{children}</Providers>
         <ServiceWorkerRegistrar />
+        <OpenFromPush />
       </body>
     </html>
   );

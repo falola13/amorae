@@ -38,8 +38,8 @@ export default function Completion() {
         </svg>
         <Title size="lg">You&rsquo;ve prayed through today.</Title>
         <Para size="lg">
-          Today&rsquo;s {n} prayers, in your own time. {partner} will see that you&rsquo;ve prayed
-          today.
+          {n === 1 ? "Today’s prayer" : `Today’s ${n} prayers`}, in your own time. {partner} will
+          see that you&rsquo;ve prayed today.
         </Para>
         <Segments total={n} done={n} color="bg-green" height={4} className="mt-1 w-32" />
       </Main>
@@ -47,7 +47,11 @@ export default function Completion() {
         <LinkButton href={routes.home} replace>
           Done
         </LinkButton>
-        <LinkButton href={routes.history} variant="text" icon="pencil">
+        <LinkButton
+          href={week.data ? routes.historyWeek(week.data.id) : routes.history}
+          variant="text"
+          icon="pencil"
+        >
           Add a reflection
         </LinkButton>
       </div>

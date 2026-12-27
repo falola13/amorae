@@ -32,7 +32,7 @@ export function HomeAdd({
     <>
       <button
         type="button"
-        aria-label="Add something to our space"
+        aria-label="Add something"
         onClick={() => setAdding(true)}
         className="press flex h-11 w-11 items-center justify-center rounded-full text-ink"
       >
@@ -73,7 +73,7 @@ export function HomeAdd({
             Write in the journal
           </Button>
           <LinkButton href={routes.eventNew()} variant="secondary" icon="calendar">
-            Plan something
+            Add a plan
           </LinkButton>
         </div>
       </Sheet>

@@ -19,7 +19,6 @@ import {
   momentTimeOk,
   momentsInOrder,
   noteRows,
-  planCard,
   reasonCount,
   surpriseStatus,
   type NoteRow,
@@ -47,36 +46,6 @@ const MOMENT_IDEAS = [
   "Dinner is booked for 7:30. Wear something you love.",
   "Call me. I want to sing to you.",
 ];
-
-/** The entry to the plan, on Home and the birthday page, in the days before. */
-export function PlanRow({
-  plan,
-  todayIso,
-  className,
-}: {
-  plan: SurprisePlan | null | undefined;
-  todayIso: string;
-  className?: string;
-}) {
-  const card = planCard(plan, todayIso);
-  if (!card) return null;
-  return (
-    <Link
-      href={routes.birthdayPlan}
-      className={cx(
-        "press pebble flex items-center gap-4 px-5 py-4 text-ink no-underline",
-        className,
-      )}
-    >
-      <Icon name="gift" size={22} className="shrink-0 text-plum" />
-      <span className="flex grow flex-col">
-        <span className="text-[16px] font-semibold">{card.title}</span>
-        <span className="text-support text-stone">{card.sub}</span>
-      </span>
-      <Icon name="right" size={18} className="text-stone" />
-    </Link>
-  );
-}
 
 /** The writer's way back to the plan on the day itself, to see what has opened. */
 export function PlanOnTheDay({

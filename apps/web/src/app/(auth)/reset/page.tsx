@@ -19,7 +19,7 @@ export default async function ResetPage({
       <TopBar back="Log in" backHref={routes.login()} />
       <div className="flex flex-col gap-2 px-6 pb-7 pt-3">
         <Title>Choose a new password</Title>
-        <Para>You&rsquo;ll be signed out everywhere, then you can log in with it.</Para>
+        <Para>You&rsquo;ll be logged out everywhere, then you can log in with it.</Para>
       </div>
       <ResetForm token={token ?? ""} />
     </>

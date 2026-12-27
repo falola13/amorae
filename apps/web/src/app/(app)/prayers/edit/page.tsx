@@ -1,7 +1,9 @@
 "use client";
 
+import { useReplace } from "@/lib/hooks/use-go-back";
+import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { lookupScripture, type LookupFailure, type Scripture } from "@/features/prayers/scripture";
@@ -23,6 +25,7 @@ import { WeekdayChips } from "@/features/prayers/components/weekday-chips";
 import { useSavePoints, useWeek } from "@/features/prayers/hooks";
 import { prayerPointSchema } from "@/lib/api/schemas";
 import { clearDraft, readDraft, writeDraft } from "@/lib/drafts";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import type { PrayerPoint } from "@/lib/api/types";
 
@@ -47,7 +50,6 @@ function EditPrayer() {
   const couple = useCouple();
   const partner = couple.data?.partner?.display_name ?? "Your partner";
   const save = useSavePoints();
-  const router = useRouter();
   // keepDirtyValues prevents a background refetch (e.g. on window focus) from overwriting unsaved edits.
   const point = week.data?.points.find((x) => x.id === id);
   const {
@@ -115,10 +117,18 @@ function EditPrayer() {
     setValue("weekdays", draft.weekdays ?? [], { shouldDirty: true });
     setRestored(true);
   }, [week.isSuccess, draftKey, getValues, setValue]);
+  const [leaving, setLeaving] = useState(false);
+  // Back to wherever this was opened from: the week's list, or the prayer itself.
+  const { goBack } = useGoBack(id ? routes.prayer(id) : routes.prayersSet);
+  const replace = useReplace();
   const leave = () => {
     clearDraft(draftKey);
-    router.replace(routes.prayersSet);
+    goBack();
   };
+  // Removing the verse's words is a change too, though it isn't a form field.
+  const dirty = isDirty || (verse === null && !!point?.verse);
+  const cancel = () => (dirty ? setLeaving(true) : leave());
+  useAskBeforeBack(dirty, () => setLeaving(true));
   const startOver = () => {
     clearDraft(draftKey);
     reset(
@@ -213,13 +223,19 @@ function EditPrayer() {
             idx === -1 ? [...points, p] : points.map((x) => (x.id === id ? { ...x, ...p } : x));
           save.mutate(next, { onSuccess: leave, onQueued: leave });
         };
+        // The prayer's own page has nothing left to show once it is deleted.
+        const afterDelete = () => {
+          if (params.get("from") !== "prayer") return leave();
+          clearDraft(draftKey);
+          replace(routes.prayers);
+        };
         const remove = () =>
           save.mutate(
             points.filter((x) => x.id !== id),
-            { onSuccess: leave, onQueued: leave },
+            { onSuccess: afterDelete, onQueued: afterDelete },
           );
         const done = () => {
-          if (!isDirty && idx !== -1) {
+          if (!dirty && idx !== -1) {
             leave();
             return;
           }
@@ -229,7 +245,7 @@ function EditPrayer() {
         return (
           <>
             <ComposeBar
-              onCancel={leave}
+              onCancel={cancel}
               label={idx === -1 ? "New prayer" : `Prayer ${idx + 1} of ${points.length}`}
               done="Done"
               onDone={done}
@@ -367,7 +383,7 @@ function EditPrayer() {
               >
                 <Para>
                   {partnerPrayed
-                    ? `${partner} has prayed this one — it goes for both of you.`
+                    ? `${partner} has prayed this one. It goes for both of you.`
                     : `“${points[idx]?.title}” goes for both of you, with its words and scripture. There is no undo.`}
                 </Para>
                 <div className="flex flex-col gap-1">
@@ -381,6 +397,22 @@ function EditPrayer() {
                   </Button>
                   <Button variant="text" onClick={() => setConfirming(false)}>
                     Keep it
+                  </Button>
+                </div>
+              </Sheet>
+              <Sheet
+                open={leaving}
+                onClose={() => setLeaving(false)}
+                title="Leave without saving?"
+                labelledBy="prayer-leave-h"
+              >
+                <Para>What you have written here won&rsquo;t be kept.</Para>
+                <div className="flex flex-col gap-1">
+                  <Button variant="secondary" onClick={leave}>
+                    Leave
+                  </Button>
+                  <Button variant="text" onClick={() => setLeaving(false)}>
+                    Keep writing
                   </Button>
                 </div>
               </Sheet>

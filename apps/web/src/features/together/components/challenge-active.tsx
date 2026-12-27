@@ -34,7 +34,7 @@ import { ChallengeNoteSheet } from "./challenge-note-sheet";
 import { DayValueInput } from "./day-value";
 import { MeasureSummary } from "./measure-summary";
 
-const chip = "press h-9 rounded-full px-3.5 text-[14px] font-semibold";
+const chip = "press h-11 rounded-full px-3.5 text-[14px] font-semibold";
 
 function DayItem({
   d,
@@ -138,11 +138,12 @@ function DayItem({
         </p>
       ) : null}
 
-      {d.open && markable && measured && !d.skipped ? (
+      {/* Kept on a skipped day too: entering a number takes a mis-tapped skip back. */}
+      {d.open && markable && measured ? (
         <div className="flex flex-col gap-1 pl-9">
           <DayValueInput
-            key={d.value ?? "none"}
-            saved={d.value}
+            key={d.skipped ? "skipped" : (d.value ?? "none")}
+            saved={d.skipped ? null : d.value}
             unit={unit}
             label={`${unit || "Number"} for day ${d.n}`}
             busy={valueBusy}

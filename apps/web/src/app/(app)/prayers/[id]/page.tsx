@@ -8,6 +8,7 @@ import {
   BottomActions,
   Button,
   LinkButton,
+  LoadProblem,
   Para,
   Skeleton,
   Title,
@@ -38,7 +39,26 @@ export default function PrayerDetailPage() {
     <QueryState queries={[week]} frame={inPage} loading={loading}>
       {(w) => {
         const p = w.points.find((x) => x.id === id);
-        if (!p) return loading;
+        if (!p) {
+          // A prayer just added may still be on its way.
+          if (week.isFetching) return loading;
+          return (
+            <>
+              <TopBar back="Prayers" backHref={routes.prayers} />
+              <Main className="gap-3 pt-4">
+                <LoadProblem
+                  tone="quiet"
+                  icon="alert"
+                  title="This isn’t here anymore"
+                  text="It may have been removed, or belongs to an earlier week."
+                />
+                <LinkButton href={routes.prayers} variant="secondary">
+                  Back to this week&rsquo;s prayers
+                </LinkButton>
+              </Main>
+            </>
+          );
+        }
         const idx = w.points.findIndex((x) => x.id === id);
         const done = w.my_completed.includes(p.id);
         const forToday = w.today !== undefined && isForDay(p, weekdayOf(w.today));
@@ -58,7 +78,7 @@ export default function PrayerDetailPage() {
                     {idx + 1} of {w.points.length}
                   </span>
                   <Link
-                    href={routes.prayerEdit(p.id)}
+                    href={`${routes.prayerEdit(p.id)}&from=prayer`}
                     className="press text-support font-semibold text-plum no-underline"
                   >
                     Edit
@@ -79,9 +99,7 @@ export default function PrayerDetailPage() {
             </Main>
             <BottomActions>
               {!forToday ? (
-                <Para className="text-stone">
-                  Not set for today &mdash; {daysLabel(p.weekdays)}.
-                </Para>
+                <Para className="text-stone">Not set for today: {daysLabel(p.weekdays)}.</Para>
               ) : done ? (
                 <Button
                   variant="secondary"

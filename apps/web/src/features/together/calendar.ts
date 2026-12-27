@@ -20,7 +20,12 @@ export function nextAhead(events: Event[], milestones: Milestone[], from: string
       consider({
         title: m.title,
         date: nextOccurrence(m.date, from),
-        href: routes.milestones,
+        href:
+          m.source === "anniversary"
+            ? routes.ourDay()
+            : m.source === "birthday"
+              ? routes.birthday()
+              : routes.milestones,
       });
   return best;
 }

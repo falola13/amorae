@@ -2,17 +2,19 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Controller, useForm, type Control } from "react-hook-form";
 
 import { Icon } from "@/components/icons";
 import { Alert, Button, Checkbox, Field, LinkButton } from "@/components/ui/kit";
 import { Bottom, ShowButton } from "@/components/ui/onboarding-bits";
+import { NETWORK_ERROR_MESSAGE } from "@/lib/api/envelope";
 import { registerSchema, type RegisterInput } from "@/lib/api/schemas";
 import { routes } from "@/lib/routes";
 import { registerAction } from "../actions";
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next: string }) {
   const [show, setShow] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const {
@@ -28,7 +30,14 @@ export function RegisterForm() {
 
   const onSubmit = async (input: RegisterInput) => {
     setMessage(null);
-    const err = await registerAction(input);
+    let err;
+    try {
+      err = await registerAction(input, next); // redirects on success
+    } catch (error) {
+      unstable_rethrow(error);
+      setMessage(NETWORK_ERROR_MESSAGE);
+      return;
+    }
     if (err) {
       setMessage(err.message);
       for (const [k, v] of Object.entries(err.fields ?? {}))
@@ -106,7 +115,7 @@ export function RegisterForm() {
         <Button type="submit" loading={isSubmitting}>
           Continue
         </Button>
-        <LinkButton href={routes.login()} variant="text">
+        <LinkButton href={routes.login(next === "/" ? {} : { next })} variant="text">
           I already have an account
         </LinkButton>
       </Bottom>
@@ -131,7 +140,7 @@ function ConsentBox({
       name={name}
       render={({ field }) => (
         <div className="flex flex-col">
-          <Checkbox checked={field.value} onChange={field.onChange}>
+          <Checkbox todo={false} checked={field.value} onChange={field.onChange}>
             {children}
           </Checkbox>
           {error ? (

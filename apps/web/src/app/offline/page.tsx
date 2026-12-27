@@ -15,7 +15,7 @@ export default function OfflinePage() {
           You&rsquo;re offline
         </h1>
         <p className="m-0 max-w-xs text-body text-stone">
-          This page needs a connection. Anything you opened earlier is still here once you go back.
+          Amorae needs a connection to open. Check your internet, then try again.
         </p>
       </div>
       <RetryLink />

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 import { SafeTop } from "@/components/layout/screen";
-import { Micro, Para, Title, TopBar } from "@/components/ui/kit";
+import { Micro, Para, Title } from "@/components/ui/kit";
 import { legal } from "@/lib/legal";
-import { routes } from "@/lib/routes";
+import { BackButton } from "./back-button";
 
 /** Shared chrome for the Terms and Privacy pages: title, draft notice, sections. */
 export function LegalDocument({
@@ -18,7 +18,7 @@ export function LegalDocument({
   return (
     <>
       <SafeTop />
-      <TopBar back="Back" backHref={routes.welcome} />
+      <BackButton />
       <article className="flex flex-col gap-6 px-6 pb-16 pt-3">
         <header className="flex flex-col gap-2">
           <Micro>Last updated {legal.updated}</Micro>

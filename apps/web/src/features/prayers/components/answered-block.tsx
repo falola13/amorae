@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Icon } from "@/components/icons";
-import { Button } from "@/components/ui/kit";
+import { Button, Para, Sheet } from "@/components/ui/kit";
 import { useUnanswer } from "@/features/prayers/hooks";
 import { longDate } from "@/lib/dates";
 import type { PrayerPoint } from "@/lib/api/types";
@@ -14,6 +14,11 @@ import { AnswerSheet } from "./answer-sheet";
 export function AnsweredBlock({ p }: { p: PrayerPoint }) {
   const [open, setOpen] = useState(false);
   const unanswer = useUnanswer();
+  const [undoing, setUndoing] = useState(false);
+  const undo = () => {
+    setUndoing(false);
+    unanswer.mutate({ pointId: p.id });
+  };
 
   if (!p.answered_at) {
     return (
@@ -55,7 +60,8 @@ export function AnsweredBlock({ p }: { p: PrayerPoint }) {
           </Button>
           <Button
             variant="text"
-            onClick={() => unanswer.mutate({ pointId: p.id })}
+            // Only the written note is worth asking about; the mark is one tap to redo.
+            onClick={() => (p.answer_note ? setUndoing(true) : undo())}
             className="w-auto px-2"
           >
             Undo
@@ -71,6 +77,22 @@ export function AnsweredBlock({ p }: { p: PrayerPoint }) {
           note={p.answer_note ?? ""}
         />
       ) : null}
+      <Sheet
+        open={undoing}
+        onClose={() => setUndoing(false)}
+        title="Undo answered?"
+        labelledBy={`unanswer-${p.id}-h`}
+      >
+        <Para>What you wrote about how it was answered will be removed.</Para>
+        <div className="flex flex-col gap-1">
+          <Button variant="secondary" className="border-red text-red" onClick={undo}>
+            Undo and remove the note
+          </Button>
+          <Button variant="text" onClick={() => setUndoing(false)}>
+            Keep it
+          </Button>
+        </div>
+      </Sheet>
     </>
   );
 }

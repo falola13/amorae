@@ -88,7 +88,7 @@ export default function NotificationSettings() {
                 tone="quiet"
                 icon="bell"
                 title="Notifications are blocked"
-                text="Your browser is blocking them for Amorae. Allow notifications in its settings, then come back — your choices below are saved either way."
+                text="Your browser is blocking them for Amorae. Allow notifications in its settings, then come back. Your choices below are saved either way."
               />
             ) : push.state === "unsupported" ? (
               <LoadProblem
@@ -105,7 +105,7 @@ export default function NotificationSettings() {
                     Turn on notifications to receive these
                   </div>
                   <Para size="support">
-                    Your choices below are saved either way — but until your browser allows them,
+                    Your choices below are saved either way, but until your browser allows them,
                     nothing can reach you.
                   </Para>
                 </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 import { Main } from "@/components/layout/screen";
@@ -11,6 +11,7 @@ import { MineDay, NotToday, PartnerDay, WeekPreview } from "@/features/birthday/
 import { birthdayToday, previewOf } from "@/features/birthday/derive";
 import { useBirthday } from "@/features/birthday/hooks";
 import { useCouple } from "@/features/couple/hooks";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 
 export default function BirthdayPage() {
@@ -45,11 +46,14 @@ function Birthday() {
   // The day brings its own photograph, by candlelight (TodayHero).
   const night = (previewing !== null && !week) || whose === "mine";
   useOccasionTheme(whose !== null || previewing !== null, "birthday");
+  const router = useRouter();
+  const { bar } = useGoBack(routes.together);
 
   return (
     <>
       {night ? null : <BirthdayArt peeks={peeks} />}
-      <TopBar backHref={routes.home} back="Home" />
+      {/* A preview shares this path, and is only reached from the page itself. */}
+      <TopBar {...(preview ? { back: "Birthdays", onBack: () => router.back() } : bar)} />
       <Main className="pb-16">
         {birthdays.isPending || !couple.data ? (
           <div className="pt-[min(46vw,236px)] md:pt-12">

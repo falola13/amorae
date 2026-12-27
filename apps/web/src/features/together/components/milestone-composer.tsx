@@ -7,6 +7,7 @@ import { z } from "zod";
 import { useAddMilestone } from "@/features/together/hooks";
 import { milestoneSchema } from "@/lib/api/schemas";
 import { iso } from "@/lib/dates";
+import { notify } from "@/lib/store/toast";
 import { today } from "@/lib/today";
 import { BareInput, Button, Sheet, SwitchRow } from "@/components/ui/kit";
 import { PickRow } from "@/components/ui/pick-row";
@@ -36,7 +37,13 @@ export function MilestoneComposer({ open, onClose }: { open: boolean; onClose: (
   const onSubmit = (v: MilestoneFormInput) =>
     add.mutate(
       { title: v.title, date: v.date, sub: v.sub || undefined, reminder: v.reminder },
-      { onSuccess: close, onQueued: close },
+      {
+        onSuccess: () => {
+          close();
+          notify("Date added");
+        },
+        onQueued: close,
+      },
     );
 
   return (

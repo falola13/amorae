@@ -6,6 +6,7 @@ import { QueryState } from "@/components/ui/query-state";
 import { useCouple } from "@/features/couple/hooks";
 import { TodayReveal } from "@/features/home/question-card";
 import { useTodayQuestion } from "@/features/questions/hooks";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 
 /** Today's two answers, opened, on a screen of their own. */
@@ -13,9 +14,11 @@ export default function TodayQuestion() {
   const today = useTodayQuestion();
   const partner = (useCouple().data?.partner?.display_name ?? "your partner").split(" ")[0];
 
+  const { bar } = useGoBack(routes.home);
+
   return (
     <>
-      <TopBar back="Home" backHref={routes.home} />
+      <TopBar {...bar} />
       <Main>
         <QueryState queries={[today]} loading={<Skeleton />}>
           {(data) =>

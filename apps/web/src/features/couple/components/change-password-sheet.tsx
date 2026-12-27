@@ -36,7 +36,7 @@ export function ChangePasswordSheet({ open, onClose }: { open: boolean; onClose:
   const onSubmit = (input: ChangePasswordInput) =>
     change.mutate(input, {
       onSuccess: () => {
-        notify("Password changed. Your other devices are signed out.");
+        notify("Password changed. Your other devices are logged out.");
         close();
       },
       onError: (e) => {
@@ -57,7 +57,7 @@ export function ChangePasswordSheet({ open, onClose }: { open: boolean; onClose:
       labelledBy="change-password-h"
     >
       <form method="post" onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
-        <Para size="support">Your other devices will be signed out. This one stays signed in.</Para>
+        <Para size="support">Your other devices will be logged out. This one stays logged in.</Para>
         {errors.root?.message ? <Alert message={errors.root.message} /> : null}
         <Field
           label="Current password"

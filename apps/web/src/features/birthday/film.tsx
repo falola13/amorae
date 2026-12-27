@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { useOverlay } from "@/lib/hooks/use-overlay";
 import { cx } from "@/components/ui/kit";
 import { useReducedMotion } from "@/components/ui/motion";
 import { OnTop } from "@/features/anniversary/celebrate";
@@ -109,7 +110,7 @@ export function Film({
 
 /**
  * The dark full screen a film plays on. Takes the focus, closes on Escape
- * and holds the page behind it still.
+ * or Back, and holds the page behind it still.
  */
 export function Stage({
   labelledBy,
@@ -123,13 +124,11 @@ export function Stage({
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  useOverlay(true, onClose);
   useEffect(() => {
     const before = document.activeElement;
     root.current?.focus({ preventScroll: true });
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = overflow;
       if (before instanceof HTMLElement) before.focus({ preventScroll: true });
     };
   }, []);

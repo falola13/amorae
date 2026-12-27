@@ -43,7 +43,7 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icons/shortcut-96.png", sizes: "96x96" }],
       },
       {
-        name: "Add an event",
+        name: "Add a plan",
         url: "/together/events/new?source=shortcut",
         icons: [{ src: "/icons/shortcut-96.png", sizes: "96x96" }],
       },

@@ -3,6 +3,7 @@
 import { useCouple } from "@/features/couple/hooks";
 import { eventOwnerLabel, eventPhase, nowLabel } from "@/features/together/events";
 import { useEvents } from "@/features/together/hooks";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { iso, relativeDay, time12 } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { DateRow } from "@/components/ui/date-row";
@@ -27,9 +28,10 @@ export default function Events() {
   // Hides the bottom add-button when the empty state already shows one.
   const hasAny = (events.data?.length ?? 0) > 0;
   const todayIso = iso(today());
+  const { bar } = useGoBack(routes.together);
   return (
     <>
-      <TopBar back="Our space" backHref={routes.together} />
+      <TopBar {...bar} />
       <Main>
         <div className="pt-2">
           <Title size="display">Events</Title>
@@ -44,7 +46,7 @@ export default function Events() {
                   text="Add something you’d love to do together."
                   cta={
                     <LinkButton href={routes.eventNew()} icon="plus">
-                      Add an event
+                      Add a plan
                     </LinkButton>
                   }
                 />
@@ -132,7 +134,7 @@ export default function Events() {
       {hasAny ? (
         <BottomActions>
           <LinkButton href={routes.eventNew()} icon="plus">
-            Add an event
+            Add a plan
           </LinkButton>
         </BottomActions>
       ) : null}

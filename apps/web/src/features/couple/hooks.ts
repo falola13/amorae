@@ -38,6 +38,7 @@ export function useRemoveMyPhoto() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.removePhoto,
+    networkMode: "always",
     meta: { handlesError: true },
     onSuccess: (user) => {
       qc.setQueryData(keys.me, user);
@@ -51,6 +52,9 @@ export const useMe = () => useQuery({ queryKey: keys.me, queryFn: coupleApi.me }
 export const useCouple = () => useQuery({ queryKey: keys.couple, queryFn: coupleApi.couple });
 export const useEndedCouples = () =>
   useQuery({ queryKey: keys.endedCouples, queryFn: coupleApi.endedCouples });
+
+// Account and couple changes use networkMode "always": offline they fail with a
+// message instead of pausing behind a spinner that never ends.
 
 // Irreversible and starts a clock, so it's online-only (networkMode: always), not a resumable offline write.
 export function useLeaveCouple() {
@@ -71,6 +75,7 @@ export function useCreateCouple() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.create,
+    networkMode: "always",
     onSuccess: (c) => qc.setQueryData(keys.couple, c),
   });
 }
@@ -79,6 +84,7 @@ export function useJoinCouple() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.join,
+    networkMode: "always",
     meta: { handlesError: true },
     onSuccess: (c) => qc.setQueryData(keys.couple, c),
   });
@@ -87,6 +93,7 @@ export function useOnboarding() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.onboarding,
+    networkMode: "always",
     onSuccess: (c) => qc.setQueryData(keys.couple, c),
   });
 }
@@ -95,6 +102,7 @@ export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.updateMe,
+    networkMode: "always",
     meta: { handlesError: true },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: keys.me });
@@ -107,6 +115,7 @@ export function useChangeEmail() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.changeEmail,
+    networkMode: "always",
     meta: { handlesError: true },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: keys.me });
@@ -116,15 +125,28 @@ export function useChangeEmail() {
 }
 // The delete sheet shows a wrong confirmation or password on its input, so no global toast.
 export const useDeleteAccount = () =>
-  useMutation({ mutationFn: coupleApi.deleteMe, meta: { handlesError: true } });
+  useMutation({
+    mutationFn: coupleApi.deleteMe,
+    networkMode: "always",
+    meta: { handlesError: true },
+  });
 export const useChangePassword = () =>
-  useMutation({ mutationFn: coupleApi.changePassword, meta: { handlesError: true } });
+  useMutation({
+    mutationFn: coupleApi.changePassword,
+    networkMode: "always",
+    meta: { handlesError: true },
+  });
 export const useForgotPassword = () =>
-  useMutation({ mutationFn: coupleApi.forgotPassword, meta: { handlesError: true } });
+  useMutation({
+    mutationFn: coupleApi.forgotPassword,
+    networkMode: "always",
+    meta: { handlesError: true },
+  });
 export const useResetPassword = () =>
   useMutation({
     mutationFn: (v: { token: string; new_password: string }) =>
       coupleApi.resetPassword(v.token, v.new_password),
+    networkMode: "always",
     meta: { handlesError: true },
   });
 
@@ -132,6 +154,7 @@ export function useRegenerateInvite() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.regenerateInvite,
+    networkMode: "always",
     onSuccess: (c) => qc.setQueryData(keys.couple, c),
   });
 }
@@ -140,6 +163,7 @@ export function useUpdateCouple() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.updateCouple,
+    networkMode: "always",
     meta: { handlesError: true },
     onSuccess: (c) => qc.setQueryData(keys.couple, c),
   });
@@ -148,6 +172,7 @@ export function useUpdateRole() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: coupleApi.updateRole,
+    networkMode: "always",
     meta: { handlesError: true },
     onSuccess: (c) => qc.setQueryData(keys.couple, c),
   });

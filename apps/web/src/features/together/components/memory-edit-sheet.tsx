@@ -45,7 +45,7 @@ export function MemoryEditSheet({ memory, onClose }: { memory: Memory; onClose: 
     );
 
   return (
-    <Sheet open onClose={onClose} dirty={isDirty} title="This moment" labelledBy="mem-edit-h">
+    <Sheet open onClose={onClose} dirty={isDirty} title="This memory" labelledBy="mem-edit-h">
       <form method="post" onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
         <BareInput
           label="What happened"

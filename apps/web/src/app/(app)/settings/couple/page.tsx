@@ -19,7 +19,7 @@ import { EditCoupleSheet } from "@/features/couple/components/edit-couple-sheet"
 import { LeaveCoupleSheet } from "@/features/couple/components/leave-couple-sheet";
 import { useCouple } from "@/features/couple/hooks";
 import { longDateYear, yearsAndMonths } from "@/lib/dates";
-import { zoneLabel } from "@/lib/timezones";
+import { cityLabel } from "@/features/settings/zone";
 import { routes } from "@/lib/routes";
 
 // Shared couple settings only; a partner's own account (email, devices, sign-in) stays out of this screen (DEC-23).
@@ -84,8 +84,8 @@ export default function CouplePage() {
               />
               <Row
                 icon="globe"
-                title="Where your week starts"
-                sub={zoneLabel(c.timezone) || "Not set yet"}
+                title="Time zone"
+                sub={cityLabel(c.timezone) || "Not set yet"}
                 onClick={edit}
                 last
               />

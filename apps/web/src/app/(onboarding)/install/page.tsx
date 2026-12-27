@@ -1,13 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
 
 import { Icon, type IconName } from "@/components/icons";
 import { SafeTop } from "@/components/layout/screen";
-import { Button, Para, Title } from "@/components/ui/kit";
+import { Button, Para, Title, TopBar } from "@/components/ui/kit";
 import { Bottom } from "@/components/ui/onboarding-bits";
-import { useOnboarding } from "@/features/couple/hooks";
+import { useCouple, useOnboarding } from "@/features/couple/hooks";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import { useInstall } from "@/lib/pwa/install";
 import { useUI } from "@/lib/store/ui";
@@ -39,16 +40,30 @@ function Step({
   );
 }
 
-// Install guidance per spec 19.2.
+// Install guidance per spec 19.2. useSearchParams needs a Suspense boundary.
 export default function InstallPage() {
+  return (
+    <Suspense>
+      <Install />
+    </Suspense>
+  );
+}
+
+function Install() {
   const router = useRouter();
   const onboarding = useOnboarding();
+  const couple = useCouple();
   const dismissInstall = useUI((s) => s.dismissInstall);
   const { standalone, ios, prompt } = useInstall();
+  const { bar } = useGoBack(routes.settings);
+  const fromSettings = useSearchParams().get("from") === "settings";
+  // Opened to read, not as a signup step: from Settings, or with no space to record progress in.
+  const manual = fromSettings || couple.isError;
+  const hasSpace = Boolean(couple.data);
   const done = () =>
     onboarding.mutate(
       { install: true },
-      { onSuccess: () => router.push(routes.notificationsSetup) },
+      { onSuccess: () => router.replace(routes.notificationsSetup) },
     );
   const later = () => {
     dismissInstall();
@@ -60,59 +75,96 @@ export default function InstallPage() {
 
   // Mutation runs in an effect, not render body, to avoid double-firing under StrictMode.
   useEffect(() => {
-    if (standalone) done();
+    if (standalone && hasSpace && !manual) done();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [standalone]);
+  }, [standalone, hasSpace, manual]);
 
-  if (standalone) return null;
   return (
     <>
       <SafeTop />
-      <div className="h-11 shrink-0" />
+      {fromSettings ? (
+        <TopBar {...bar} />
+      ) : manual ? (
+        <TopBar back="Your space" backHref={routes.couple()} />
+      ) : (
+        <div className="h-11 shrink-0" />
+      )}
       <div className="flex grow flex-col gap-6 px-6 pt-3">
-        <div className="flex flex-col gap-2">
-          <Title>Keep Amorae close.</Title>
-          <Para>
-            Add Amorae to your Home Screen for a more private, app-like experience. It also works
-            offline, and it&rsquo;s how your iPhone allows reminders.
-          </Para>
-        </div>
-        {ios || !prompt ? (
-          <ol className="pebble m-0 list-none px-[18px] py-1">
-            <Step n="01" icon="share" title="Tap Share" text="In Safari’s toolbar, below." />
-            <Step
-              n="02"
-              icon="addsq"
-              title="Add to Home Screen"
-              text="Scroll the list to find it."
-            />
-            <Step
-              n="03"
-              icon="check"
-              title="Tap Add"
-              text="Then open Amorae from your Home Screen."
-              last
-            />
-          </ol>
+        {standalone ? (
+          <div className="flex flex-col gap-2">
+            <Title>Amorae is installed.</Title>
+            <Para>It&rsquo;s already on this device. There&rsquo;s nothing else to do here.</Para>
+          </div>
         ) : (
-          <Button
-            icon="addsq"
-            onClick={async () => {
-              await prompt();
-            }}
-          >
-            Install Amorae
-          </Button>
+          <>
+            <div className="flex flex-col gap-2">
+              <Title>Keep Amorae close.</Title>
+              <Para>
+                Add Amorae to your Home Screen so it opens like any other app.
+                {ios ? " It’s also how your iPhone allows reminders." : ""}
+              </Para>
+            </div>
+            {ios ? (
+              <ol className="pebble m-0 list-none px-[18px] py-1">
+                <Step n="01" icon="share" title="Tap Share" text="In Safari’s toolbar, below." />
+                <Step
+                  n="02"
+                  icon="addsq"
+                  title="Add to Home Screen"
+                  text="Scroll the list to find it."
+                />
+                <Step
+                  n="03"
+                  icon="check"
+                  title="Tap Add"
+                  text="Then open Amorae from your Home Screen."
+                  last
+                />
+              </ol>
+            ) : prompt ? (
+              <Button
+                icon="addsq"
+                onClick={async () => {
+                  await prompt();
+                }}
+              >
+                Install Amorae
+              </Button>
+            ) : (
+              <ol className="pebble m-0 list-none px-[18px] py-1">
+                <Step n="01" icon="more" title="Open the menu" text="Your browser’s own menu." />
+                <Step
+                  n="02"
+                  icon="addsq"
+                  title="Choose Install"
+                  text="It may say Add to Home screen."
+                />
+                <Step
+                  n="03"
+                  icon="check"
+                  title="Confirm"
+                  text="Then open Amorae from its icon."
+                  last
+                />
+              </ol>
+            )}
+          </>
         )}
       </div>
       <Bottom>
-        <Button onClick={done} loading={onboarding.isPending}>
-          I&rsquo;ve added it
-        </Button>
-        <Button variant="text" onClick={later}>
-          Maybe later
-        </Button>
-        {ios ? (
+        {manual ? null : (
+          <>
+            <Button onClick={done} loading={onboarding.isPending}>
+              {standalone ? "Continue" : "I’ve added it"}
+            </Button>
+            {standalone ? null : (
+              <Button variant="text" onClick={later}>
+                Maybe later
+              </Button>
+            )}
+          </>
+        )}
+        {ios && !standalone ? (
           <div className="flex items-center justify-center gap-1.5 pt-1 text-support text-stone">
             <Icon name="down" size={16} />
             Share is in the bar below

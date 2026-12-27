@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 import {
   useDeleteEvent,
@@ -21,12 +21,14 @@ import { KeepAsMemorySheet } from "@/features/together/components/keep-as-memory
 import { useCouple } from "@/features/couple/hooks";
 import { RemindersEditor } from "@/features/together/components/reminders-editor";
 import { today } from "@/lib/today";
+import { notify } from "@/lib/store/toast";
 import { Icon } from "@/components/icons";
 import { PickRow } from "@/components/ui/pick-row";
 import type { Event } from "@/lib/api/types";
 import type { EventInput } from "@/lib/api/schemas";
 import { weekdayDate } from "@/lib/dates";
 import type { EventOutcome } from "@/features/together/api";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 import { Main } from "@/components/layout/screen";
 import { QueryState, inPage } from "@/components/ui/query-state";
@@ -110,7 +112,6 @@ function ReadOnlyCheck({ checked, children }: { checked: boolean; children: Reac
 
 export default function EventDetail() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const ev = useEvent(id);
   const toggle = useChecklist();
   const outcome = useEventOutcome();
@@ -120,6 +121,9 @@ export default function EventDetail() {
   const partnerName = couple.data?.partner?.display_name;
   const [confirming, setConfirming] = useState(false);
   const [keeping, setKeeping] = useState(false);
+  // Hidden once kept, so a second tap can't make a duplicate.
+  const [kept, setKept] = useState(false);
+  const { bar, goBack } = useGoBack(routes.events);
   const canManage = ev.data ? canManageEvent(ev.data, meId) : true;
   const edit =
     ev.data && canManage ? (
@@ -132,7 +136,7 @@ export default function EventDetail() {
     ) : undefined;
   return (
     <>
-      <TopBar back="Events" backHref={routes.events} right={edit} />
+      <TopBar {...bar} right={edit} />
       <QueryState
         queries={[ev]}
         frame={inPage}
@@ -147,14 +151,14 @@ export default function EventDetail() {
           const over = phase === "over";
           const ongoing = phase === "ongoing";
           const canEdit = canManageEvent(e, meId);
-          // Leaving for the list only where the event drops out of view (marking it done from the page).
+          // Leaving only where the event drops out of view (marking it done from the page).
           const setOutcome = (o: EventOutcome, leave = false) =>
             outcome.mutate(
               { id: e.id, outcome: o },
               leave
                 ? {
-                    onSuccess: () => router.replace(routes.events),
-                    onQueued: () => router.replace(routes.events),
+                    onSuccess: goBack,
+                    onQueued: goBack,
                   }
                 : undefined,
             );
@@ -230,9 +234,11 @@ export default function EventDetail() {
                       <Button icon="check" onClick={() => setOutcome("happened", true)}>
                         We did it
                       </Button>
-                      <Button variant="secondary" icon="image" onClick={() => setKeeping(true)}>
-                        Keep as a memory
-                      </Button>
+                      {kept ? null : (
+                        <Button variant="secondary" icon="image" onClick={() => setKeeping(true)}>
+                          Keep as a memory
+                        </Button>
+                      )}
                       <Button variant="text" onClick={() => setOutcome("didnt_happen", true)}>
                         It didn&rsquo;t happen
                       </Button>
@@ -240,9 +246,11 @@ export default function EventDetail() {
                   ) : null}
                   {e.done ? (
                     <>
-                      <Button variant="secondary" icon="image" onClick={() => setKeeping(true)}>
-                        Keep it as a memory
-                      </Button>
+                      {kept ? null : (
+                        <Button variant="secondary" icon="image" onClick={() => setKeeping(true)}>
+                          Keep it as a memory
+                        </Button>
+                      )}
                       <Button variant="text" onClick={() => setOutcome("none")}>
                         Not done after all
                       </Button>
@@ -262,7 +270,10 @@ export default function EventDetail() {
                 event={e}
                 open={keeping}
                 onClose={() => setKeeping(false)}
-                onKept={() => router.push(routes.memories)}
+                onKept={() => {
+                  setKept(true);
+                  notify("Saved to our story");
+                }}
               />
               <Sheet
                 open={confirming}
@@ -281,8 +292,8 @@ export default function EventDetail() {
                     loading={remove.isPending}
                     onClick={() =>
                       remove.mutate(e.id, {
-                        onSuccess: () => router.replace(routes.events),
-                        onQueued: () => router.replace(routes.events),
+                        onSuccess: goBack,
+                        onQueued: goBack,
                       })
                     }
                   >

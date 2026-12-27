@@ -1,7 +1,7 @@
 "use client";
 
+import { useReplace } from "@/lib/hooks/use-go-back";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { Alert, Button, Para, Sheet } from "@/components/ui/kit";
 import { GENERIC_ERROR_MESSAGE } from "@/lib/api/envelope";
@@ -20,7 +20,7 @@ export function LeaveCoupleSheet({
   partner?: string;
 }) {
   const leave = useLeaveCouple();
-  const router = useRouter();
+  const replace = useReplace();
   const [error, setError] = useState<string | null>(null);
 
   const close = () => {
@@ -33,7 +33,7 @@ export function LeaveCoupleSheet({
       onSuccess: (ended) => {
         onClose();
         // Go straight to what's left rather than dropping them into onboarding with no trace of the space.
-        router.replace(ended.length > 0 ? routes.settingsPastSpace : routes.home);
+        replace(ended.length > 0 ? routes.settingsPastSpace : routes.home);
       },
       onError: (e) => setError(isApiError(e) ? e.message : GENERIC_ERROR_MESSAGE),
     });

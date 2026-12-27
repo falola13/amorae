@@ -29,6 +29,7 @@ import { useAppreciations, useMemories } from "@/features/together/hooks";
 import { isAbsence } from "@/lib/api/envelope";
 import type { Anniversary, Couple } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
+import { useGoBack } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
 
 export default function OurDayPage() {
@@ -54,10 +55,11 @@ function OurDay() {
   const theDay = a?.days_until === 0;
   const showDay = theDay || preview;
   useOccasionTheme(showDay && !!a);
+  const { bar } = useGoBack(routes.together);
 
   return (
     <>
-      <TopBar backHref={routes.home} back="Home" />
+      <TopBar {...bar} />
       <Main className="pb-12">
         {anniversary.isPending || !couple.data ? (
           <div className="pt-6">
@@ -191,7 +193,7 @@ function Day({
             {yearsWord(a.years)}, and counting.
           </p>
           <p className="m-0 mt-1 text-support text-stone">
-            A threefold cord is not quickly broken. — Ecclesiastes 4:12
+            A threefold cord is not quickly broken. Ecclesiastes 4:12
           </p>
           <div className="mt-6 flex w-full flex-col gap-1">
             <Button icon="image" onClick={() => setKeeping(true)}>

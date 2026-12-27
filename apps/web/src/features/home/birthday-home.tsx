@@ -11,6 +11,7 @@ import { SectionHeading } from "@/features/birthday/sections";
 import type { BirthdayDay, Couple, Event, Goal, PrayerWeek } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { ThisWeek } from "./anniversary-home";
+import { StillToday } from "./still-today";
 
 /**
  * Home, on a birthday. Like the anniversary's, a different screen rather
@@ -95,6 +96,7 @@ export function BirthdayHome({
               todayIso={todayIso}
               partner={couple.partner.display_name}
             />
+            <StillToday partner={couple.partner.display_name} todayIso={todayIso} />
           </>
         ) : null}
       </Main>

@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       errorBody(
         "chapter_too_long",
-        `That chapter has ${verses.length} verses — add one, like "${parsed.book} ${parsed.chapter}:1".`,
+        `That chapter has ${verses.length} verses. Add one, like "${parsed.book} ${parsed.chapter}:1".`,
       ),
       { status: 400 },
     );

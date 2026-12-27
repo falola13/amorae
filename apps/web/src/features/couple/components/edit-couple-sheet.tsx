@@ -10,14 +10,15 @@ import { isApiError } from "@/lib/api/errors";
 import { coupleSchema, type CoupleInput } from "@/lib/api/schemas";
 import type { Couple } from "@/lib/api/types";
 import { notify } from "@/lib/store/toast";
-import { ZONES, zoneLabel } from "@/lib/timezones";
+import { cityLabel } from "@/features/settings/zone";
+import { ZONES } from "@/lib/timezones";
 import { useUpdateCouple, useUpdateRole } from "../hooks";
 
 // Name/date and role are separate endpoints; only what changed is sent.
 function zoneOptions(current?: string) {
   const zones: string[] = [...ZONES];
   if (current && !zones.includes(current)) zones.unshift(current);
-  return zones.map((z) => ({ value: z, label: zoneLabel(z) }));
+  return zones.map((z) => ({ value: z, label: cityLabel(z) }));
 }
 
 export function EditCoupleSheet({
@@ -104,7 +105,7 @@ export function EditCoupleSheet({
           {...register("relationship_start_date")}
         />
         <Select
-          label="Where your week starts"
+          label="Time zone"
           hint="Your prayer week turns over on Sunday here, for both of you."
           // Keep the couple's own zone in the list, or saving anything else here would quietly move their week.
           options={zoneOptions(couple.timezone)}

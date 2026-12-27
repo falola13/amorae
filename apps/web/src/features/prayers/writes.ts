@@ -1,9 +1,19 @@
+import type { QueryClient } from "@tanstack/react-query";
+
 import type { PrayerIdea, PrayerPoint, PrayerWeek, TodayRequests } from "@/lib/api/types";
 import { keys } from "@/lib/query/keys";
 import { defineWrite } from "@/lib/query/mutations";
 import { prayersApi } from "./api";
 
 export type CompletionVars = { pointId: string; done: boolean };
+
+/** A prayer is on screen from this week or a past one, so both caches change. */
+function patchPoint(qc: QueryClient, pointId: string, change: Partial<PrayerPoint>) {
+  const apply = (w?: PrayerWeek) =>
+    w && { ...w, points: w.points.map((p) => (p.id === pointId ? { ...p, ...change } : p)) };
+  qc.setQueryData<PrayerWeek>(keys.week, apply);
+  qc.setQueriesData<PrayerWeek>({ queryKey: keys.weeksById }, apply);
+}
 
 // Every write the prayers feature makes, declared once (see lib/query/mutations.ts).
 export const prayerWrites = {
@@ -21,6 +31,8 @@ export const prayerWrites = {
     mutationKey: ["prayers", "savePoints"],
     mutationFn: (points: PrayerPoint[]) => prayersApi.savePoints(points),
     invalidates: [keys.week],
+    // Shared with publish, so a week saved offline is sent before it is shared.
+    scope: "prayers.week",
     idempotent: "sends the whole week, so a replay rewrites the same list rather than appending.",
   }),
   // Waits for an answer on screen (a model call, limited per day), so it never queues,
@@ -36,6 +48,7 @@ export const prayerWrites = {
     mutationKey: ["prayers", "publish"],
     mutationFn: () => prayersApi.publish(),
     invalidates: [keys.week, keys.history],
+    scope: "prayers.week",
     idempotent: "publishing a week that is already published changes nothing.",
   }),
   // Note is sent with the mark, not after — two round trips would leave a moment where it's answered
@@ -48,17 +61,7 @@ export const prayerWrites = {
     scope: "prayers.answer",
     idempotent: "sets one point to answered with a given note, so a replay lands the same state.",
     optimistic: (qc, { pointId, note }) => {
-      const at = new Date().toISOString();
-      qc.setQueryData<PrayerWeek>(keys.week, (w) =>
-        w
-          ? {
-              ...w,
-              points: w.points.map((p) =>
-                p.id === pointId ? { ...p, answered_at: at, answer_note: note } : p,
-              ),
-            }
-          : w,
-      );
+      patchPoint(qc, pointId, { answered_at: new Date().toISOString(), answer_note: note });
     },
   }),
   unanswer: defineWrite({
@@ -68,16 +71,11 @@ export const prayerWrites = {
     scope: "prayers.answer",
     idempotent: "clears the mark, which is already clear the second time.",
     optimistic: (qc, { pointId }) => {
-      qc.setQueryData<PrayerWeek>(keys.week, (w) =>
-        w
-          ? {
-              ...w,
-              points: w.points.map((p) =>
-                p.id === pointId ? { ...p, answered_at: undefined, answer_note: undefined } : p,
-              ),
-            }
-          : w,
-      );
+      patchPoint(qc, pointId, {
+        answered_at: undefined,
+        answered_on: undefined,
+        answer_note: undefined,
+      });
     },
   }),
   reflection: defineWrite({
@@ -86,6 +84,12 @@ export const prayerWrites = {
       prayersApi.reflection(weekId, text),
     invalidates: [keys.history, keys.week, keys.weeksById],
     idempotent: "one reflection per person per week, replaced rather than added to.",
+    optimistic: (qc, { weekId, text }) => {
+      const apply = (w?: PrayerWeek) =>
+        w && w.id === weekId ? { ...w, reflection: text || undefined } : w;
+      qc.setQueryData<PrayerWeek>(keys.week, apply);
+      qc.setQueryData<PrayerWeek>(keys.weekById(weekId), apply);
+    },
   }),
   ask: defineWrite({
     mutationKey: ["prayers", "ask"],

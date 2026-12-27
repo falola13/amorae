@@ -477,9 +477,6 @@
   --season-stitch: #e8b060;
 }
 /* Where the tokens land. */
-:root[data-season] [data-variant="text"]:not(:disabled) {
-  color: var(--season-text);
-}
 :root[data-season] .text-micro.uppercase {
   color: var(--season-text);
 }
@@ -591,6 +588,21 @@
 .season-art--sprig .season-art__glint {
   display: none;
 }
+/* A form starts where the welcome page is still all branch, so on a phone it
+   gets the tip too, clear of its title. */
+@media (max-width: 767.98px) {
+  .season-art--form {
+    width: 46%;
+    opacity: 0.9;
+    mask-image:
+      linear-gradient(to bottom, #000 20%, transparent 34%),
+      linear-gradient(to left, #000 55%, transparent 92%);
+    mask-composite: intersect;
+  }
+  .season-art--form .season-art__glint {
+    display: none;
+  }
+}
 /* From a tablet up the sign-in column sits left of centre, so the art is
    pinned to the window itself. */
 @media (min-width: 768px) {
@@ -598,6 +610,11 @@
     position: fixed;
     right: 0;
     width: min(70vw, 560px);
+    /* Narrower than the page here, so its left edge has to fade too. */
+    mask-image:
+      linear-gradient(to bottom, #000 38%, transparent 58%),
+      linear-gradient(to left, #000 60%, transparent 96%);
+    mask-composite: intersect;
   }
 }
 /* On a landscape tablet or a desk, sign-in is a composed spread: the wide
@@ -883,8 +900,15 @@ html {
   background-color: var(--color-bg);
   /* Seasonal art reaches the window's edge; never let it widen the page. */
   overflow-x: clip;
+  /* On the root, which is what scrolls: no pull-to-refresh, no rubber band. */
+  overscroll-behavior-y: none;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Something is open over the page (useOverlay): the page holds still. */
+html[data-held] {
+  overflow: hidden;
 }
 
 body {
@@ -896,7 +920,6 @@ body {
      at 18px, without naming either. */
   font-optical-sizing: auto;
   min-height: 100dvh;
-  overscroll-behavior-y: none;
   /* viewport-fit=cover (app/layout.tsx) lets pages run under the notch; the
      side insets are padded here, top and bottom by each screen so the tab
      bar and sheets can draw edge to edge. */
@@ -951,6 +974,13 @@ select:focus-visible,
 }
 [data-field-box] :is(input, select, textarea):focus-visible {
   outline: none;
+}
+/* A bare field, writing straight on the page, gets a line under it: an outline
+   would sit tight against the words. */
+:is(input, textarea):not([data-field], [data-field-box] *, [type="file"]):focus-visible {
+  outline: none;
+  border-radius: 0;
+  box-shadow: 0 2px 0 0 var(--color-plum);
 }
 
 input::placeholder,

@@ -56,13 +56,22 @@ export function watchBuild(): () => void {
 // Screens where someone may be writing; reloading would throw it away.
 const WRITING = /\/(new|edit|set|letter|journal|appreciation|mode)(\/|$|\?)/;
 
+/** Something typed anywhere on the page, or a sheet open over it. */
+function midway(): boolean {
+  if (document.querySelector("[role=dialog]")) return true;
+  const fields = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+    "textarea, input:not([type=checkbox]):not([type=radio]):not([type=hidden])",
+  );
+  return [...fields].some((f) => f === document.activeElement || f.value.trim() !== "");
+}
+
 /**
  * Reloads onto `build`, at most once per build per tab — if the server and
  * this page somehow keep disagreeing, the banner takes over rather than a
  * loop. Never on a screen where something may be half written.
  */
 function reloadOnce(build: string): boolean {
-  if (WRITING.test(window.location.pathname)) return false;
+  if (WRITING.test(window.location.pathname) || midway()) return false;
   const key = `amorae.reloaded-for.${build}`;
   try {
     if (window.sessionStorage.getItem(key)) return false;

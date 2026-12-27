@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 
+import { useOverlay } from "./use-overlay";
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Modal keyboard behavior: Escape closes, Tab is trapped inside, focus starts
+ * Modal behavior: Escape and the phone's Back close, Tab is trapped inside, focus starts
  * on the first control and returns to the opener on close. Put the returned
  * ref on the dialog element with `tabIndex={-1}`.
  */
@@ -17,6 +19,7 @@ export function useDialog(open: boolean, onClose: () => void) {
   useEffect(() => {
     close.current = onClose;
   });
+  useOverlay(open, onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -60,13 +63,9 @@ export function useDialog(open: boolean, onClose: () => void) {
     };
 
     document.addEventListener("keydown", onKeyDown, true);
-    // The page behind must not scroll under the dialog.
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     return () => {
       document.removeEventListener("keydown", onKeyDown, true);
-      document.body.style.overflow = previousOverflow;
       opener?.focus?.();
     };
   }, [open]);

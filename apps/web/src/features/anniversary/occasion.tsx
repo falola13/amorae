@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatedMark } from "@/components/icons";
 import { useCouple } from "@/features/couple/hooks";
 import { iso, longDateYear } from "@/lib/dates";
+import { useOverlay } from "@/lib/hooks/use-overlay";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
 import { count, daysTogether, isTheDay, markOpeningSeen, openingSeen, yearsWord } from "./derive";
@@ -101,6 +102,7 @@ export function Opening({
   const router = useRouter();
   const couple = useCouple();
   const primary = useRef<HTMLButtonElement>(null);
+  useOverlay(true, onClose);
   const me = couple.data?.me.display_name ?? "";
   const partner = couple.data?.partner?.display_name;
   const started = couple.data?.started_on;
@@ -112,12 +114,9 @@ export function Opening({
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
     };
   }, [onClose]);
 

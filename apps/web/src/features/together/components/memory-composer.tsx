@@ -9,6 +9,7 @@ import { useAddMemoryWithPhoto } from "@/features/together/hooks";
 import { MAX_PHOTO_BYTES } from "@/features/together/writes";
 import { memorySchema } from "@/lib/api/schemas";
 import { iso } from "@/lib/dates";
+import { notify } from "@/lib/store/toast";
 import { today } from "@/lib/today";
 import { BareInput, BareTextarea, Button, Sheet } from "@/components/ui/kit";
 
@@ -80,6 +81,7 @@ export function MemoryComposer({
         // sheet open would invite a second copy of it.
         onSuccess: (result) => {
           close();
+          notify("Saved to our story");
           if (result.photoFailed) onPhotoFailed();
         },
       },
@@ -90,7 +92,7 @@ export function MemoryComposer({
       open={open}
       onClose={close}
       dirty={isDirty || !!photo}
-      title="Save a moment from today."
+      title="Save a memory from today."
       labelledBy="m-h"
     >
       <form method="post" onSubmit={handleSubmit(onSubmit)} className="contents" noValidate>
@@ -142,7 +144,7 @@ export function MemoryComposer({
             <button
               type="button"
               onClick={() => choose(null)}
-              className="press h-9 px-2 text-[15px] font-semibold text-plum"
+              className="press h-11 px-2 text-[15px] font-semibold text-plum"
             >
               Remove
             </button>
@@ -155,7 +157,7 @@ export function MemoryComposer({
         ) : null}
         <div className="flex flex-col gap-1">
           <Button type="submit" loading={add.isPending}>
-            {add.isPending && photo ? "Saving and uploading" : "Save this moment"}
+            {add.isPending && photo ? "Saving and uploading" : "Save this memory"}
           </Button>
           {photo ? null : (
             <Button
