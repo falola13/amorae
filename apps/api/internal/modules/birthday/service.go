@@ -21,6 +21,15 @@ type Repository interface {
 	ChangeSurprise(ctx context.Context, s Surprise, at time.Time) (Surprise, error)
 	RemoveSurprise(ctx context.Context, id uuid.UUID, at time.Time) error
 	OpenSurprise(ctx context.Context, id uuid.UUID, at time.Time) (Surprise, error)
+
+	Photos(ctx context.Context, coupleID, recipientID uuid.UUID, birthday time.Time) ([]Photo, error)
+	Photo(ctx context.Context, coupleID, id uuid.UUID) (Photo, error)
+	AddPhoto(ctx context.Context, p Photo, at time.Time) (Photo, error)
+	AttachPhoto(ctx context.Context, id uuid.UUID, photoID string, at time.Time) (Photo, error)
+	RemovePhoto(ctx context.Context, id uuid.UUID) error
+
+	Wishes(ctx context.Context, userID uuid.UUID) ([]Wish, error)
+	MakeWish(ctx context.Context, userID uuid.UUID, w Wish, at time.Time) (Wish, error)
 }
 
 // Years counts what the couple did between two dates. The anniversary's
@@ -37,13 +46,15 @@ type Service struct {
 	repo    Repository
 	years   Years
 	couples Couples
-	now     func() time.Time
+	// nil when Cloudinary isn't configured.
+	pictures Pictures
+	now      func() time.Time
 }
 
 // NewService takes no Poker, unlike the anniversary's: keeping a birthday
 // letter is announced to nobody, so the birthday person gets no hint of it.
-func NewService(repo Repository, years Years, couples Couples, now func() time.Time) *Service {
-	return &Service{repo: repo, years: years, couples: couples, now: now}
+func NewService(repo Repository, years Years, couples Couples, pictures Pictures, now func() time.Time) *Service {
+	return &Service{repo: repo, years: years, couples: couples, pictures: pictures, now: now}
 }
 
 // View is the two birthdays as one person sees them. Either is nil when that

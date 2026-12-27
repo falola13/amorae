@@ -148,3 +148,21 @@ func TestURL_ChangesWhenThePhotoDoes(t *testing.T) {
 		t.Error("replacing a photo left the address alone, so the CDN would keep the old one")
 	}
 }
+
+func TestSized_IsSignedAndLimitsTheWidth(t *testing.T) {
+	s := New("cloud", "key", "secret")
+	id := BirthdayPublicID(uuid.New(), uuid.New())
+	got, err := s.Sized(id, 7, 1200)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, part := range []string{"/authenticated/s--", "c_limit,w_1200,f_auto,q_auto", "/v7/", id} {
+		if !strings.Contains(got, part) {
+			t.Errorf("url = %q, want %q in it", got, part)
+		}
+	}
+	// The width is part of what is signed, so it can't be the same address.
+	if plain, _ := s.URL(id, 7); plain == got {
+		t.Error("sized and full are the same url")
+	}
+}

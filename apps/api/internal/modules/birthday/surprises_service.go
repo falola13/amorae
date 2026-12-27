@@ -18,6 +18,8 @@ type Plan struct {
 	Notes     []Surprise
 	Moments   []Surprise
 	Reasons   []Surprise
+	// For the opening, in the order they were chosen.
+	Photos []Photo
 }
 
 // Received is the recipient's view of their own birthday: what has opened,
@@ -28,6 +30,10 @@ type Received struct {
 	Opened []Surprise
 	// Carries the text; the handler sends only id, kind and opens_at.
 	Upcoming []Sealed
+	// The rest is only on the day itself.
+	Photos []Photo
+	// This birthday's wish, once made; and the last one, if it was written down.
+	Wish, LastWish *Wish
 }
 
 // Sealed is all the recipient is told about something not yet open. It has no
@@ -70,6 +76,9 @@ func (s *Service) Surprises(ctx context.Context, userID uuid.UUID) (Surprises, e
 		for _, d := range openNoteDates(o.On, now, h.zone, all) {
 			plan.NoteDates = append(plan.NoteDates, d.Format(time.DateOnly))
 		}
+		if plan.Photos, err = s.photosBy(ctx, h, userID, o); err != nil {
+			return Surprises{}, err
+		}
 		out.ForPartner = plan
 	}
 
@@ -85,7 +94,35 @@ func (s *Service) Surprises(ctx context.Context, userID uuid.UUID) (Surprises, e
 		return Surprises{}, err
 	}
 	out.ForMe = receive(o, all, s.now())
+	if o.DaysUntil == 0 {
+		if err := s.onTheDay(ctx, h, userID, out.ForMe); err != nil {
+			return Surprises{}, err
+		}
+	}
 	return out, nil
+}
+
+// onTheDay adds what the recipient is told nothing of before it: the
+// photographs, and their own wishes.
+func (s *Service) onTheDay(ctx context.Context, h household, userID uuid.UUID, r *Received) error {
+	var err error
+	if r.Photos, err = s.repo.Photos(ctx, h.coupleID, userID, r.Occasion.On); err != nil {
+		return err
+	}
+	wishes, err := s.repo.Wishes(ctx, userID)
+	if err != nil {
+		return err
+	}
+	for i := range wishes {
+		w := &wishes[i]
+		switch {
+		case w.Birthday.Equal(r.Occasion.On):
+			r.Wish = w
+		case w.Birthday.Before(r.Occasion.On) && w.Text != "" && r.LastWish == nil:
+			r.LastWish = w
+		}
+	}
+	return nil
 }
 
 func ofKind(all []Surprise, kind string) []Surprise {
@@ -131,6 +168,25 @@ func receive(o Occasion, all []Surprise, now time.Time) *Received {
 	return r
 }
 
+// writing is the partner's birthday, when it is near enough to plan for.
+func (s *Service) writing(ctx context.Context, userID uuid.UUID) (household, Occasion, error) {
+	h, err := s.household(ctx, userID)
+	if err != nil {
+		return household{}, Occasion{}, err
+	}
+	if h.partner == nil {
+		return household{}, Occasion{}, errNoBirthday("")
+	}
+	o, ok := Next(*h.partner, h.today)
+	switch {
+	case !ok:
+		return household{}, Occasion{}, errNoBirthday(h.partner.FirstName())
+	case o.DaysUntil > WriteAhead:
+		return household{}, Occasion{}, errTooEarly(o.WritableFrom())
+	}
+	return h, o, nil
+}
+
 // AddSurprise seals something new for the partner's coming birthday. Nobody
 // is told.
 func (s *Service) AddSurprise(ctx context.Context, userID uuid.UUID, d Draft) (Surprise, error) {
@@ -138,19 +194,9 @@ func (s *Service) AddSurprise(ctx context.Context, userID uuid.UUID, d Draft) (S
 	if err != nil {
 		return Surprise{}, err
 	}
-	h, err := s.household(ctx, userID)
+	h, o, err := s.writing(ctx, userID)
 	if err != nil {
 		return Surprise{}, err
-	}
-	if h.partner == nil {
-		return Surprise{}, errNoBirthday("")
-	}
-	o, ok := Next(*h.partner, h.today)
-	switch {
-	case !ok:
-		return Surprise{}, errNoBirthday(h.partner.FirstName())
-	case o.DaysUntil > WriteAhead:
-		return Surprise{}, errTooEarly(o.WritableFrom())
 	}
 
 	now := s.now()

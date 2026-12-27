@@ -25,6 +25,7 @@ import {
   type NoteRow,
 } from "./derive";
 import { useAddSurprise, useChangeSurprise, useRemoveSurprise } from "./hooks";
+import { PlanPhotos } from "./plan-photos";
 import { BirthdaySection, SectionHeading } from "./sections";
 
 /*
@@ -130,7 +131,7 @@ export function PlanHeader({ plan }: { plan: SurprisePlan }) {
 
 type Editing = { kind: "note"; row: NoteRow } | { kind: "moment"; item: SurpriseItem | null };
 
-/** The three kinds, in the order they open: the mornings, the day, the reasons. */
+/** Everything planned, in the order it is written: the mornings, the day, the photographs, the reasons. */
 export function PlanWeek({
   plan,
   timezone,
@@ -207,6 +208,8 @@ export function PlanWeek({
           )}
         </BirthdaySection>
       ) : null}
+
+      {plan.writable ? <PlanPhotos plan={plan} todayIso={todayIso} /> : null}
 
       <Reasons plan={plan} todayIso={todayIso} />
 

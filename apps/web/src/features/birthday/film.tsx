@@ -7,9 +7,9 @@ import { useReducedMotion } from "@/components/ui/motion";
 import { OnTop } from "@/features/anniversary/celebrate";
 
 /*
- * The birthday's two short films, and the full screen they play on. Both are
- * the birthday photograph, moving: the gift coming undone ("gift"), and the
- * sealed letter opening ("seal"). They are night scenes in either theme, so
+ * The birthday's short films, and the full screen they play on. All are the
+ * birthday photograph, moving: the gift coming undone ("gift"), the sealed
+ * letter opening ("seal"), and the candle going out ("candle"). They are night scenes in either theme, so
  * everything set over them has its own colours rather than the tokens.
  *
  * A film is never in the way of what it introduces. Reduced motion, a phone
@@ -22,9 +22,15 @@ const FILMS = {
   gift: { src: "/occasion/gift.mp4", first: "/occasion/gift-first.webp", cue: 6 },
   /** The letter is out of its envelope and still rising. */
   seal: { src: "/occasion/seal.mp4", first: "/occasion/seal-first.webp", cue: 4.1 },
+  /** The flame is out and the smoke is thinning. */
+  candle: { src: "/occasion/candle-out.mp4", first: "/occasion/candle-first.webp", cue: 2.6 },
 } as const;
 
-const LAST = { gift: "/occasion/gift-last.webp", seal: "/occasion/seal-last.webp" } as const;
+const LAST = {
+  gift: "/occasion/gift-last.webp",
+  seal: "/occasion/seal-last.webp",
+  candle: "/occasion/candle-last.webp",
+} as const;
 
 /** How long a film may take to get going before the still stands in for it. */
 const STALL = 3500;
@@ -77,7 +83,7 @@ export function Film({
   return (
     <div
       aria-hidden="true"
-      className={cx("occasion-film", name === "seal" && "occasion-film--centred")}
+      className={cx("occasion-film", name !== "gift" && "occasion-film--centred")}
     >
       {still ? (
         // eslint-disable-next-line @next/next/no-img-element -- a fixed local frame, already sized

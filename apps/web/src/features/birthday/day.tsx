@@ -11,11 +11,12 @@ import { LetterPaper } from "@/features/anniversary/sections";
 import { MemoryComposer } from "@/features/together/components/memory-composer";
 import { useMemories } from "@/features/together/hooks";
 import type { BirthdayDay, Couple } from "@/lib/api/types";
-import { weekdayDate } from "@/lib/dates";
+import { longDate, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { CheerButton } from "./cheer";
 import { ageWords, isSealed, localParts, previewReceived } from "./derive";
-import { useBirthdaySurprises, useOpenSurprise } from "./hooks";
+import { CandleEnd } from "./candle";
+import { useBirthdaySurprises, useMakeWish, useOpenSurprise } from "./hooks";
 import { TodayHero, WeekHero } from "./hero";
 import { BirthdayOpening } from "./occasion";
 import { PlanOnTheDay, PlanRow } from "./plan";
@@ -94,6 +95,8 @@ export function MineDay({
     },
     [preview, openSurprise],
   );
+  const wish = useMakeWish();
+  const [ending, setEnding] = useState(false);
   const [replay, setReplay] = useState(preview);
   const [keeping, setKeeping] = useState(false);
   const nameOf = namer(couple);
@@ -112,6 +115,11 @@ export function MineDay({
         received={received}
         timezone={couple.timezone}
         onOpen={onOpen}
+        // A wish tried in the preview goes nowhere, like everything else there.
+        onWish={(text) => {
+          if (!preview) wish.mutate(text);
+        }}
+        wishFailed={wish.isError}
         top={onHome}
         actions={actions}
       />
@@ -162,6 +170,17 @@ export function MineDay({
         </BirthdaySection>
       ) : null}
 
+      {!onHome && received?.last_wish ? (
+        <BirthdaySection id="last-wish">
+          <SectionHeading kicker={longDate(received.last_wish.birthday)} sub="Only you can see it.">
+            What you wished for
+          </SectionHeading>
+          <p className="m-0 whitespace-pre-wrap font-text text-[22px] italic leading-[1.5] text-ink [overflow-wrap:anywhere]">
+            {received.last_wish.text}
+          </p>
+        </BirthdaySection>
+      ) : null}
+
       <Blessing
         on={day.on}
         name={day.first_name}
@@ -194,6 +213,11 @@ export function MineDay({
         <Button variant="text" onClick={() => setReplay(true)}>
           Play the opening again
         </Button>
+        {preview ? (
+          <Button variant="text" onClick={() => setEnding(true)}>
+            See how the day ends
+          </Button>
+        ) : null}
       </div>
 
       {keeping ? (
@@ -204,6 +228,11 @@ export function MineDay({
             onPhotoFailed={() => setKeeping(false)}
             title={`${day.first_name}’s birthday`}
           />
+        </OnTop>
+      ) : null}
+      {ending ? (
+        <OnTop>
+          <CandleEnd name={day.first_name} onWish={() => {}} onClose={() => setEnding(false)} />
         </OnTop>
       ) : null}
       {replay ? (

@@ -11,27 +11,17 @@ import type {
   Milestone,
   StartChallengeInput,
 } from "@/lib/api/types";
+import { MAX_PHOTO_BYTES, uploadPhoto } from "@/lib/api/upload";
 import { keys } from "@/lib/query/keys";
 import { defineWrite } from "@/lib/query/mutations";
 import { togetherApi as api, type EventOutcome, type MemoryText } from "./api";
 
-/** Ten megabytes, the cap Q-06 chose. Checked before anything is sent. */
-export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+export { MAX_PHOTO_BYTES };
 
 /** Ask for permission, upload, then record it — the three steps only work together. */
 async function putPhoto(memoryID: string, photo: File): Promise<Memory> {
   const ticket = await api.photoTicket(memoryID);
-  const form = new FormData();
-  // Exactly what the server signed: the signature covers this list.
-  for (const [key, value] of Object.entries(ticket.fields)) form.append(key, value);
-  form.append("file", photo);
-
-  const upload = await fetch(ticket.upload_url, { method: "POST", body: form });
-  if (!upload.ok) {
-    // The body says why; the status alone cannot tell a wrong cloud name
-    // from a refused signature.
-    throw new Error(`photo upload refused (${upload.status}): ${await upload.text()}`);
-  }
+  await uploadPhoto(ticket, photo);
   return api.attachPhoto(memoryID);
 }
 

@@ -7,7 +7,9 @@ import { cx } from "@/components/ui/kit";
 import type { BirthdayDay, SurpriseItem, SurprisesReceived } from "@/lib/api/types";
 import { dayName, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
-import { ageWords, clockLabel, dayTimeline, nextMoment } from "./derive";
+import { OnTop } from "@/features/anniversary/celebrate";
+import { CandleEnd } from "./candle";
+import { ageWords, clockLabel, dayTimeline, evening, nextMoment } from "./derive";
 import { Countdown, SurpriseReveal, WaxSeal } from "./surprises";
 
 /*
@@ -52,6 +54,8 @@ export function TodayHero({
   received,
   timezone,
   onOpen,
+  onWish,
+  wishFailed = false,
   top = false,
   actions,
 }: {
@@ -60,6 +64,8 @@ export function TodayHero({
   received: SurprisesReceived | null;
   timezone: string;
   onOpen: (id: string) => void;
+  onWish: (text: string) => void;
+  wishFailed?: boolean;
   top?: boolean;
   actions?: ReactNode;
 }) {
@@ -104,7 +110,15 @@ export function TodayHero({
               : "Today is yours."}
         </p>
         {from ? (
-          <NextSurprise received={received} from={from} timezone={timezone} onOpen={onOpen} />
+          <NextSurprise
+            name={day.first_name}
+            received={received}
+            from={from}
+            timezone={timezone}
+            onOpen={onOpen}
+            onWish={onWish}
+            wishFailed={wishFailed}
+          />
         ) : null}
       </div>
     </section>
@@ -112,23 +126,38 @@ export function TodayHero({
 }
 
 const PANEL =
-  "press mt-6 flex w-full max-w-[420px] items-center gap-4 rounded-[20px] px-4 py-3.5 text-left no-underline";
+  "mt-6 flex w-full max-w-[420px] items-center gap-4 rounded-[20px] px-4 py-3.5 text-left no-underline";
 
 /**
  * The reason to come back through the day: a surprise to break open right
- * here, or the next one's seal with its time running down.
+ * here, or the next one's seal with its time running down. When they have all
+ * been read, the candle that ends it.
  */
 function NextSurprise({
+  name,
   received,
   from,
   timezone,
   onOpen,
+  onWish,
+  wishFailed,
 }: {
+  name: string;
   received: SurprisesReceived | null;
   from: string;
   timezone: string;
   onOpen: (id: string) => void;
+  onWish: (text: string) => void;
+  wishFailed: boolean;
 }) {
+  const [candle, setCandle] = useState(false);
+  // Evening comes while the screen is open, with nothing else to redraw it.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const end = evening(received, timezone, new Date());
   const [revealing, setRevealing] = useState<SurpriseItem | null>(null);
   const ready = dayTimeline(received).flatMap((e) =>
     e.open && !e.item.opened_at ? [e.item] : [],
@@ -143,7 +172,7 @@ function NextSurprise({
             setRevealing(ready);
             onOpen(ready.id);
           }}
-          className={cx(PANEL, "bg-[#fbf7f0] text-[#2a1d22]")}
+          className={cx(PANEL, "press bg-[#fbf7f0] text-[#2a1d22]")}
         >
           <WaxSeal size={56} />
           <span className="flex grow flex-col">
@@ -154,7 +183,7 @@ function NextSurprise({
       ) : next ? (
         <Link
           href={`${routes.birthday()}#your-day`}
-          className={cx(PANEL, "bg-[#2a241e] text-[#fbf7f0]")}
+          className={cx(PANEL, "press bg-[#2a241e] text-[#fbf7f0]")}
         >
           <WaxSeal size={56} />
           <span className="flex grow flex-col">
@@ -166,6 +195,40 @@ function NextSurprise({
             </span>
           </span>
         </Link>
+      ) : end === "candle" ? (
+        <button
+          type="button"
+          onClick={() => setCandle(true)}
+          className={cx(PANEL, "press bg-[#fbf7f0] text-[#2a1d22]")}
+        >
+          <CandleThumb />
+          <span className="flex grow flex-col">
+            <span className="font-text text-[20px] leading-[1.3]">One last thing</span>
+            <span className="text-[15px] font-semibold text-[#7b2c4f]">Make a wish</span>
+          </span>
+        </button>
+      ) : end === "later" || end === "wished" ? (
+        <div className={cx(PANEL, "bg-[#2a241e] text-[#fbf7f0]")}>
+          <CandleThumb out={end === "wished"} />
+          <span className="flex grow flex-col">
+            <span className="font-text text-[20px] leading-[1.3]">
+              {end === "later" ? "Come back tonight" : "Your wish is made"}
+            </span>
+            <span className="text-[15px] text-[#e6dccf]">
+              {end === "later" ? "There is one last thing." : `Goodnight, ${name}.`}
+            </span>
+          </span>
+        </div>
+      ) : null}
+      {candle ? (
+        <OnTop>
+          <CandleEnd
+            name={name}
+            onWish={onWish}
+            failed={wishFailed}
+            onClose={() => setCandle(false)}
+          />
+        </OnTop>
       ) : null}
       {revealing ? (
         <SurpriseReveal
@@ -176,6 +239,20 @@ function NextSurprise({
         />
       ) : null}
     </>
+  );
+}
+
+/** The candle, the size of a wax seal: lit, or out. */
+function CandleThumb({ out = false }: { out?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a fixed local photograph, already sized
+    <img
+      src={out ? "/occasion/candle-thumb-out.webp" : "/occasion/candle-thumb.webp"}
+      alt=""
+      width={56}
+      height={56}
+      className="shrink-0 rounded-full"
+    />
   );
 }
 

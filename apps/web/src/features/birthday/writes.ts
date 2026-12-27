@@ -1,4 +1,5 @@
 import type { BirthdaySurprises, SurpriseInput } from "@/lib/api/types";
+import { shrinkPhoto, uploadPhoto } from "@/lib/api/upload";
 import { keys } from "@/lib/query/keys";
 import { defineWrite } from "@/lib/query/mutations";
 import { birthdayApi as api } from "./api";
@@ -45,6 +46,34 @@ export const birthdayWrites = {
     invalidates: [keys.birthdaySurprises],
     handlesError: true,
     idempotent: "deleting something already gone leaves the same nothing behind.",
+  }),
+  // Ask for permission, upload, then record it: until the last, nobody sees it.
+  addPhoto: defineWrite({
+    mutationKey: ["birthday", "photo", "add"],
+    mutationFn: async (photo: File) => {
+      const file = await shrinkPhoto(photo);
+      const { id, ticket } = await api.addPhoto();
+      await uploadPhoto(ticket, file);
+      return api.attachPhoto(id);
+    },
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    // A File cannot survive the offline queue.
+    onlineOnly: true,
+  }),
+  removePhoto: defineWrite({
+    mutationKey: ["birthday", "photo", "remove"],
+    mutationFn: (id: string) => api.removePhoto(id),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    idempotent: "removing a photo that is already gone leaves the same album behind.",
+  }),
+  makeWish: defineWrite({
+    mutationKey: ["birthday", "wish"],
+    mutationFn: (text: string) => api.makeWish(text),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    idempotent: "the first wish of a birthday stands; a second send is answered with it.",
   }),
   // Marking a surprise read. Shown as read at once (the plum dot goes), and
   // quietly: if it doesn't reach the server, it is only asked again next time.

@@ -62,7 +62,7 @@ func TestService_TheLetterIsSealedUntilTheDay(t *testing.T) {
 
 	clock := time.Date(2027, 2, 20, 12, 0, 0, 0, time.UTC)
 	svc := birthday.NewService(birthday.NewPostgresRepository(db), anniversary.NewPostgresRepository(db),
-		fixedCouple{coupleID}, func() time.Time { return clock })
+		fixedCouple{coupleID}, nil, func() time.Time { return clock })
 
 	// 18 days out.
 	if _, err := svc.Write(ctx, ada, "Too soon"); code(err) != "too_early" {

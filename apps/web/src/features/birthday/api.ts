@@ -1,8 +1,11 @@
 import { apiPath, http } from "@/lib/api/http";
 import type {
   BirthdayLetter,
+  BirthdayPhoto,
   Birthdays,
   BirthdaySurprises,
+  BirthdayWish,
+  PhotoTicket,
   SurpriseInput,
   SurpriseItem,
 } from "@/lib/api/types";
@@ -30,4 +33,15 @@ export const birthdayApi = {
   /** The birthday person has read it. Set once; asking again changes nothing. */
   openSurprise: (id: string) =>
     http.post<SurpriseItem>(apiPath`/birthday/surprises/${id}/open`).then((r) => r.data),
+
+  /** Room for one more photograph in the opening, and permission to upload it. */
+  addPhoto: () =>
+    http.post<{ id: string; ticket: PhotoTicket }>("/birthday/photos").then((r) => r.data),
+  attachPhoto: (id: string) =>
+    http.put<BirthdayPhoto>(apiPath`/birthday/photos/${id}`).then((r) => r.data),
+  removePhoto: (id: string) =>
+    http.delete<void>(apiPath`/birthday/photos/${id}`).then(() => undefined),
+  /** My own wish, on my own birthday. The first one made stands. */
+  makeWish: (text: string) =>
+    http.put<BirthdayWish>("/birthday/wish", { text }).then((r) => r.data),
 };

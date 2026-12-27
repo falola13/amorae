@@ -69,6 +69,11 @@ func PublicID(coupleID, memoryID uuid.UUID) string {
 	return fmt.Sprintf("amorae/%s/memories/%s", coupleID, memoryID)
 }
 
+// BirthdayPublicID is where a photograph for a birthday's opening lives.
+func BirthdayPublicID(coupleID, photoID uuid.UUID) string {
+	return fmt.Sprintf("amorae/%s/birthdays/%s", coupleID, photoID)
+}
+
 // Ticket signs permission to upload one file to one name.
 //
 // Cloudinary's rule: sign every parameter that will be sent except file,
@@ -162,6 +167,16 @@ func (s *Store) Destroy(ctx context.Context, publicID string) error {
 // f_auto and q_auto re-encode on delivery, which also drops whatever EXIF and
 // GPS the camera wrote into the original (Q-06 again).
 func (s *Store) URL(publicID string, version int64) (string, error) {
+	return s.deliver(publicID, version, "f_auto,q_auto")
+}
+
+// Sized is URL, no wider than width: for a photograph that has to arrive on
+// time rather than be looked at closely.
+func (s *Store) Sized(publicID string, version int64, width int) (string, error) {
+	return s.deliver(publicID, version, fmt.Sprintf("c_limit,w_%d,f_auto,q_auto", width))
+}
+
+func (s *Store) deliver(publicID string, version int64, transformation string) (string, error) {
 	if s == nil {
 		return "", ErrNotConfigured
 	}
@@ -176,7 +191,7 @@ func (s *Store) URL(publicID string, version int64) (string, error) {
 		return "", fmt.Errorf("building photo url: %w", err)
 	}
 	img.DeliveryType = cldapi.Authenticated
-	img.Transformation = "f_auto,q_auto"
+	img.Transformation = transformation
 	// Every photo for a memory shares one name, so without this the CDN keeps
 	// serving the picture before it. Not covered by the signature.
 	img.Version = int(version)

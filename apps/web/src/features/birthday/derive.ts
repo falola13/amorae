@@ -215,6 +215,7 @@ export function planSummary(plan: SurprisePlan): string {
     plan.notes.length ? plural(plan.notes.length, "note", "notes") : null,
     plan.moments.length ? plural(plan.moments.length, "moment", "moments") : null,
     plan.reasons.length ? plural(plan.reasons.length, "reason", "reasons") : null,
+    plan.photos?.length ? plural(plan.photos.length, "photo", "photos") : null,
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : "Notes for each morning, moments on the day, reasons";
 }
@@ -386,7 +387,32 @@ export function previewReceived(plan: SurprisePlan, read: ReadonlySet<string>): 
       opened_at: read.has(s.id) ? s.opens_at : null,
     })),
     upcoming: [],
+    photos: plan.photos,
   };
+}
+
+/** Each print's time on the table, in ms: together they fill the music between
+ *  the name and the letter, but none goes by too fast to see, or lingers. */
+export const printTime = (n: number) => Math.min(4200, Math.max(3000, 24_000 / Math.max(n, 1)));
+
+/** From when the candle can be blown out, on the couple's clock. */
+const EVENING = "18:00";
+
+/**
+ * How the day ends, once its moments have all been read: the candle from the
+ * evening ("candle"), a word that something is still to come before then
+ * ("later"), and nothing left to do once it is out ("wished"). Null while a
+ * moment is still sealed or unread: that comes first.
+ */
+export function evening(
+  r: SurprisesReceived | null | undefined,
+  timezone: string,
+  now: Date,
+): "later" | "candle" | "wished" | null {
+  if (!r || r.days_until !== 0) return null;
+  if (r.wish) return "wished";
+  if (dayTimeline(r).some((e) => !e.open || !e.item.opened_at)) return null;
+  return localParts(now.toISOString(), timezone).clock < EVENING ? "later" : "candle";
 }
 
 /** How long until a seal breaks: "in 2 h 14 min", "in 9 min", "any moment now". */

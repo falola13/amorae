@@ -719,6 +719,22 @@ export interface SealedSurprise {
   opens_at: string;
 }
 
+/** A photograph of the two of them for the opening. */
+export interface BirthdayPhoto {
+  id: string;
+  /** Signed, unguessable, generated per request. */
+  url: string;
+}
+
+/** The birthday person's own wish: only they are ever sent it. */
+export interface BirthdayWish {
+  /** The birthday it was made on, YYYY-MM-DD. */
+  birthday: string;
+  /** Empty when it was made and not written down. */
+  text: string;
+  made_at: string;
+}
+
 /** The writer's side: the partner's next birthday, within the planning window or on the day. */
 export interface SurprisePlan {
   birthday: string;
@@ -731,6 +747,8 @@ export interface SurprisePlan {
   notes: SurpriseItem[];
   moments: SurpriseItem[];
   reasons: SurpriseItem[];
+  /** For the opening, in the order they play. Absent from an API older than this app. */
+  photos?: BirthdayPhoto[];
 }
 
 /** The birthday person's side: only what has opened, and the next few seals. */
@@ -741,6 +759,12 @@ export interface SurprisesReceived {
   opened: SurpriseItem[];
   /** The next note (once one has opened) and, on the day, the moments still sealed. */
   upcoming: SealedSurprise[];
+  /** On the day only, like the wishes. All absent from an API older than this app. */
+  photos?: BirthdayPhoto[];
+  /** This birthday's wish, once the candle is out. */
+  wish?: BirthdayWish | null;
+  /** The last one that was written down, to read again. */
+  last_wish?: BirthdayWish | null;
 }
 
 export interface BirthdaySurprises {

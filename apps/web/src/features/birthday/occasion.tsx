@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cx } from "@/components/ui/kit";
 import { isTheDay } from "@/features/anniversary/derive";
@@ -9,13 +9,14 @@ import { useAnniversary } from "@/features/anniversary/hooks";
 import { useOccasionTheme } from "@/features/anniversary/occasion";
 import { LetterPaper } from "@/features/anniversary/sections";
 import { useCouple } from "@/features/couple/hooks";
-import type { BirthdayDay, SurprisesReceived } from "@/lib/api/types";
+import type { BirthdayDay, BirthdayPhoto, SurprisesReceived } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { ageWords, birthdayToday, giftLine, markOpeningSeen, openingSeen } from "./derive";
 import { Film, SealReveal, Stage, STAGE_PRIMARY, STAGE_TEXT } from "./film";
 import { BigName } from "./hero";
 import { useBirthday, useBirthdaySurprises } from "./hooks";
+import { Prints, useArrived } from "./prints";
 
 /**
  * Mounted once in the app shell, beside the anniversary's. On either
@@ -55,12 +56,17 @@ export function BirthdayOccasion() {
   );
 }
 
+/** How long their name has the screen before the photographs. */
+const NAME_BEAT = 4200;
+
 /**
- * The opening, in three beats. A wrapped gift by candlelight, and nothing
+ * The opening, in a few beats. A wrapped gift by candlelight, and nothing
  * said but that it is theirs. They tap it: the ribbon slides off, the lid
  * lifts and the box throws its petals at the lens, on the swell of the
- * music. Behind the last petal their name arrives, and what is waiting for
- * them. If there is a letter, its seal breaks right here.
+ * music. Behind the last petal their name arrives; then the two of them, in
+ * photographs laid on the table one by one; then what is waiting for them.
+ * If there is a letter, its seal breaks right here. With no photographs, the
+ * name and what is waiting come together.
  *
  * It waits for the tap because a browser only allows sound after one, and
  * because a present someone opens is better than one that opens itself.
@@ -83,7 +89,13 @@ export function BirthdayOpening({
 }) {
   const router = useRouter();
   const score = useRef<HTMLAudioElement>(null);
-  const [stage, setStage] = useState<"sealed" | "film" | "words" | "letter">("sealed");
+  const [stage, setStage] = useState<"sealed" | "film" | "name" | "prints" | "words" | "letter">(
+    "sealed",
+  );
+  const photos = received?.photos ?? [];
+  const arrived = useArrived(photos);
+  // The ones that made it in time, fixed as they start so the pile never reshuffles.
+  const [prints, setPrints] = useState<BirthdayPhoto[]>([]);
   const [muted, setMuted] = useState(false);
   const letter = day.letter;
 
@@ -115,7 +127,24 @@ export function BirthdayOpening({
     if (!preview) router.push(routes.birthday());
   };
 
+  const afterFilm = () => setStage((s) => (s !== "film" ? s : photos.length ? "name" : "words"));
+  const showPrints = () => {
+    setPrints(arrived);
+    setStage(arrived.length ? "prints" : "words");
+  };
+  const showPrintsNow = useRef(showPrints);
+  useEffect(() => {
+    showPrintsNow.current = showPrints;
+  });
+  useEffect(() => {
+    if (stage !== "name") return;
+    const t = setTimeout(() => showPrintsNow.current(), NAME_BEAT);
+    return () => clearTimeout(t);
+  }, [stage]);
+  const endPrints = useCallback(() => setStage("words"), []);
+
   const words = stage === "words";
+  const named = stage === "name" || words;
   const gifts = giftLine(from, letter !== null, received);
   return (
     <>
@@ -130,19 +159,23 @@ export function BirthdayOpening({
         </SealReveal>
       ) : (
         <Stage labelledBy="birthday-opening-h" onClose={onClose}>
-          <Film
-            name="gift"
-            playing={stage !== "sealed"}
-            onCue={() => setStage((s) => (s === "film" ? "words" : s))}
-          />
+          <Film name="gift" playing={stage !== "sealed"} onCue={afterFilm} />
           {/* The linen dims under the words as they come up, so they read over the petals. */}
           <div
             aria-hidden="true"
             className={cx(
               "absolute inset-0 bg-[#14110e] transition-opacity duration-1000 [mask-image:linear-gradient(to_top,#000_40%,transparent_72%)]",
-              words ? "opacity-60" : "opacity-0",
+              named ? "opacity-60" : "opacity-0",
             )}
           />
+          <div
+            aria-hidden="true"
+            className={cx(
+              "absolute inset-0 bg-[#14110e] transition-opacity duration-1000",
+              stage === "prints" ? "opacity-60" : "opacity-0",
+            )}
+          />
+          {stage === "prints" ? <Prints photos={prints} onDone={endPrints} /> : null}
 
           {stage !== "sealed" ? (
             <button
@@ -180,15 +213,15 @@ export function BirthdayOpening({
                   </button>
                 </div>
               </div>
-            ) : words ? (
+            ) : named ? (
               <div className="flex flex-col pb-5">
                 <h1 id="birthday-opening-h" className="m-0 font-text font-normal">
                   <span className="block animate-fade text-[30px] font-light italic leading-[1.15] md:text-[36px]">
                     Happy birthday,
                   </span>
-                  <BigName name={day.first_name} />
+                  <BigName name={day.first_name} still={prints.length > 0} />
                 </h1>
-                <div className="max-w-[420px]">
+                <div className={cx("max-w-[420px]", !words && "hidden")}>
                   <p className="m-0 mt-5 animate-occasion-3 font-text text-[20px] leading-[1.45]">
                     {day.turning ? `${ageWords(day.turning)} today. ` : ""}
                     {gifts ?? "Today is yours."}
@@ -214,11 +247,11 @@ export function BirthdayOpening({
             )}
           </div>
 
-          {stage === "film" ? (
+          {stage === "film" || stage === "name" ? (
             <button
               type="button"
-              onClick={() => setStage("words")}
-              aria-label="Skip the film"
+              onClick={stage === "film" ? afterFilm : showPrints}
+              aria-label={stage === "film" ? "Skip the film" : "Go on"}
               className="absolute inset-0"
             />
           ) : null}

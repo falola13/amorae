@@ -76,18 +76,20 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	// Product counters (services) and HTTP metrics (router) share this registry.
 	m := metrics.New()
 
-	// One Cloudinary account backs both memories' photos and profile photos;
+	// One Cloudinary account backs memories', profiles' and birthdays' photos;
 	// nil when it isn't configured, so photo endpoints say so and the rest of
-	// the app still works (FR-MEM-003, Q-06). Built once, handed to both
-	// modules' own Photos interfaces below.
+	// the app still works (FR-MEM-003, Q-06). Built once, handed to each
+	// module's own interface below.
 	photoStore := photos.New(cfg.CloudinaryCloudName, cfg.CloudinaryAPIKey, cfg.CloudinaryAPISecret)
 	var memoryPictures memories.Photos
 	var userPictures user.Photos
+	var birthdayPictures birthday.Pictures
 	if photoStore != nil {
 		memoryPictures = photoStore
 		userPictures = photoStore
+		birthdayPictures = photoStore
 	} else {
-		log.Info("no Cloudinary credentials: memories and profile photos will have none")
+		log.Info("no Cloudinary credentials: memories, profiles and birthdays will have no photos")
 	}
 
 	// --- services ---
@@ -169,7 +171,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	anniversarySvc := anniversary.NewService(anniversary.NewPostgresRepository(db), togetherCouples, now, notificationsWorker)
 
 	// Each partner's birthday: a sealed letter from the other, and the year before it.
-	birthdaySvc := birthday.NewService(birthday.NewPostgresRepository(db), anniversary.NewPostgresRepository(db), togetherCouples, now)
+	birthdaySvc := birthday.NewService(birthday.NewPostgresRepository(db), anniversary.NewPostgresRepository(db), togetherCouples, birthdayPictures, now)
 
 	// The daily question: answered in private, sealed until both have, and
 	// with it the guess at what the other will say. The judge that reads

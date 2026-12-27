@@ -11,6 +11,7 @@ import (
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
 	"github.com/falola13/amorae/apps/api/internal/platform/authctx"
 	"github.com/falola13/amorae/apps/api/internal/platform/httpx"
+	"github.com/falola13/amorae/apps/api/internal/platform/photos"
 )
 
 type service interface {
@@ -21,6 +22,11 @@ type service interface {
 	ChangeSurprise(ctx context.Context, userID, id uuid.UUID, d Draft) (Surprise, error)
 	RemoveSurprise(ctx context.Context, userID, id uuid.UUID) error
 	OpenSurprise(ctx context.Context, userID, id uuid.UUID) (Surprise, error)
+	AddPhoto(ctx context.Context, userID uuid.UUID) (Photo, photos.Ticket, error)
+	AttachPhoto(ctx context.Context, userID, id uuid.UUID) (Photo, error)
+	RemovePhoto(ctx context.Context, userID, id uuid.UUID) error
+	PhotoURL(p Photo) string
+	MakeWish(ctx context.Context, userID uuid.UUID, text string) (Wish, error)
 }
 
 type Handler struct {
@@ -39,6 +45,10 @@ func (h *Handler) RegisterRoutes(r *httpx.Router) {
 	r.HandleAuthed("PUT /birthday/surprises/{id}", http.HandlerFunc(h.changeSurprise))
 	r.HandleAuthed("DELETE /birthday/surprises/{id}", http.HandlerFunc(h.removeSurprise))
 	r.HandleAuthed("POST /birthday/surprises/{id}/open", http.HandlerFunc(h.openSurprise))
+	r.HandleAuthed("POST /birthday/photos", http.HandlerFunc(h.addPhoto))
+	r.HandleAuthed("PUT /birthday/photos/{id}", http.HandlerFunc(h.attachPhoto))
+	r.HandleAuthed("DELETE /birthday/photos/{id}", http.HandlerFunc(h.removePhoto))
+	r.HandleAuthed("PUT /birthday/wish", http.HandlerFunc(h.makeWish))
 }
 
 // The shapes in apps/web/src/lib/api/types.ts.

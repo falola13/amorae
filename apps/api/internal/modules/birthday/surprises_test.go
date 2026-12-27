@@ -40,7 +40,7 @@ func TestService_Surprises(t *testing.T) {
 
 	clock := time.Date(2027, 2, 20, 12, 0, 0, 0, time.UTC)
 	svc := birthday.NewService(birthday.NewPostgresRepository(db), anniversary.NewPostgresRepository(db),
-		fixedCouple{coupleID}, func() time.Time { return clock })
+		fixedCouple{coupleID}, nil, func() time.Time { return clock })
 
 	want := func(err error, c string) {
 		t.Helper()

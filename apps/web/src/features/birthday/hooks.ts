@@ -30,3 +30,6 @@ export const useAddSurprise = () => useWrite(w.addSurprise);
 export const useChangeSurprise = () => useWrite(w.changeSurprise);
 export const useRemoveSurprise = () => useWrite(w.removeSurprise);
 export const useOpenSurprise = () => useWrite(w.openSurprise);
+export const useAddBirthdayPhoto = () => useWrite(w.addPhoto);
+export const useRemoveBirthdayPhoto = () => useWrite(w.removePhoto);
+export const useMakeWish = () => useWrite(w.makeWish);

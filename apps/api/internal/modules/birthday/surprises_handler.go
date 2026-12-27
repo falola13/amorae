@@ -26,14 +26,15 @@ type sealedDTO struct {
 }
 
 type planDTO struct {
-	Birthday  string    `json:"birthday"`
-	FirstName string    `json:"first_name"`
-	Turning   *int      `json:"turning"`
-	Writable  bool      `json:"writable"`
-	NoteDates []string  `json:"note_dates"`
-	Notes     []itemDTO `json:"notes"`
-	Moments   []itemDTO `json:"moments"`
-	Reasons   []itemDTO `json:"reasons"`
+	Birthday  string     `json:"birthday"`
+	FirstName string     `json:"first_name"`
+	Turning   *int       `json:"turning"`
+	Writable  bool       `json:"writable"`
+	NoteDates []string   `json:"note_dates"`
+	Notes     []itemDTO  `json:"notes"`
+	Moments   []itemDTO  `json:"moments"`
+	Reasons   []itemDTO  `json:"reasons"`
+	Photos    []photoDTO `json:"photos"`
 }
 
 type receivedDTO struct {
@@ -41,6 +42,10 @@ type receivedDTO struct {
 	DaysUntil int         `json:"days_until"`
 	Opened    []itemDTO   `json:"opened"`
 	Upcoming  []sealedDTO `json:"upcoming"`
+	// Empty and null until the day.
+	Photos   []photoDTO `json:"photos"`
+	Wish     *wishDTO   `json:"wish"`
+	LastWish *wishDTO   `json:"last_wish"`
 }
 
 type surprisesDTO struct {
@@ -72,7 +77,7 @@ func toItemDTOs(all []Surprise) []itemDTO {
 	return out
 }
 
-func toSurprisesDTO(s Surprises) surprisesDTO {
+func (h *Handler) toSurprisesDTO(s Surprises) surprisesDTO {
 	var out surprisesDTO
 	if p := s.ForPartner; p != nil {
 		out.ForPartner = &planDTO{
@@ -84,6 +89,7 @@ func toSurprisesDTO(s Surprises) surprisesDTO {
 			Notes:     toItemDTOs(p.Notes),
 			Moments:   toItemDTOs(p.Moments),
 			Reasons:   toItemDTOs(p.Reasons),
+			Photos:    h.toPhotoDTOs(p.Photos),
 		}
 	}
 	if r := s.ForMe; r != nil {
@@ -92,6 +98,9 @@ func toSurprisesDTO(s Surprises) surprisesDTO {
 			DaysUntil: r.Occasion.DaysUntil,
 			Opened:    toItemDTOs(r.Opened),
 			Upcoming:  make([]sealedDTO, 0, len(r.Upcoming)),
+			Photos:    h.toPhotoDTOs(r.Photos),
+			Wish:      toWishDTO(r.Wish),
+			LastWish:  toWishDTO(r.LastWish),
 		}
 		for _, u := range r.Upcoming {
 			me.Upcoming = append(me.Upcoming, sealedDTO{ID: u.ID.String(), Kind: u.Kind, OpensAt: u.OpensAt})
@@ -125,7 +134,7 @@ func (h *Handler) surprises(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, err)
 		return
 	}
-	httpx.Data(w, http.StatusOK, toSurprisesDTO(s))
+	httpx.Data(w, http.StatusOK, h.toSurprisesDTO(s))
 }
 
 func (h *Handler) addSurprise(w http.ResponseWriter, r *http.Request) {

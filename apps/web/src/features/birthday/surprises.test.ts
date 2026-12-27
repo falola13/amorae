@@ -12,6 +12,7 @@ import {
   canAddReasons,
   clockLabel,
   dayTimeline,
+  evening,
   firstLine,
   giftLine,
   localParts,
@@ -25,6 +26,7 @@ import {
   planCard,
   planSummary,
   previewReceived,
+  printTime,
   reasonCount,
   surpriseStatus,
   untilLabel,
@@ -397,5 +399,53 @@ describe("the reveal", () => {
     expect(untilLabel("2031-03-14T08:09:00Z", now)).toBe("in 9 min");
     expect(untilLabel("2031-03-14T08:00:20Z", now)).toBe("any moment now");
     expect(untilLabel("2031-03-14T07:59:00Z", now)).toBe("any moment now");
+  });
+});
+
+describe("evening", () => {
+  // 19:00 in Lagos on the day.
+  const night = at("2031-03-14T18:00:00Z");
+  const noon = at("2031-03-14T11:00:00Z");
+  const moment = (over: Partial<SurpriseItem> = {}) =>
+    item({ kind: "moment", opens_at: "2031-03-14T08:00:00Z", ...over });
+  const day = (over: Partial<SurprisesReceived> = {}) => received({ days_until: 0, ...over });
+
+  it("waits for every moment to be read", () => {
+    expect(evening(day({ opened: [moment()] }), TZ, night)).toBeNull();
+    const sealedTonight = sealed({ kind: "moment", opens_at: "2031-03-14T21:00:00Z" });
+    expect(evening(day({ upcoming: [sealedTonight] }), TZ, night)).toBeNull();
+    const read = moment({ opened_at: "2031-03-14T08:05:00Z" });
+    expect(evening(day({ opened: [read] }), TZ, night)).toBe("candle");
+  });
+
+  it("lights the candle at six on the couple's clock, and not before", () => {
+    expect(evening(day(), TZ, noon)).toBe("later");
+    expect(evening(day(), TZ, at("2031-03-14T16:59:00Z"))).toBe("later");
+    expect(evening(day(), TZ, at("2031-03-14T17:00:00Z"))).toBe("candle");
+  });
+
+  it("is over once a wish is made, told or not", () => {
+    const wish = { birthday: "2031-03-14", text: "", made_at: "2031-03-14T18:00:00Z" };
+    expect(evening(day({ wish }), TZ, night)).toBe("wished");
+  });
+
+  it("is nothing on any other day", () => {
+    expect(evening(null, TZ, night)).toBeNull();
+    expect(evening(received({ days_until: 1 }), TZ, night)).toBeNull();
+  });
+});
+
+describe("the opening's photos", () => {
+  const photos = [{ id: "p1", url: "https://pictures.example/1" }];
+
+  it("shows them to the writer in the preview, and counts them in the plan", () => {
+    expect(previewReceived(plan({ photos }), new Set()).photos).toEqual(photos);
+    expect(planSummary(plan({ photos }))).toBe("1 photo");
+  });
+
+  it("fills the music without rushing or lingering", () => {
+    expect(printTime(1)).toBe(4200);
+    expect(printTime(6)).toBe(4000);
+    expect(printTime(8)).toBe(3000);
   });
 });
