@@ -24,6 +24,9 @@ const (
 	// photoWidth is ample for a print on a phone, and quick to arrive.
 	photoWidth = 1200
 
+	// maxCaptionRunes is what fits under a print on a phone, in two lines.
+	maxCaptionRunes = 60
+
 	maxWishRunes = 600
 	// wishGrace is how far past midnight the day still counts for a wish: a
 	// candle lit at five to twelve goes out, and is written about, after it.
@@ -46,7 +49,11 @@ type Photo struct {
 	RecipientID uuid.UUID
 	Birthday    time.Time
 	// Empty until the upload has finished.
-	PhotoID   string
+	PhotoID string
+	// A few words under it. Most have none.
+	Caption string
+	// The one the opening ends on. At most one of a birthday's.
+	Closing   bool
 	UpdatedAt time.Time
 }
 
@@ -130,6 +137,36 @@ func (s *Service) RemovePhoto(ctx context.Context, userID, id uuid.UUID) error {
 		}
 	}
 	return s.repo.RemovePhoto(ctx, p.ID)
+}
+
+// CaptionPhoto writes under a photograph, or with no words wipes it clean.
+// It is one line: whatever breaks it had are closed up.
+func (s *Service) CaptionPhoto(ctx context.Context, userID, id uuid.UUID, text string) (Photo, error) {
+	text = strings.Join(strings.Fields(text), " ")
+	if utf8.RuneCountInString(text) > maxCaptionRunes {
+		return Photo{}, apperr.Validation(map[string]string{
+			"text": fmt.Sprintf("Keep it to %d characters, so it fits under the photo.", maxCaptionRunes),
+		})
+	}
+	p, err := s.ownPhoto(ctx, userID, id)
+	if err != nil {
+		return Photo{}, err
+	}
+	return s.repo.CaptionPhoto(ctx, p.ID, text)
+}
+
+// ClosePhoto makes this the photograph the opening ends on, in place of
+// whichever was, or with closing false leaves the order as they were chosen.
+func (s *Service) ClosePhoto(ctx context.Context, userID, id uuid.UUID, closing bool) (Photo, error) {
+	p, err := s.ownPhoto(ctx, userID, id)
+	if err != nil {
+		return Photo{}, err
+	}
+	if err := s.repo.ClosePhoto(ctx, p, closing); err != nil {
+		return Photo{}, err
+	}
+	p.Closing = closing
+	return p, nil
 }
 
 func (s *Service) ownPhoto(ctx context.Context, userID, id uuid.UUID) (Photo, error) {

@@ -28,6 +28,8 @@ type Repository interface {
 	Photo(ctx context.Context, coupleID, id uuid.UUID) (Photo, error)
 	AddPhoto(ctx context.Context, p Photo, at time.Time) (Photo, error)
 	AttachPhoto(ctx context.Context, id uuid.UUID, photoID string, at time.Time) (Photo, error)
+	CaptionPhoto(ctx context.Context, id uuid.UUID, caption string) (Photo, error)
+	ClosePhoto(ctx context.Context, p Photo, closing bool) error
 	RemovePhoto(ctx context.Context, id uuid.UUID) error
 
 	Wishes(ctx context.Context, userID uuid.UUID) ([]Wish, error)

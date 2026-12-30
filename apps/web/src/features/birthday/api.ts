@@ -42,6 +42,14 @@ export const birthdayApi = {
     http.post<{ id: string; ticket: PhotoTicket }>("/birthday/photos").then((r) => r.data),
   attachPhoto: (id: string) =>
     http.put<BirthdayPhoto>(apiPath`/birthday/photos/${id}`).then((r) => r.data),
+  /** A few words under it, or none to wipe it clean. */
+  captionPhoto: (id: string, text: string) =>
+    http.put<BirthdayPhoto>(apiPath`/birthday/photos/${id}/caption`, { text }).then((r) => r.data),
+  /** The one the opening ends on, in place of whichever was. */
+  closePhoto: (id: string, closing: boolean) =>
+    http
+      .put<BirthdayPhoto>(apiPath`/birthday/photos/${id}/closing`, { closing })
+      .then((r) => r.data),
   removePhoto: (id: string) =>
     http.delete<void>(apiPath`/birthday/photos/${id}`).then(() => undefined),
   /** My own wish, on my own birthday. Words can follow the candle; once written, they stand. */

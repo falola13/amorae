@@ -48,7 +48,7 @@ export function TheTwoOfYou({ photos }: { photos: BirthdayPhoto[] }) {
         {photos.map((p, i) => (
           <li key={p.id} className="shrink-0 snap-center">
             <div
-              className="print bg-[#fbf7f0] p-2.5 pb-9 shadow-[0_22px_40px_-22px_rgba(40,25,15,0.6)]"
+              className="print relative bg-[#fbf7f0] p-2.5 pb-9 shadow-[0_22px_40px_-22px_rgba(40,25,15,0.6)]"
               style={{ "--tilt": `${TILTS[i % TILTS.length]}deg` } as React.CSSProperties}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- already optimised at the CDN */}
@@ -62,6 +62,13 @@ export function TheTwoOfYou({ photos }: { photos: BirthdayPhoto[] }) {
                   WAITING,
                 )}
               />
+              {p.caption ? (
+                <p className="absolute inset-x-2.5 bottom-0 m-0 flex h-9 items-center justify-center">
+                  <span className="line-clamp-2 text-center font-text text-[13px] italic leading-4 text-[#3d322b]">
+                    {p.caption}
+                  </span>
+                </p>
+              ) : null}
             </div>
           </li>
         ))}

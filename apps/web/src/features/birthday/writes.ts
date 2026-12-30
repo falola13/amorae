@@ -66,6 +66,20 @@ export const birthdayWrites = {
     // A File cannot survive the offline queue.
     onlineOnly: true,
   }),
+  captionPhoto: defineWrite({
+    mutationKey: ["birthday", "photo", "caption"],
+    mutationFn: ({ id, text }: { id: string; text: string }) => api.captionPhoto(id, text),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    idempotent: "a PUT sets the words under the photo to what it carries.",
+  }),
+  closePhoto: defineWrite({
+    mutationKey: ["birthday", "photo", "closing"],
+    mutationFn: ({ id, closing }: { id: string; closing: boolean }) => api.closePhoto(id, closing),
+    invalidates: [keys.birthdaySurprises],
+    handlesError: true,
+    idempotent: "a PUT says which photo is last; saying it twice changes nothing.",
+  }),
   removePhoto: defineWrite({
     mutationKey: ["birthday", "photo", "remove"],
     mutationFn: (id: string) => api.removePhoto(id),

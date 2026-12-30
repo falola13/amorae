@@ -748,6 +748,10 @@ export interface BirthdayPhoto {
   id: string;
   /** Signed, unguessable, generated per request. */
   url: string;
+  /** A few words under it. Most have none. */
+  caption?: string;
+  /** The one the opening ends on; it comes last in the list. */
+  closing?: boolean;
 }
 
 /** The birthday person's own wish: only they are ever sent it. */

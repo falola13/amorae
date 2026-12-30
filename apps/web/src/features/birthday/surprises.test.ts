@@ -35,9 +35,12 @@ import {
   previewReceived,
   PRINT_LEAVE,
   PRINT_LINGER,
+  PRINT_SPREAD,
   printTime,
+  printsTime,
   reasonCount,
   scoreFor,
+  spreadPlaces,
   surpriseStatus,
   untilLabel,
 } from "./derive";
@@ -495,18 +498,52 @@ describe("the opening's photos", () => {
 
   it("fills the music without rushing or lingering", () => {
     expect(printTime(1)).toBe(4200);
-    expect(printTime(6)).toBe(4000);
-    expect(printTime(8)).toBe(3000);
+    expect(printTime(4)).toBe(4000);
+    expect(printTime(5)).toBe(3200);
   });
 
   it("plays the longer score for a bigger pile, and gives each photo its moment", () => {
     expect(scoreFor(0)).toBe("/occasion/score.mp3");
-    expect(scoreFor(8)).toBe("/occasion/score.mp3");
-    expect(scoreFor(9)).toBe("/occasion/score-long.m4a");
-    expect(printTime(9)).toBe(3000);
-    expect(printTime(PHOTOS_MAX)).toBe(2500);
-    // The film, the name, then the pile: all inside the long score (84 s).
-    for (let n = 9; n <= PHOTOS_MAX; n++)
-      expect(6000 + 4200 + n * printTime(n) + PRINT_LINGER + PRINT_LEAVE).toBeLessThan(76_000);
+    expect(scoreFor(5)).toBe("/occasion/score.mp3");
+    expect(scoreFor(6)).toBe("/occasion/score-long.m4a");
+    expect(printTime(6)).toBe(3000);
+    expect(printTime(20)).toBe(2800);
+    expect(printTime(PHOTOS_MAX)).toBe(2333);
+  });
+
+  it("ends inside its music: the film, the name, the pile, the last look", () => {
+    // score.mp3 is 36 s and score-long.m4a 84 s; the words and the letter need the rest.
+    for (let n = 1; n <= 5; n++) expect(6000 + 4200 + printsTime(n)).toBeLessThan(35_500);
+    for (let n = 6; n <= PHOTOS_MAX; n++) expect(6000 + 4200 + printsTime(n)).toBeLessThan(76_000);
+    // One or two photos are not spread out: there is nothing more to see.
+    expect(printsTime(2)).toBe(2 * 4200 + PRINT_LINGER + PRINT_LEAVE);
+    expect(printsTime(3)).toBe(3 * 4200 + PRINT_LINGER + PRINT_SPREAD + PRINT_LEAVE);
+  });
+
+  it("spreads the pile out with every print inside the screen, the last row centred", () => {
+    const sizes = Array.from({ length: 20 }, (_, i) =>
+      i % 3 ? { w: 300, h: 420 } : { w: 310, h: 240 },
+    );
+    const at = spreadPlaces(sizes, 375, 812);
+    expect(at).toHaveLength(20);
+    for (const [i, p] of at.entries()) {
+      expect(p.s).toBeGreaterThan(0.15);
+      expect(p.s).toBeLessThanOrEqual(1);
+      expect(Math.abs(p.x) + (sizes[i].w * p.s) / 2).toBeLessThanOrEqual(375 / 2);
+      expect(Math.abs(p.y) + (sizes[i].h * p.s) / 2).toBeLessThanOrEqual(812 / 2);
+    }
+    // No two share a place.
+    expect(new Set(at.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`)).size).toBe(20);
+    // Seven on a wide screen: a short last row sits in the middle, not to one side.
+    const seven = spreadPlaces(
+      Array.from({ length: 7 }, () => ({ w: 400, h: 500 })),
+      1280,
+      800,
+    );
+    const lastRow = seven.filter((p) => p.y === Math.max(...seven.map((q) => q.y)));
+    expect(lastRow.reduce((sum, p) => sum + p.x, 0)).toBeCloseTo(0);
+    // A small print is never blown up to fill its place.
+    const small = Array.from({ length: 3 }, () => ({ w: 40, h: 40 }));
+    expect(spreadPlaces(small, 375, 812)[0].s).toBe(1);
   });
 });

@@ -874,7 +874,7 @@
   position: absolute;
   border-radius: 9999px;
   background: #f6e7c8;
-  box-shadow: 0 0 6px 1px rgb(246 231 200 / 0.5);
+  box-shadow: 0 0 10px 3px rgb(246 231 200 / 0.65);
   opacity: 0;
 }
 .print-light .mote {
@@ -883,20 +883,22 @@
 .print-light .lift {
   left: 50%;
   top: 48%;
-  box-shadow: 0 0 9px 2px rgb(246 231 200 / 0.6);
-  animation: mote-lift 1.6s cubic-bezier(0.15, 0.7, 0.2, 1) both;
+  box-shadow: 0 0 14px 4px rgb(246 231 200 / 0.75);
+  animation: mote-lift 2s cubic-bezier(0.15, 0.7, 0.2, 1) both;
 }
 @keyframes mote-drift {
   0% {
     opacity: 0;
     transform: translate3d(0, 0, 0) scale(0.6);
   }
-  20%,
-  70% {
+  15%,
+  45%,
+  75% {
     opacity: var(--o, 0.6);
   }
-  45% {
-    opacity: calc(var(--o, 0.6) * 0.3);
+  30%,
+  60% {
+    opacity: calc(var(--o, 0.6) * 0.35);
   }
   100% {
     opacity: 0;
@@ -916,6 +918,10 @@
     transform: rotate(var(--way)) translateX(var(--far)) scale(1);
   }
 }
+/* The words under a print come up once it has landed. */
+.print-caption {
+  animation: fade 0.8s 0.8s ease-out both;
+}
 .print-photo {
   position: relative;
   display: block;
@@ -931,7 +937,7 @@
   background: linear-gradient(
     105deg,
     transparent 43%,
-    rgb(255 250 240 / 0.42) 50%,
+    rgb(255 250 240 / 0.62) 50%,
     transparent 57%
   );
   opacity: 0;

@@ -25,6 +25,8 @@ type service interface {
 	OpenSurprise(ctx context.Context, userID, id uuid.UUID) (Surprise, error)
 	AddPhoto(ctx context.Context, userID uuid.UUID) (Photo, photos.Ticket, error)
 	AttachPhoto(ctx context.Context, userID, id uuid.UUID) (Photo, error)
+	CaptionPhoto(ctx context.Context, userID, id uuid.UUID, text string) (Photo, error)
+	ClosePhoto(ctx context.Context, userID, id uuid.UUID, closing bool) (Photo, error)
 	RemovePhoto(ctx context.Context, userID, id uuid.UUID) error
 	PhotoURL(p Photo) string
 	MakeWish(ctx context.Context, userID uuid.UUID, text string) (Wish, error)
@@ -49,6 +51,8 @@ func (h *Handler) RegisterRoutes(r *httpx.Router) {
 	r.HandleAuthed("POST /birthday/surprises/{id}/open", http.HandlerFunc(h.openSurprise))
 	r.HandleAuthed("POST /birthday/photos", http.HandlerFunc(h.addPhoto))
 	r.HandleAuthed("PUT /birthday/photos/{id}", http.HandlerFunc(h.attachPhoto))
+	r.HandleAuthed("PUT /birthday/photos/{id}/caption", http.HandlerFunc(h.captionPhoto))
+	r.HandleAuthed("PUT /birthday/photos/{id}/closing", http.HandlerFunc(h.closePhoto))
 	r.HandleAuthed("DELETE /birthday/photos/{id}", http.HandlerFunc(h.removePhoto))
 	r.HandleAuthed("PUT /birthday/wish", http.HandlerFunc(h.makeWish))
 }

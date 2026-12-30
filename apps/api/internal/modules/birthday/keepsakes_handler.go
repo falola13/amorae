@@ -11,8 +11,18 @@ import (
 )
 
 type photoDTO struct {
-	ID  string `json:"id"`
-	URL string `json:"url"`
+	ID      string `json:"id"`
+	URL     string `json:"url"`
+	Caption string `json:"caption"`
+	Closing bool   `json:"closing"`
+}
+
+type closingRequest struct {
+	Closing bool `json:"closing"`
+}
+
+func (h *Handler) toPhotoDTO(p Photo) photoDTO {
+	return photoDTO{ID: p.ID.String(), URL: h.svc.PhotoURL(p), Caption: p.Caption, Closing: p.Closing}
 }
 
 type photoTicketDTO struct {
@@ -30,8 +40,8 @@ type wishDTO struct {
 func (h *Handler) toPhotoDTOs(all []Photo) []photoDTO {
 	out := make([]photoDTO, 0, len(all))
 	for _, p := range all {
-		if url := h.svc.PhotoURL(p); url != "" {
-			out = append(out, photoDTO{ID: p.ID.String(), URL: url})
+		if dto := h.toPhotoDTO(p); dto.URL != "" {
+			out = append(out, dto)
 		}
 	}
 	return out
@@ -71,7 +81,43 @@ func (h *Handler) attachPhoto(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, err)
 		return
 	}
-	httpx.Data(w, http.StatusOK, photoDTO{ID: p.ID.String(), URL: h.svc.PhotoURL(p)})
+	httpx.Data(w, http.StatusOK, h.toPhotoDTO(p))
+}
+
+func (h *Handler) captionPhoto(w http.ResponseWriter, r *http.Request) {
+	userID, id, ok := callerAndPhoto(w, r)
+	if !ok {
+		return
+	}
+	var req writeRequest
+	if err := httpx.Decode(w, r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	p, err := h.svc.CaptionPhoto(r.Context(), userID, id, req.Text)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.Data(w, http.StatusOK, h.toPhotoDTO(p))
+}
+
+func (h *Handler) closePhoto(w http.ResponseWriter, r *http.Request) {
+	userID, id, ok := callerAndPhoto(w, r)
+	if !ok {
+		return
+	}
+	var req closingRequest
+	if err := httpx.Decode(w, r, &req); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	p, err := h.svc.ClosePhoto(r.Context(), userID, id, req.Closing)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.Data(w, http.StatusOK, h.toPhotoDTO(p))
 }
 
 func (h *Handler) removePhoto(w http.ResponseWriter, r *http.Request) {

@@ -10,15 +10,16 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const photoColumns = `id, couple_id, author_id, recipient_id, birthday, COALESCE(photo_id, ''), updated_at`
+const photoColumns = `id, couple_id, author_id, recipient_id, birthday, COALESCE(photo_id, ''), caption, closing, updated_at`
 
 func scanPhoto(row pgx.Row) (Photo, error) {
 	var p Photo
-	err := row.Scan(&p.ID, &p.CoupleID, &p.AuthorID, &p.RecipientID, &p.Birthday, &p.PhotoID, &p.UpdatedAt)
+	err := row.Scan(&p.ID, &p.CoupleID, &p.AuthorID, &p.RecipientID, &p.Birthday, &p.PhotoID, &p.Caption, &p.Closing, &p.UpdatedAt)
 	return p, err
 }
 
-// Photos is the ones whose upload finished, in the order they were chosen.
+// Photos is the ones whose upload finished, in the order they were chosen,
+// with the one the opening ends on moved to the end.
 func (r *PostgresRepository) Photos(ctx context.Context, coupleID, recipientID uuid.UUID, birthday time.Time) ([]Photo, error) {
 	return r.photos(ctx, "birthday = $3", coupleID, recipientID, birthday)
 }
@@ -34,7 +35,7 @@ func (r *PostgresRepository) photos(ctx context.Context, when string, coupleID, 
 		SELECT `+photoColumns+`
 		FROM birthday_photos
 		WHERE couple_id = $1 AND recipient_id = $2 AND `+when+` AND photo_id IS NOT NULL
-		ORDER BY created_at, id
+		ORDER BY birthday, closing, created_at, id
 	`, coupleID, recipientID, date)
 	if err != nil {
 		return nil, fmt.Errorf("loading birthday photos: %w", err)
@@ -80,6 +81,26 @@ func (r *PostgresRepository) AttachPhoto(ctx context.Context, id uuid.UUID, phot
 		UPDATE birthday_photos SET photo_id = $2, updated_at = $3 WHERE id = $1
 		RETURNING `+photoColumns, id, photoID, at))
 	return p, photoErr("attaching", err)
+}
+
+// CaptionPhoto leaves updated_at alone: the photograph's address is made from it.
+func (r *PostgresRepository) CaptionPhoto(ctx context.Context, id uuid.UUID, caption string) (Photo, error) {
+	p, err := scanPhoto(r.db.Q(ctx).QueryRow(ctx, `
+		UPDATE birthday_photos SET caption = $2 WHERE id = $1
+		RETURNING `+photoColumns, id, caption))
+	return p, photoErr("captioning", err)
+}
+
+// ClosePhoto sets the whole birthday's in one statement, so there is never
+// a moment with two of one giver's marked.
+func (r *PostgresRepository) ClosePhoto(ctx context.Context, p Photo, closing bool) error {
+	if _, err := r.db.Q(ctx).Exec(ctx, `
+		UPDATE birthday_photos SET closing = (id = $1 AND $2)
+		WHERE couple_id = $3 AND author_id = $4 AND recipient_id = $5 AND birthday = $6
+	`, p.ID, closing, p.CoupleID, p.AuthorID, p.RecipientID, p.Birthday); err != nil {
+		return fmt.Errorf("choosing the closing birthday photo: %w", err)
+	}
+	return nil
 }
 
 func (r *PostgresRepository) RemovePhoto(ctx context.Context, id uuid.UUID) error {

@@ -407,8 +407,10 @@ export function previewReceived(plan: SurprisePlan, read: ReadonlySet<string>): 
 
 /** The most photographs an opening holds; the API's limit too. */
 export const PHOTOS_MAX = 24;
-/** As many as the first score has time for. Past it the longer one plays. */
-const SHORT_SCORE = 8;
+/** The most that fits under a print on a phone, in two lines; the API's limit too. */
+export const CAPTION_MAX = 60;
+/** As many as the first score (36 s) has time for. Past it the longer one (84 s) plays. */
+const SHORT_SCORE = 5;
 
 /** The opening's music, long enough for its photographs. */
 export const scoreFor = (photos: number) =>
@@ -418,14 +420,59 @@ export const scoreFor = (photos: number) =>
  *  the name and the letter, but none goes by too fast to see, or lingers. */
 export const printTime = (n: number) =>
   n > SHORT_SCORE
-    ? Math.min(3000, 60_000 / n)
-    : Math.min(4200, Math.max(3000, 24_000 / Math.max(n, 1)));
+    ? Math.min(3000, Math.round(56_000 / n))
+    : Math.min(4200, Math.max(3000, Math.round(16_000 / Math.max(n, 1))));
 
 /** How much longer the last print stays than the others, in ms: the one the
  *  pile ends on is the one to be left looking at. */
 export const PRINT_LINGER = 3400;
+/** From this many, the pile is spread out at the end for one look at them all. */
+export const SPREAD_FROM = 3;
+/** How long they lie spread out, the moving apart included, in ms. */
+export const PRINT_SPREAD = 4000;
 /** How long the pile takes to leave once it is done with, in ms. */
 export const PRINT_LEAVE = 700;
+
+/** The whole of the photographs' part of the opening, in ms. */
+export const printsTime = (n: number) =>
+  n * printTime(n) + PRINT_LINGER + (n >= SPREAD_FROM ? PRINT_SPREAD : 0) + PRINT_LEAVE;
+
+/**
+ * Where each print lies when the pile is spread out: across and down from the
+ * middle in px, and how much smaller. Rows and columns are chosen to keep the
+ * prints as large as the screen allows, and a short last row sits centred.
+ */
+export function spreadPlaces(
+  sizes: readonly { w: number; h: number }[],
+  width: number,
+  height: number,
+): { x: number; y: number; s: number }[] {
+  const n = sizes.length;
+  const areaW = width * 0.94;
+  const areaH = height * 0.76;
+  let cols = 1;
+  let best = 0;
+  for (let c = 1; c <= Math.min(n, 8); c++) {
+    // A print is taller than wide more often than not.
+    const fit = Math.min(areaW / c, (areaH / Math.ceil(n / c)) * 0.8);
+    if (fit > best) {
+      best = fit;
+      cols = c;
+    }
+  }
+  const rows = Math.ceil(n / cols);
+  const cellW = areaW / cols;
+  const cellH = areaH / rows;
+  return sizes.map(({ w, h }, i) => {
+    const row = Math.floor(i / cols);
+    const inRow = row === rows - 1 ? n - row * cols : cols;
+    return {
+      x: (i - row * cols - (inRow - 1) / 2) * cellW,
+      y: (row - (rows - 1) / 2) * cellH,
+      s: Math.min(1, (cellW * 0.9) / Math.max(w, 1), (cellH * 0.9) / Math.max(h, 1)),
+    };
+  });
+}
 
 /* ---------- A birthday gone by ---------- */
 

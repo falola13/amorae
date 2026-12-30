@@ -229,3 +229,89 @@ func TestService_AWishIsMadeOnceAndReadNextYear(t *testing.T) {
 	_, err = svc.MakeWish(ctx, ben, "Too late")
 	want(err, "not_today")
 }
+
+// Ada writes under one photo and keeps another for last. Ben's birthday is 10 March.
+func TestService_PhotoCaptionsAndTheClosingOne(t *testing.T) {
+	db := dbtest.New(t)
+	ctx := context.Background()
+	coupleID, ada, ben := pair(t, db)
+	clock := time.Date(2027, 3, 5, 12, 0, 0, 0, time.UTC)
+	now := func() time.Time { return clock }
+	repo, years := birthday.NewPostgresRepository(db), anniversary.NewPostgresRepository(db)
+	svc := birthday.NewService(repo, years, fixedCouple{coupleID}, &album{}, now)
+
+	add := func() birthday.Photo {
+		t.Helper()
+		clock = clock.Add(time.Second)
+		p, _, err := svc.AddPhoto(ctx, ada)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p, err = svc.AttachPhoto(ctx, ada, p.ID); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	plan := func() []birthday.Photo {
+		t.Helper()
+		v, err := svc.Surprises(ctx, ada)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v.ForPartner.Photos
+	}
+	first, second, third := add(), add(), add()
+
+	// One line, however it was typed, and the photo's address is unchanged.
+	got, err := svc.CaptionPhoto(ctx, ada, first.ID, "  The day\nwe met ")
+	if err != nil || got.Caption != "The day we met" {
+		t.Fatalf("caption = %q, err %v", got.Caption, err)
+	}
+	if svc.PhotoURL(got) != svc.PhotoURL(first) {
+		t.Errorf("a caption moved the photo: %s, was %s", svc.PhotoURL(got), svc.PhotoURL(first))
+	}
+	if _, err := svc.CaptionPhoto(ctx, ada, first.ID, strings.Repeat("é", 61)); code(err) != "validation_failed" {
+		t.Errorf("a long caption: err = %v", err)
+	}
+	if _, err := svc.CaptionPhoto(ctx, ada, first.ID, strings.Repeat("é", 60)); err != nil {
+		t.Errorf("sixty characters: %v", err)
+	}
+	if got, err := svc.CaptionPhoto(ctx, ada, first.ID, ""); err != nil || got.Caption != "" {
+		t.Errorf("wiping it: %q, err %v", got.Caption, err)
+	}
+	if _, err := svc.CaptionPhoto(ctx, ben, first.ID, "Mine"); code(err) != "not_found" {
+		t.Errorf("the recipient captioned one: err = %v", err)
+	}
+	if _, err := svc.ClosePhoto(ctx, ben, first.ID, true); code(err) != "not_found" {
+		t.Errorf("the recipient chose the last: err = %v", err)
+	}
+
+	order := func(want ...birthday.Photo) {
+		t.Helper()
+		got := plan()
+		if len(got) != len(want) {
+			t.Fatalf("%d photos, want %d", len(got), len(want))
+		}
+		for i := range want {
+			if got[i].ID != want[i].ID || got[i].Closing != (i == len(want)-1 && want[i].Closing) {
+				t.Errorf("photo %d = %s (closing %v)", i, got[i].ID, got[i].Closing)
+			}
+		}
+	}
+	// The closing one goes to the end; choosing another puts the first back in its place.
+	if _, err := svc.ClosePhoto(ctx, ada, first.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	first.Closing = true
+	order(second, third, first)
+	if _, err := svc.ClosePhoto(ctx, ada, second.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	first.Closing, second.Closing = false, true
+	order(first, third, second)
+	if _, err := svc.ClosePhoto(ctx, ada, second.ID, false); err != nil {
+		t.Fatal(err)
+	}
+	second.Closing = false
+	order(first, second, third)
+}
