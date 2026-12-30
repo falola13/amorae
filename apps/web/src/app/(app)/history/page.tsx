@@ -34,6 +34,7 @@ import { dayName, dayNum, iso, longDate, monthLabel, monthName } from "@/lib/dat
 import { today } from "@/lib/today";
 import { letterYears, ordinal, yearsWord } from "@/features/anniversary/derive";
 import { useAnniversary } from "@/features/anniversary/hooks";
+import { YearShelf } from "@/features/year/cards";
 import { routes } from "@/lib/routes";
 import type { TimelineFilter, TimelineItem } from "@/lib/api/types";
 
@@ -455,6 +456,7 @@ function History() {
             Jump to
           </button>
         </div>
+        {filter === "all" && !month ? <YearShelf /> : null}
         {/* The row fades out at the edge, so a part-shown tab reads as "scroll for more". */}
         <div ref={tabs} className="mt-2">
           <Tabs

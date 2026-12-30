@@ -800,3 +800,104 @@ export interface SurpriseInput {
   at?: string;
   text: string;
 }
+
+/* ---------- Our year ---------- */
+
+/** One calendar year that has a book to open. */
+export interface YearSummary {
+  year: number;
+  /** False while the year is still being written. */
+  over: boolean;
+}
+
+export interface YearCounts {
+  /** Prayer points marked prayed, by either of them. */
+  prayed: number;
+  prayer_weeks: number;
+  answered: number;
+  /** "Pray for me today" requests the other one prayed for. */
+  requests: number;
+  /** Daily questions both answered. */
+  questions: number;
+  /** Guesses at the other's answer judged spot on. */
+  spot_on: number;
+  memories: number;
+  plans: number;
+  challenges: number;
+  notes: number;
+  journal: number;
+  goals: number;
+  /** Calendar days with anything on them. */
+  days: number;
+}
+
+/** `month` is "YYYY-MM"; `days` how many of its days had something on them. */
+export interface YearMonth {
+  month: string;
+  days: number;
+}
+
+export interface YearFirst {
+  type: "question" | "prayer" | "memory" | "plan" | "note" | "journal";
+  title: string;
+  date: string;
+}
+
+export interface YearQuestion {
+  asked_on: string;
+  question: string;
+  answers: { author_id: string; text: string }[];
+}
+
+export interface YearAnswered {
+  id: string;
+  title: string;
+  note?: string;
+  on: string;
+}
+
+export interface YearNote {
+  id: string;
+  from_id: string;
+  date: string;
+  text: string;
+}
+
+export interface YearEntry {
+  id: string;
+  author_id: string;
+  date: string;
+  tag: JournalTag;
+  text: string;
+}
+
+export interface YearPhoto {
+  id: string;
+  title: string;
+  date: string;
+  /** Signed, unguessable, generated per request. */
+  url: string;
+}
+
+/**
+ * One year of the two of them, the same for both. Every line in it is one
+ * they wrote: the server only counts, and chooses which lines to show.
+ */
+export interface YearBook {
+  year: number;
+  /** Every year with a book, newest first. */
+  years: number[];
+  from: string;
+  to: string;
+  over: boolean;
+  counts: YearCounts;
+  busiest: YearMonth | null;
+  /** Every month with a day in it, the fullest first. */
+  months: YearMonth[];
+  first: YearFirst | null;
+  questions: YearQuestion[];
+  answered: YearAnswered[];
+  notes: YearNote[];
+  journal: YearEntry[];
+  photos: YearPhoto[];
+}

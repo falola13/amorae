@@ -885,6 +885,23 @@
     }
   }
 }
+/* Our year: the things on a page arrive one after the other (--i is which),
+   and the bars of the year's pulse grow from the foot. Both land finished
+   under reduced motion, like everything else. */
+.year-in {
+  animation: splash-in 0.6s ease-out both;
+  animation-delay: calc(var(--i, 0) * 120ms + 60ms);
+}
+.year-bar {
+  transform-origin: bottom;
+  animation: year-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 160ms);
+}
+@keyframes year-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
 /* One photograph to a screen: where the birthday's is, Christmas's is not
    (the day can fall in Christmastide). */
 [data-screen]:has(.occasion-art) .season-art,

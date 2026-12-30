@@ -30,6 +30,7 @@ import (
 	"github.com/falola13/amorae/apps/api/internal/modules/questions"
 	"github.com/falola13/amorae/apps/api/internal/modules/timeline"
 	"github.com/falola13/amorae/apps/api/internal/modules/user"
+	"github.com/falola13/amorae/apps/api/internal/modules/yearbook"
 	"github.com/falola13/amorae/apps/api/internal/platform/database"
 	"github.com/falola13/amorae/apps/api/internal/platform/httpx"
 	"github.com/falola13/amorae/apps/api/internal/platform/idempotency"
@@ -84,10 +85,12 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	var memoryPictures memories.Photos
 	var userPictures user.Photos
 	var birthdayPictures birthday.Pictures
+	var yearPictures yearbook.Pictures
 	if photoStore != nil {
 		memoryPictures = photoStore
 		userPictures = photoStore
 		birthdayPictures = photoStore
+		yearPictures = photoStore
 	} else {
 		log.Info("no Cloudinary credentials: memories, profiles and birthdays will have no photos")
 	}
@@ -234,6 +237,10 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	appreciationHandler := appreciation.NewHandler(appreciationSvc)
 	anniversaryHandler := anniversary.NewHandler(anniversarySvc)
 	birthdayHandler := birthday.NewHandler(birthdaySvc)
+	// Our year: the calendar year in their own words. The model, when there is
+	// one, only chooses which of their lines to show; without it plain rules do.
+	yearbookHandler := yearbook.NewHandler(yearbook.NewService(yearbook.NewPostgresRepository(db), togetherCouples,
+		yearPictures, yearbook.PickerModel(cfg.GroqAPIKey, cfg.GroqModel), now, log))
 	questionsHandler := questions.NewHandler(questionsSvc)
 	timelineHandler := timeline.NewHandler(timelineSvc)
 
@@ -278,6 +285,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	appreciationHandler.RegisterRoutes(v1)
 	anniversaryHandler.RegisterRoutes(v1)
 	birthdayHandler.RegisterRoutes(v1)
+	yearbookHandler.RegisterRoutes(v1)
 	questionsHandler.RegisterRoutes(v1)
 	timelineHandler.RegisterRoutes(v1)
 

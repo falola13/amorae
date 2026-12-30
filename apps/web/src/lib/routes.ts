@@ -45,6 +45,8 @@ export const routes = {
   // Our story is the history feed under its newer name; the URL stays so old links work.
   story: "/history",
   storyPrayer: "/history?filter=prayer",
+  /** Our year: one calendar year, played as a story. */
+  year: (year: number) => `/history/year${q({ y: year })}`,
   historyWeek: (id: string) => `/history/${seg(id)}`,
 
   // Together
