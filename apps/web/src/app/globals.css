@@ -307,7 +307,7 @@
   @keyframes print-in {
     from {
       opacity: 0;
-      transform: translateY(-7vh) rotate(5deg) scale(1.22);
+      transform: translate(var(--px, 0), var(--py, -7vh)) rotate(var(--pr, 5deg)) scale(1.22);
     }
     /* Paper, not a ghost of it: solid well before it lands. */
     30% {
@@ -858,6 +858,102 @@
   .occasion-film--centred > * {
     right: 50%;
     translate: 50% 0;
+  }
+}
+/* The birthday's prints, in the light. Motes drift across the table, a few
+   lift from under each print as it lands, the light crosses the
+   photograph once, and the photograph itself is never quite still. All of it
+   is light rather than things, and none of it is there under reduced motion:
+   every piece rests at nothing and only its animation shows it. */
+.print-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.print-light i {
+  position: absolute;
+  border-radius: 9999px;
+  background: #f6e7c8;
+  box-shadow: 0 0 6px 1px rgb(246 231 200 / 0.5);
+  opacity: 0;
+}
+.print-light .mote {
+  animation: mote-drift linear infinite both;
+}
+.print-light .lift {
+  left: 50%;
+  top: 48%;
+  box-shadow: 0 0 9px 2px rgb(246 231 200 / 0.6);
+  animation: mote-lift 1.6s cubic-bezier(0.15, 0.7, 0.2, 1) both;
+}
+@keyframes mote-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  20%,
+  70% {
+    opacity: var(--o, 0.6);
+  }
+  45% {
+    opacity: calc(var(--o, 0.6) * 0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--lean, 2vw), -14vh, 0) scale(1);
+  }
+}
+@keyframes mote-lift {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--way)) translateX(30vmin) scale(0.4);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--way)) translateX(var(--far)) scale(1);
+  }
+}
+.print-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.print-photo img {
+  animation: print-drift 9s ease-out both;
+}
+.print-photo::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 43%,
+    rgb(255 250 240 / 0.42) 50%,
+    transparent 57%
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: print-sheen 1.3s 0.55s ease-in-out both;
+}
+@keyframes print-drift {
+  to {
+    transform: scale(1.04);
+  }
+}
+@keyframes print-sheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-65%);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(65%);
   }
 }
 /* Prints in a row lie a little crooked, each straightening and coming forward

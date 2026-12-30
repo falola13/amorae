@@ -33,6 +33,8 @@ import {
   planCard,
   planSummary,
   previewReceived,
+  PRINT_LEAVE,
+  PRINT_LINGER,
   printTime,
   reasonCount,
   scoreFor,
@@ -505,6 +507,6 @@ describe("the opening's photos", () => {
     expect(printTime(PHOTOS_MAX)).toBe(2500);
     // The film, the name, then the pile: all inside the long score (84 s).
     for (let n = 9; n <= PHOTOS_MAX; n++)
-      expect(6000 + 4200 + n * printTime(n)).toBeLessThan(76_000);
+      expect(6000 + 4200 + n * printTime(n) + PRINT_LINGER + PRINT_LEAVE).toBeLessThan(76_000);
   });
 });

@@ -421,6 +421,12 @@ export const printTime = (n: number) =>
     ? Math.min(3000, 60_000 / n)
     : Math.min(4200, Math.max(3000, 24_000 / Math.max(n, 1)));
 
+/** How much longer the last print stays than the others, in ms: the one the
+ *  pile ends on is the one to be left looking at. */
+export const PRINT_LINGER = 3400;
+/** How long the pile takes to leave once it is done with, in ms. */
+export const PRINT_LEAVE = 700;
+
 /* ---------- A birthday gone by ---------- */
 
 /** The day as it was, for the screens that show one being lived. */
