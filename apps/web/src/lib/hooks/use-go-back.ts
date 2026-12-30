@@ -9,6 +9,7 @@ const NAMES: Record<string, string> = {
   "/": "Home",
   "/prayers": "Prayers",
   "/history": "Our story",
+  "/history/new-year": "New Year letters",
   "/inbox": "Notifications",
   "/settings": "Settings",
   "/settings/couple": "The two of you",

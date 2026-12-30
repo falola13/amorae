@@ -91,3 +91,32 @@ func TestPostgresRepository_RecentlyWritten_QuestionAnswered(t *testing.T) {
 		t.Errorf("once both have answered, the first is no longer news: %+v", got)
 	}
 }
+
+// A New Year letter is announced like an anniversary one, marked as its own
+// kind of letter, and only ever to the other partner.
+func TestPostgresRepository_RecentlyWritten_NewYearLetter(t *testing.T) {
+	db := dbtest.New(t)
+	ctx := context.Background()
+	repo := notifications.NewPostgresRepository(db)
+	coupleID, a, b := pair(t, db)
+	now := time.Now().UTC().Truncate(time.Microsecond)
+
+	id := uuid.New()
+	if _, err := db.Q(ctx).Exec(ctx, `
+		INSERT INTO new_year_letters (id, couple_id, author_id, opens_on, text, created_at, updated_at)
+		VALUES ($1, $2, $3, '2027-01-01', 'SEALED: for the new year.', $4, $4)
+	`, id, coupleID, a, now); err != nil {
+		t.Fatalf("insert letter: %v", err)
+	}
+
+	got := writtenFor(t, repo, id)
+	if len(got) != 1 {
+		t.Fatalf("candidates = %d, want just the partner", len(got))
+	}
+	c := got[0]
+	if c.UserID != b || c.AuthorID != a || c.Kind != notifications.KindLetter ||
+		c.Subject != notifications.SubjectNewYear ||
+		!c.StartsOn.Equal(time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Errorf("letter candidate = %+v", c)
+	}
+}

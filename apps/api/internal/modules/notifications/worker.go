@@ -375,6 +375,10 @@ func ForWritten(c WrittenCandidate, now time.Time) (Notification, bool) {
 			Path:  "/together/our-day",
 			Tag:   KindLetter,
 		}
+		if c.Subject == SubjectNewYear {
+			message.Title += " for the new year"
+			message.Path = "/history/new-year"
+		}
 	case KindPrayerRequest:
 		// Never the request text: a phone lock screen is not private.
 		wanted = c.Prefs.PrayerRequests

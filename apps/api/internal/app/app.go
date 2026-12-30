@@ -25,6 +25,7 @@ import (
 	"github.com/falola13/amorae/apps/api/internal/modules/journal"
 	"github.com/falola13/amorae/apps/api/internal/modules/memories"
 	"github.com/falola13/amorae/apps/api/internal/modules/milestones"
+	"github.com/falola13/amorae/apps/api/internal/modules/newyear"
 	"github.com/falola13/amorae/apps/api/internal/modules/notifications"
 	"github.com/falola13/amorae/apps/api/internal/modules/prayers"
 	"github.com/falola13/amorae/apps/api/internal/modules/questions"
@@ -241,6 +242,8 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	// one, only chooses which of their lines to show; without it plain rules do.
 	yearbookHandler := yearbook.NewHandler(yearbook.NewService(yearbook.NewPostgresRepository(db), togetherCouples,
 		yearPictures, yearbook.PickerModel(cfg.GroqAPIKey, cfg.GroqModel), now, log))
+	// A letter each for the new year, sealed until 1 January.
+	newYearHandler := newyear.NewHandler(newyear.NewService(newyear.NewPostgresRepository(db), togetherCouples, now, notificationsWorker))
 	questionsHandler := questions.NewHandler(questionsSvc)
 	timelineHandler := timeline.NewHandler(timelineSvc)
 
@@ -286,6 +289,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	anniversaryHandler.RegisterRoutes(v1)
 	birthdayHandler.RegisterRoutes(v1)
 	yearbookHandler.RegisterRoutes(v1)
+	newYearHandler.RegisterRoutes(v1)
 	questionsHandler.RegisterRoutes(v1)
 	timelineHandler.RegisterRoutes(v1)
 

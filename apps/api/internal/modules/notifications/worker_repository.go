@@ -271,6 +271,13 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 			FROM anniversary_letters l
 			WHERE l.created_at >= $1
 			UNION ALL
+			-- A New Year letter, the same news by the same rule. The subject
+			-- says which kind of letter it is, so the note can lead to it.
+			SELECT l.id, l.couple_id, l.author_id, l.created_at, $8::text AS kind,
+			       $15::text AS subject, l.opens_on, false
+			FROM new_year_letters l
+			WHERE l.created_at >= $1
+			UNION ALL
 			-- A challenge one partner just started, together or just for them.
 			-- Same shape as an event: created_by IS NOT NULL keeps out one whose
 			-- starter is gone, who has nobody to credit. No undo window to wait
@@ -353,7 +360,7 @@ func (r *PostgresRepository) RecentlyWritten(ctx context.Context, since time.Tim
 		WHERE u.id <> written.author_id
 	`, since, KindAppreciation, KindJournal, KindGoal, KindPrayerAnswered, KindEventAdded, KindChallengeStarted,
 		KindLetter, KindPrayerRequest, KindPrayedForYou, KindQuestionAnswered,
-		KindChallengeProposed, KindChallengeAccepted, KindChallengeDeclined)
+		KindChallengeProposed, KindChallengeAccepted, KindChallengeDeclined, SubjectNewYear)
 	if err != nil {
 		return nil, fmt.Errorf("finding what they have written: %w", err)
 	}

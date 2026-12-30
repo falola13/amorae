@@ -47,6 +47,9 @@ export const routes = {
   storyPrayer: "/history?filter=prayer",
   /** Our year: one calendar year, played as a story. */
   year: (year: number) => `/history/year${q({ y: year })}`,
+  /** A letter each for the new year, sealed until 1 January. */
+  newYear: "/history/new-year",
+  newYearLetter: "/history/new-year/letter",
   historyWeek: (id: string) => `/history/${seg(id)}`,
 
   // Together

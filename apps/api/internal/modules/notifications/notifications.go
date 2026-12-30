@@ -407,6 +407,9 @@ const (
 	// One partner sealing an anniversary letter, told to the other — that
 	// something is waiting, never what it says.
 	KindLetter = "letter"
+	// A New Year letter is the same news as an anniversary one. This, as a
+	// written candidate's subject, tells them apart.
+	SubjectNewYear = "new_year"
 	// Your partner asked you to pray for something today.
 	KindPrayerRequest = "prayer_request"
 	// Your partner prayed for what you asked.

@@ -647,6 +647,30 @@ export interface Anniversary {
   year: AnniversaryYear;
 }
 
+/** The new year letters are being written for, or that has just begun. */
+export interface NewYearSeason {
+  year: number;
+  /** 1 January of it, YYYY-MM-DD: the day the letters open. */
+  opens_on: string;
+  /** The last day a letter can be written or changed, YYYY-MM-DD. */
+  until: string;
+  /** 0 once the letters are open. */
+  days_until: number;
+}
+
+/** New Year letters as one person sees them (GET /v1/new-year). */
+export interface NewYear {
+  /** null outside the days letters are written in (26 December to 14 January). */
+  season: NewYearSeason | null;
+  mine: AnniversaryLetter | null;
+  /** Only once it is open; the server never sends it before 1 January. */
+  theirs: AnniversaryLetter | null;
+  /** Their letter exists but is still sealed. */
+  theirs_sealed: boolean;
+  /** Letters from new years gone by, both of theirs, newest first. */
+  past: AnniversaryLetter[];
+}
+
 /** A birthday letter (GET /v1/birthday): one person's, to the other, for one birthday. */
 export interface BirthdayLetter {
   id: string;

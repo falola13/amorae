@@ -1274,6 +1274,23 @@ func TestForWritten_Letter(t *testing.T) {
 		}
 	})
 
+	t.Run("a New Year letter says so, and leads to its own page", func(t *testing.T) {
+		newYear := letter
+		newYear.Subject = SubjectNewYear
+		newYear.WrittenAt = time.Date(2026, 12, 30, 19, 0, 0, 0, time.UTC)
+		newYear.StartsOn = time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
+		n, ok := ForWritten(newYear, newYear.WrittenAt.Add(time.Minute))
+		if !ok {
+			t.Fatal("nobody was told a letter was waiting")
+		}
+		if n.Message.Title != "💌 Olufemi wrote you a letter for the new year" || n.Message.Path != "/history/new-year" {
+			t.Errorf("message = %+v", n.Message)
+		}
+		if n.Message.Body != "Sealed until Friday 1 January. Open it on the day." {
+			t.Errorf("body = %q", n.Message.Body)
+		}
+	})
+
 	t.Run("notes switched off, nothing", func(t *testing.T) {
 		off := letter
 		off.Prefs.Appreciation = false

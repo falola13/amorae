@@ -15,6 +15,7 @@ import { WeekHero } from "@/features/birthday/hero";
 import { useBirthday, useBirthdaySurprises } from "@/features/birthday/hooks";
 import { BirthdayAhead } from "@/features/birthday/ahead";
 import { JustHadHomeCard } from "@/features/birthday/kept";
+import { NewYearHomeCard } from "@/features/newyear/cards";
 import { YearHomeCard } from "@/features/year/cards";
 import { NoteHomeCard } from "@/features/birthday/surprises";
 import { useCouple } from "@/features/couple/hooks";
@@ -332,6 +333,8 @@ export function HomeScreen() {
         <JustHadHomeCard day={alone ? null : mine} />
         {/* The year, in its last week and just after: theirs to open. */}
         {alone ? null : <YearHomeCard todayIso={todayIso} coupleId={coupleData.id} />}
+        {/* A letter each for the new year: to write, waiting, or open. */}
+        {alone ? null : <NewYearHomeCard todayIso={todayIso} partner={partner.split(" ")[0]} />}
         {/* What today holds for me, before anything else is said about it. */}
         {alone ? null : (
           <TodayCard
