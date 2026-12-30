@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import type { AnniversaryLetter, NewYear } from "@/lib/api/types";
-import { hasLetters, inLetterSeason, letterCard, opensWhen } from "./derive";
+import {
+  hasLetters,
+  inLetterSeason,
+  letterCard,
+  minutesToMidnight,
+  newYearNight,
+  opensWhen,
+  waitWords,
+} from "./derive";
 
 const letter = (id: string, opensOn = "2027-01-01"): AnniversaryLetter => ({
   id,
@@ -18,6 +26,24 @@ const view = (over: Partial<NewYear> = {}, daysUntil = 2): NewYear => ({
   theirs_sealed: false,
   past: [],
   ...over,
+});
+
+describe("New Year's Eve and New Year's Day", () => {
+  it("knows the two days, and which year is being welcomed", () => {
+    expect(newYearNight("2026-12-30")).toBeNull();
+    expect(newYearNight("2026-12-31")).toEqual({ kind: "eve", year: 2027 });
+    expect(newYearNight("2027-01-01")).toEqual({ kind: "day", year: 2027 });
+    expect(newYearNight("2027-01-02")).toBeNull();
+  });
+
+  it("counts the night down in words, to the last minute", () => {
+    expect(waitWords(minutesToMidnight("18:48"))).toBe("5 hours 12 minutes");
+    expect(waitWords(minutesToMidnight("23:00"))).toBe("1 hour");
+    expect(waitWords(minutesToMidnight("22:59"))).toBe("1 hour 1 minute");
+    expect(waitWords(minutesToMidnight("23:18"))).toBe("42 minutes");
+    expect(waitWords(minutesToMidnight("23:59"))).toBe("1 minute");
+    expect(waitWords(minutesToMidnight("00:00"))).toBe("24 hours");
+  });
 });
 
 describe("inLetterSeason", () => {

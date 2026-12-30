@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Micro, Para, Row } from "@/components/ui/kit";
 import { LetterPaper, PastLetters, SealedEnvelope } from "@/features/anniversary/sections";
+import { SealRevealOnTop, SealedLetter } from "@/features/birthday/film";
 import type { Couple, NewYear } from "@/lib/api/types";
 import { longDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
@@ -22,6 +23,12 @@ export function NewYearLetters({ n, couple }: { n: NewYear; couple: Couple }) {
   const open = s?.days_until === 0;
   // A letter already read on this phone is shown as it was left: out of its envelope.
   const [opened, setOpened] = useState(() => letterRead(n.theirs?.id));
+  // The first opening is an occasion: the wax breaks and the letter comes out.
+  const [revealing, setRevealing] = useState(false);
+  const paper = n.theirs ? (
+    <LetterPaper letter={n.theirs} from={partner} to={me} tone="birthday" />
+  ) : null;
+  const close = () => setRevealing(false);
 
   return (
     <>
@@ -43,15 +50,15 @@ export function NewYearLetters({ n, couple }: { n: NewYear; couple: Couple }) {
         <div className="mt-8 flex flex-col gap-4">
           {n.theirs ? (
             opened ? (
-              <LetterPaper letter={n.theirs} from={partner} to={me} tone="birthday" />
+              paper
             ) : (
-              <SealedEnvelope
-                tone="birthday"
-                from={partner}
+              <SealedLetter
+                title={`To ${me}, for ${s.year}`}
                 note="Tap to break the seal"
                 onOpen={() => {
                   if (n.theirs) markLetterRead(n.theirs.id);
                   setOpened(true);
+                  setRevealing(true);
                 }}
               />
             )
@@ -93,6 +100,16 @@ export function NewYearLetters({ n, couple }: { n: NewYear; couple: Couple }) {
             )}
           </section>
         </div>
+      ) : null}
+
+      {revealing && paper ? (
+        <SealRevealOnTop
+          label={`A letter from ${partner}`}
+          onClose={close}
+          action={{ label: "Keep it", onClick: close }}
+        >
+          {paper}
+        </SealRevealOnTop>
       ) : null}
 
       <PastLetters

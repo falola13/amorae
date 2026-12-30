@@ -16,6 +16,8 @@ import { useBirthday, useBirthdaySurprises } from "@/features/birthday/hooks";
 import { BirthdayAhead } from "@/features/birthday/ahead";
 import { JustHadHomeCard } from "@/features/birthday/kept";
 import { NewYearHomeCard } from "@/features/newyear/cards";
+import { newYearNight } from "@/features/newyear/derive";
+import { NewYearNight } from "@/features/newyear/night";
 import { YearHomeCard } from "@/features/year/cards";
 import { NoteHomeCard } from "@/features/birthday/surprises";
 import { useCouple } from "@/features/couple/hooks";
@@ -320,7 +322,12 @@ export function HomeScreen() {
               onPeek={() => setPeeks((n) => n + 1)}
             />
           ) : null}
-          {season && !myWeek ? <SeasonCountdown season={season} /> : null}
+          {/* The last night of the year and its first day have a card of their own. */}
+          {myWeek ? null : newYearNight(coupleToday) ? (
+            <NewYearNight timezone={coupleData.timezone} />
+          ) : season ? (
+            <SeasonCountdown season={season} />
+          ) : null}
         </div>
         {/* This morning's birthday note, when one has opened for me: first, but a card, not the screen. */}
         {received ? (

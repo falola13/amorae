@@ -15,6 +15,32 @@ export function inLetterSeason(todayIso: string): boolean {
   return (month === 12 && day >= WRITE_FROM) || (month === 1 && day <= WRITE_UNTIL);
 }
 
+/**
+ * New Year's Eve and New Year's Day, by the couple's own date: which of the
+ * two it is, and the year being welcomed.
+ */
+export function newYearNight(dateIso: string): { kind: "eve" | "day"; year: number } | null {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  if (m === 12 && d === 31) return { kind: "eve", year: y + 1 };
+  if (m === 1 && d === 1) return { kind: "day", year: y };
+  return null;
+}
+
+/** How much of the day is left, in minutes, from a clock reading "HH:MM". Never less than one. */
+export function minutesToMidnight(clock: string): number {
+  const [h, m] = clock.split(":").map(Number);
+  return Math.max(1, 24 * 60 - (h * 60 + m));
+}
+
+/** "5 hours 12 minutes", "1 hour", "42 minutes": the wait, in words. */
+export function waitWords(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const hours = h === 0 ? "" : h === 1 ? "1 hour" : `${h} hours`;
+  const mins = m === 0 ? "" : m === 1 ? "1 minute" : `${m} minutes`;
+  return [hours, mins].filter(Boolean).join(" ");
+}
+
 /** "tomorrow" the day before, otherwise "Friday 1 January". */
 export const opensWhen = (season: { opens_on: string; days_until: number }) =>
   season.days_until === 1 ? "tomorrow" : weekdayDate(season.opens_on);
