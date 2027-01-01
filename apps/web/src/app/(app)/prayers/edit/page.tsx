@@ -251,175 +251,175 @@ function EditPrayer() {
               onDone={done}
               busy={save.isPending}
             />
-            <form
-              method="post"
-              onSubmit={handleSubmit(onSubmit)}
-              className="flex grow flex-col gap-[22px] px-6 pt-5"
-              noValidate
-            >
-              {restored ? (
-                <p role="status" className="m-0 text-support text-stone">
-                  Picked up where you left off.{" "}
-                  <button
-                    type="button"
-                    onClick={startOver}
-                    className="press font-semibold text-plum underline"
-                  >
-                    Start over
-                  </button>
-                </p>
-              ) : null}
-              <div>
-                <BareInput
-                  label="Title"
-                  placeholder="What are we praying for?"
-                  autoFocus={idx === -1}
-                  className="h-11 text-title"
-                  aria-invalid={!!errors.title}
-                  {...register("title")}
-                />
-                {errors.title ? (
-                  <div role="alert" className="mt-1 text-support text-red">
-                    {errors.title.message}
-                  </div>
-                ) : null}
-              </div>
-              <BareTextarea
-                label="Prayer"
-                rows={4}
-                placeholder="Write it the way you’d say it."
-                className="min-h-[124px] text-[19px] leading-[1.6]"
-                {...register("text")}
-              />
-              <div>
-                <p className="m-0 pb-2 text-support font-semibold text-stone">Which days?</p>
-                <Controller
-                  name="weekdays"
-                  control={control}
-                  render={({ field }) => (
-                    <WeekdayChips value={field.value ?? []} onChange={field.onChange} />
-                  )}
-                />
-              </div>
-              <div className="border-t border-line pt-[18px]">
-                {/* The reference is all anybody types. The words come from it,
-                    because a verse field nobody filled is why scripture has
-                    only ever shown as a bare reference. */}
-                <BareInput
-                  label="Scripture, optional"
-                  placeholder="Book, chapter and verse"
-                  className="h-11 text-bodylg font-semibold text-plum"
-                  {...register("scripture", {
-                    onBlur: (e) => {
-                      const next = e.target.value.trim();
-                      const canonical = parseReference(next)?.canonical;
-                      if (next && (canonical ?? next) !== shown?.reference) void look(next);
-                      if (!next) setVerse(null);
-                    },
-                  })}
-                />
-                {scriptureInput?.trim() && !looking && !failure ? (
-                  <p className="m-0 pt-1 text-support text-stone">
-                    {preview ? preview.canonical : 'Try Book chapter:verse, like "John 3:16".'}
-                  </p>
-                ) : null}
-                {looking ? (
-                  <p className="m-0 pt-1 text-support text-stone">Looking it up&hellip;</p>
-                ) : null}
-                {failure ? (
-                  // Never an error state on the field: the reference is still
-                  // theirs, it still saves, and the words can be added later.
-                  <p className="m-0 pt-1 text-support text-stone">
-                    {failure.message}{" "}
+            <main className="flex grow flex-col">
+              <form
+                method="post"
+                onSubmit={handleSubmit(onSubmit)}
+                className="flex grow flex-col gap-[22px] px-6 pt-5"
+                noValidate
+              >
+                {restored ? (
+                  <p role="status" className="m-0 text-support text-stone">
+                    Picked up where you left off.{" "}
                     <button
                       type="button"
-                      onClick={() => void look(getValues("scripture") ?? "")}
+                      onClick={startOver}
                       className="press font-semibold text-plum underline"
                     >
-                      Try again
+                      Start over
                     </button>
                   </p>
                 ) : null}
-                {shown?.text && !looking ? (
-                  <div className="flex flex-col gap-1 pt-2.5">
-                    <p className="m-0 text-[15px] leading-[1.55] text-stone" data-selectable>
-                      {shown.text}
+                <div>
+                  <BareInput
+                    label="Title"
+                    placeholder="What are we praying for?"
+                    autoFocus={idx === -1}
+                    className="h-11 text-title"
+                    aria-invalid={!!errors.title}
+                    {...register("title")}
+                  />
+                  {errors.title ? (
+                    <div role="alert" className="mt-1 text-support text-red">
+                      {errors.title.message}
+                    </div>
+                  ) : null}
+                </div>
+                <BareTextarea
+                  label="Prayer"
+                  rows={4}
+                  placeholder="Write it the way you’d say it."
+                  className="min-h-[124px] text-[19px] leading-[1.6]"
+                  {...register("text")}
+                />
+                <div>
+                  <p className="m-0 pb-2 text-support font-semibold text-stone">Which days?</p>
+                  <Controller
+                    name="weekdays"
+                    control={control}
+                    render={({ field }) => (
+                      <WeekdayChips value={field.value ?? []} onChange={field.onChange} />
+                    )}
+                  />
+                </div>
+                <div className="border-t border-line pt-[18px]">
+                  {/* The reference is all anybody types. The words come from it,
+                    because a verse field nobody filled is why scripture has
+                    only ever shown as a bare reference. */}
+                  <BareInput
+                    label="Scripture, optional"
+                    placeholder="Book, chapter and verse"
+                    className="h-11 text-bodylg font-semibold text-plum"
+                    {...register("scripture", {
+                      onBlur: (e) => {
+                        const next = e.target.value.trim();
+                        const canonical = parseReference(next)?.canonical;
+                        if (next && (canonical ?? next) !== shown?.reference) void look(next);
+                        if (!next) setVerse(null);
+                      },
+                    })}
+                  />
+                  {scriptureInput?.trim() && !looking && !failure ? (
+                    <p className="m-0 pt-1 text-support text-stone">
+                      {preview ? preview.canonical : 'Try Book chapter:verse, like "John 3:16".'}
                     </p>
-                    <div className="flex items-center gap-3">
-                      {shown.translation ? (
-                        <span className="text-support text-edge">{shown.translation}</span>
-                      ) : null}
+                  ) : null}
+                  {looking ? (
+                    <p className="m-0 pt-1 text-support text-stone">Looking it up&hellip;</p>
+                  ) : null}
+                  {failure ? (
+                    // Never an error state on the field: the reference is still
+                    // theirs, it still saves, and the words can be added later.
+                    <p className="m-0 pt-1 text-support text-stone">
+                      {failure.message}{" "}
                       <button
                         type="button"
-                        onClick={() => {
-                          setVerse(null);
-                          setFailure(null);
-                        }}
-                        className="press text-support font-semibold text-plum"
+                        onClick={() => void look(getValues("scripture") ?? "")}
+                        className="press font-semibold text-plum underline"
                       >
-                        Remove the words
+                        Try again
                       </button>
+                    </p>
+                  ) : null}
+                  {shown?.text && !looking ? (
+                    <div className="flex flex-col gap-1 pt-2.5">
+                      <p className="m-0 text-[15px] leading-[1.55] text-stone" data-selectable>
+                        {shown.text}
+                      </p>
+                      <div className="flex items-center gap-3">
+                        {shown.translation ? (
+                          <span className="text-support text-edge">{shown.translation}</span>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVerse(null);
+                            setFailure(null);
+                          }}
+                          className="press text-support font-semibold text-plum"
+                        >
+                          Remove the words
+                        </button>
+                      </div>
                     </div>
+                  ) : null}
+                </div>
+                {idx !== -1 ? (
+                  <div className="border-t border-line pt-1.5">
+                    <Button
+                      variant="danger"
+                      icon="trash"
+                      onClick={() => setConfirming(true)}
+                      className="w-auto justify-start px-0"
+                    >
+                      Delete this prayer
+                    </Button>
                   </div>
                 ) : null}
-              </div>
-              {idx !== -1 ? (
-                <div className="border-t border-line pt-1.5">
-                  <Button
-                    variant="danger"
-                    icon="trash"
-                    onClick={() => setConfirming(true)}
-                    className="w-auto justify-start px-0"
-                  >
-                    Delete this prayer
-                  </Button>
-                </div>
-              ) : null}
-              <Sheet
-                open={confirming}
-                onClose={() => setConfirming(false)}
-                title="Delete this prayer?"
-                labelledBy="del-prayer-h"
-              >
-                <Para>
-                  {partnerPrayed
-                    ? `${partner} has prayed this one. It goes for both of you.`
-                    : `“${points[idx]?.title}” goes for both of you, with its words and scripture. There is no undo.`}
-                </Para>
-                <div className="flex flex-col gap-1">
-                  <Button
-                    variant="secondary"
-                    className="border-red text-red"
-                    loading={save.isPending}
-                    onClick={remove}
-                  >
-                    Delete it
-                  </Button>
-                  <Button variant="text" onClick={() => setConfirming(false)}>
-                    Keep it
-                  </Button>
-                </div>
-              </Sheet>
-              <Sheet
-                open={leaving}
-                onClose={() => setLeaving(false)}
-                title="Leave without saving?"
-                labelledBy="prayer-leave-h"
-              >
-                <Para>What you have written here won&rsquo;t be kept.</Para>
-                <div className="flex flex-col gap-1">
-                  <Button variant="secondary" onClick={leave}>
-                    Leave
-                  </Button>
-                  <Button variant="text" onClick={() => setLeaving(false)}>
-                    Keep writing
-                  </Button>
-                </div>
-              </Sheet>
-              <button type="submit" className="sr-only">
-                Done
-              </button>
-            </form>
+                <Sheet
+                  open={confirming}
+                  onClose={() => setConfirming(false)}
+                  title="Delete this prayer?"
+                  labelledBy="del-prayer-h"
+                >
+                  <Para>
+                    {partnerPrayed
+                      ? `${partner} has prayed this one. It goes for both of you.`
+                      : `“${points[idx]?.title}” goes for both of you, with its words and scripture. There is no undo.`}
+                  </Para>
+                  <div className="flex flex-col gap-1">
+                    <Button
+                      variant="secondary"
+                      className="border-red text-red"
+                      loading={save.isPending}
+                      onClick={remove}
+                    >
+                      Delete it
+                    </Button>
+                    <Button variant="text" onClick={() => setConfirming(false)}>
+                      Keep it
+                    </Button>
+                  </div>
+                </Sheet>
+                <Sheet
+                  open={leaving}
+                  onClose={() => setLeaving(false)}
+                  title="Leave without saving?"
+                  labelledBy="prayer-leave-h"
+                >
+                  <Para>What you have written here won&rsquo;t be kept.</Para>
+                  <div className="flex flex-col gap-1">
+                    <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+                    <Button variant="text" onClick={leave}>
+                      Leave
+                    </Button>
+                  </div>
+                </Sheet>
+                <button type="submit" className="sr-only">
+                  Done
+                </button>
+              </form>
+            </main>
           </>
         );
       }}

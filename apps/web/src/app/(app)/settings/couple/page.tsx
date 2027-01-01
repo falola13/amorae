@@ -79,7 +79,7 @@ export default function CouplePage() {
               <Row
                 icon="user"
                 title="What you call yourself"
-                sub={c.me.role || "Not set yet"}
+                sub={c.me.role ? c.me.role[0].toUpperCase() + c.me.role.slice(1) : "Not set yet"}
                 onClick={edit}
               />
               <Row
@@ -148,7 +148,9 @@ function Person({
       <Initial letter={name[0] ?? "?"} photoUrl={photoUrl} name={name} size={34} />
       <span className="flex min-w-0 grow flex-col gap-px">
         <span className="text-[16px] font-semibold text-ink">{name}</span>
-        {role ? <span className="text-support text-stone">{role}</span> : null}
+        {role ? (
+          <span className="text-support text-stone first-letter:uppercase">{role}</span>
+        ) : null}
       </span>
       {you ? <Micro tone="plum">You</Micro> : null}
     </div>

@@ -94,7 +94,7 @@ export default function NotificationSettings() {
               <LoadProblem
                 tone="quiet"
                 icon="bell"
-                title="This browser can't show notifications"
+                title="This browser can’t show notifications"
                 text="Install Amorae to your Home Screen, or open it in another browser. Your choices below are saved either way."
               />
             ) : push.state === "default" ? (

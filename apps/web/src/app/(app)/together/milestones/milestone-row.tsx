@@ -52,7 +52,7 @@ export function MilestoneRow({
 }) {
   const icon = sourceIcon(source);
   const rowClass = cx(
-    "flex min-h-[76px] items-center gap-4",
+    "flex min-h-[76px] items-center gap-4 py-2.5",
     // Today is a change of paper, not a gradient: a tone band marks a different kind of row.
     isToday ? "-mx-3 rounded-input bg-paper px-3" : !last && "border-b border-line",
   );

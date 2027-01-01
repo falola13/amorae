@@ -4,14 +4,33 @@ import { useCouple } from "@/features/couple/hooks";
 import { todaysPoints } from "@/features/prayers/derive";
 import { useWeek } from "@/features/prayers/hooks";
 import { Main } from "@/components/layout/screen";
-import { LinkButton, Para, Segments, Title } from "@/components/ui/kit";
+import { EmptyState, LinkButton, Para, Segments, Title } from "@/components/ui/kit";
 import { routes } from "@/lib/routes";
+
+function NotYet() {
+  return (
+    <>
+      <div className="h-11 shrink-0" />
+      <Main>
+        <EmptyState
+          as="h1"
+          ghost="lines"
+          title="Not prayed yet today"
+          text="Today’s prayers are waiting whenever you’re ready."
+          cta={<LinkButton href={routes.prayers}>Go to prayers</LinkButton>}
+        />
+      </Main>
+    </>
+  );
+}
 
 export default function Completion() {
   const week = useWeek();
   const couple = useCouple();
   const n = week.data ? todaysPoints(week.data).length : 5;
   const partner = couple.data?.partner?.display_name ?? "Your partner";
+  // Opened from a bookmark or an old tab: nothing has been prayed to celebrate.
+  if (week.data && week.data.my_completed.length === 0) return <NotYet />;
   return (
     <>
       <div className="h-11 shrink-0" />

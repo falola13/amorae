@@ -196,7 +196,7 @@ export default function SetPrayers() {
                       </span>
                       <Link
                         href={routes.prayerEdit(p.id)}
-                        className="press flex min-h-[72px] grow flex-col justify-center gap-0.5 text-ink no-underline"
+                        className="press flex min-h-[72px] grow flex-col justify-center gap-0.5 py-3 text-ink no-underline"
                       >
                         {body}
                       </Link>
@@ -280,7 +280,7 @@ export default function SetPrayers() {
                           {items.length < MAX ? (
                             <Link
                               href={`${routes.prayerEdit()}?day=${weekday}`}
-                              className="press shrink-0 self-center text-support font-semibold text-plum no-underline"
+                              className="press flex min-h-11 shrink-0 items-center self-center pl-2 text-support font-semibold text-plum no-underline"
                             >
                               Add for {name}
                             </Link>

@@ -441,7 +441,7 @@ export function NotToday({
 
   if (!lead) {
     return (
-      <section className="pt-[min(46vw,236px)] md:max-w-[400px] md:pt-12">
+      <section className="pt-[min(62vw,300px)] md:max-w-[400px] md:pt-12">
         <h1 className="m-0 font-text text-display">Birthdays will live here</h1>
         <Para size="lg" className="mt-3">
           Add your birthday and it becomes a day in here: a letter that opens that morning, and the

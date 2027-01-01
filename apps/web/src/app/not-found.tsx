@@ -4,9 +4,9 @@ import { Icon } from "@/components/icons";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center gap-3.5 bg-bg px-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center gap-3.5 bg-bg px-6">
       <Icon name="alert" size={28} strokeWidth={1.4} className="text-red" />
-      <h1 className="m-0 text-[24px] font-semibold leading-tight tracking-[-0.02em]">
+      <h1 className="m-0 font-text text-[26px] font-[450] leading-[1.15] tracking-[-0.015em]">
         That page isn&rsquo;t here
       </h1>
       <p className="m-0 text-body text-stone">Nothing of yours is lost. Head back to your space.</p>
@@ -16,6 +16,6 @@ export default function NotFound() {
       >
         Go home
       </Link>
-    </div>
+    </main>
   );
 }

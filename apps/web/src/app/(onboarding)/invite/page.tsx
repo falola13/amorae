@@ -101,7 +101,7 @@ export default function InvitePartnerPage() {
           </Button>
         </div>
         <div role="status" className="flex items-center gap-2.5 text-support text-stone">
-          <span className="h-2 w-2 animate-breathe rounded-full bg-amber" />
+          <span className="h-2 w-2 shrink-0 animate-breathe rounded-full bg-amber" />
           Waiting for your partner to join. This screen moves on by itself when they do.
         </div>
       </div>

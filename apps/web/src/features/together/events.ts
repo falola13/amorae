@@ -84,9 +84,9 @@ export function eventPhase(e: Timed, now: Date): EventPhase {
 export const endsLabel = (e: Pick<Event, "end_time">): string =>
   e.end_time ? `until ${time12(e.end_time)}` : "";
 
-/** "Now · until 9:00 pm", or just "Now" with no end time. */
-export const nowLabel = (e: Pick<Event, "end_time">): string =>
-  e.end_time ? `Now · ${endsLabel(e)}` : "Now";
+/** "Now · until 9:00 pm", "Now" with no end time, "All day" with no times at all. */
+export const nowLabel = (e: Pick<Event, "start_time" | "end_time">): string =>
+  e.end_time ? `Now · ${endsLabel(e)}` : e.start_time ? "Now" : "All day";
 
 type OwnedEvent = Pick<Event, "kind" | "created_by">;
 

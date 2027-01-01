@@ -125,106 +125,108 @@ export default function NewChallengePage() {
         onDone={() => submit()}
         busy={start.isPending}
       />
-      <form onSubmit={submit} className="flex grow flex-col gap-5 px-6 pb-8 pt-5" noValidate>
-        <Field
-          label="Name"
-          value={title}
-          maxLength={80}
-          autoFocus
-          placeholder="Thirty days, no soda"
-          error={errors.title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
+      <main className="flex grow flex-col">
+        <form onSubmit={submit} className="flex grow flex-col gap-5 px-6 pb-8 pt-5" noValidate>
+          <Field
+            label="Name"
+            value={title}
+            maxLength={80}
+            autoFocus
+            placeholder="Thirty days, no soda"
+            error={errors.title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
 
-        <Segmented
-          label="How the days go"
-          wrap
-          options={MODES}
-          value={mode}
-          onChange={(m) => {
-            setMode(m);
-            setErrors({});
-          }}
-        />
+          <Segmented
+            label="How the days go"
+            wrap
+            options={MODES}
+            value={mode}
+            onChange={(m) => {
+              setMode(m);
+              setErrors({});
+            }}
+          />
 
-        {mode === "same" ? (
-          <>
-            <Field
-              label="What to do each day"
-              value={line}
-              maxLength={MAX_CUSTOM_LINE}
-              placeholder="No soda, fruit only"
-              onChange={(e) => setLine(e.target.value)}
-            />
-            <div className="flex flex-col gap-2">
-              <Segmented
-                label="Number of days"
-                options={CUSTOM_DAY_PICKS.map((n) => ({ value: n, label: n }))}
-                value={days}
-                onChange={(n) => setDaysText(String(n))}
-              />
+          {mode === "same" ? (
+            <>
               <Field
-                label="Number of days"
-                hint={`Or any number from ${MIN_CUSTOM_DAYS} to ${MAX_CUSTOM_DAYS}.`}
-                inputMode="numeric"
-                value={daysText}
-                onChange={(e) => setDaysText(e.target.value.replace(/\D/g, "").slice(0, 3))}
-                className="w-28"
+                label="What to do each day"
+                value={line}
+                maxLength={MAX_CUSTOM_LINE}
+                placeholder="No soda, fruit only"
+                onChange={(e) => setLine(e.target.value)}
               />
-            </div>
-            {line.trim() && days >= MIN_CUSTOM_DAYS && days <= MAX_CUSTOM_DAYS ? (
+              <div className="flex flex-col gap-2">
+                <Segmented
+                  label="Number of days"
+                  options={CUSTOM_DAY_PICKS.map((n) => ({ value: n, label: n }))}
+                  value={days}
+                  onChange={(n) => setDaysText(String(n))}
+                />
+                <Field
+                  label="Number of days"
+                  hint={`Or any number from ${MIN_CUSTOM_DAYS} to ${MAX_CUSTOM_DAYS}.`}
+                  inputMode="numeric"
+                  value={daysText}
+                  onChange={(e) => setDaysText(e.target.value.replace(/\D/g, "").slice(0, 3))}
+                  className="w-28"
+                />
+              </div>
+              {line.trim() && days >= MIN_CUSTOM_DAYS && days <= MAX_CUSTOM_DAYS ? (
+                <Para size="support" className="text-stone">
+                  {days} days of: {line.trim()}
+                </Para>
+              ) : null}
+            </>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <BareTextarea
+                label="One line per day"
+                rows={8}
+                value={list}
+                placeholder={
+                  "Pray for each other’s week\nCook something new together\nWrite one thing you’re grateful for"
+                }
+                data-field
+                className="min-h-[180px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6] focus:border-plum focus:ring-4 focus:ring-plum/15"
+                onChange={(e) => setList(e.target.value)}
+              />
               <Para size="support" className="text-stone">
-                {days} days of: {line.trim()}
+                {listed === 0
+                  ? `Write or paste a line for each day: ${MIN_CUSTOM_DAYS} to ${MAX_CUSTOM_DAYS}.`
+                  : `${listed} ${listed === 1 ? "day" : "days"}`}
               </Para>
-            ) : null}
-          </>
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <BareTextarea
-              label="One line per day"
-              rows={8}
-              value={list}
-              placeholder={
-                "Pray for each other’s week\nCook something new together\nWrite one thing you’re grateful for"
-              }
-              data-field
-              className="min-h-[180px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6] focus:border-plum focus:ring-4 focus:ring-plum/15"
-              onChange={(e) => setList(e.target.value)}
-            />
-            <Para size="support" className="text-stone">
-              {listed === 0
-                ? `Write or paste a line for each day: ${MIN_CUSTOM_DAYS} to ${MAX_CUSTOM_DAYS}.`
-                : `${listed} ${listed === 1 ? "day" : "days"}`}
-            </Para>
-          </div>
-        )}
+            </div>
+          )}
 
-        <KindChips value={kind} onChange={setKind} />
-        <StartsChips
-          when={when}
-          onWhen={setWhen}
-          date={date}
-          onDate={setDate}
-          error={errors.date}
-        />
-        <Para size="support" className="text-stone">
-          {startConfirm(kind, when === "pick" ? startedOnToSend(date, today()) : undefined)}
-        </Para>
+          <KindChips value={kind} onChange={setKind} />
+          <StartsChips
+            when={when}
+            onWhen={setWhen}
+            date={date}
+            onDate={setDate}
+            error={errors.date}
+          />
+          <Para size="support" className="text-stone">
+            {startConfirm(kind, when === "pick" ? startedOnToSend(date, today()) : undefined)}
+          </Para>
 
-        {errors.prompts ? (
-          <div role="alert" className="text-support text-red">
-            {errors.prompts}
-          </div>
-        ) : null}
-        {errors.form ? (
-          <div role="alert" className="text-support text-red">
-            {errors.form}
-          </div>
-        ) : null}
-        <button type="submit" className="sr-only">
-          Start
-        </button>
-      </form>
+          {errors.prompts ? (
+            <div role="alert" className="text-support text-red">
+              {errors.prompts}
+            </div>
+          ) : null}
+          {errors.form ? (
+            <div role="alert" className="text-support text-red">
+              {errors.form}
+            </div>
+          ) : null}
+          <button type="submit" className="sr-only">
+            Start
+          </button>
+        </form>
+      </main>
 
       <Sheet
         open={leaving}
@@ -234,11 +236,9 @@ export default function NewChallengePage() {
       >
         <Para>What you have written here won&rsquo;t be kept.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={leave}>
+          <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+          <Button variant="text" onClick={leave}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep writing
           </Button>
         </div>
       </Sheet>

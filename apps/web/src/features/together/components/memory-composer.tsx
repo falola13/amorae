@@ -99,14 +99,14 @@ export function MemoryComposer({
         <BareInput
           label="What happened"
           autoFocus
-          placeholder="Our first Amorae date night"
+          placeholder="Such as our first date night"
           className="h-11 text-[22px] font-semibold tracking-[-0.02em]"
           error={errors.title?.message}
           {...register("title")}
         />
         <BareInput
           label="Where, optional"
-          placeholder="Lekki"
+          placeholder="Such as Lekki"
           className="h-10 text-body"
           error={errors.location?.message}
           {...register("location")}
@@ -114,7 +114,7 @@ export function MemoryComposer({
         <BareTextarea
           label="A short note, optional"
           rows={2}
-          placeholder="We stayed until they stacked the chairs."
+          placeholder="Such as: we stayed until they stacked the chairs"
           className="min-h-[56px] text-body"
           error={errors.note?.message}
           {...register("note")}

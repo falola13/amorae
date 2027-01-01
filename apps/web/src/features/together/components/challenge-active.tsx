@@ -75,7 +75,7 @@ function DayItem({
   const catchUp = isCatchUp(d, c.today_n);
   const marked = d.done || d.skipped;
   return (
-    <li className={cx("flex flex-col gap-2 border-b border-line py-3.5", !d.open && "opacity-55")}>
+    <li className={cx("flex flex-col gap-2 border-b border-line py-3.5", !d.open && "opacity-80")}>
       <div className="flex items-start gap-3.5">
         <span className="pt-0.5">
           {d.done ? (

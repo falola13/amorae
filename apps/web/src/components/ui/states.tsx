@@ -93,18 +93,21 @@ export function EmptyState({
   title,
   text,
   cta,
+  as: Heading = "h2",
 }: {
   ghost: "lines" | "frames" | "bars" | "dots";
   title: string;
   text: string;
   cta: ReactNode;
+  /** "h1" where this is all the page has to say. */
+  as?: "h1" | "h2";
 }) {
   return (
     <div className="flex grow flex-col justify-center gap-3.5 pb-12">
       <Ghost kind={ghost} />
-      <h2 className="m-0 font-text text-[26px] font-[450] leading-[1.15] tracking-[-0.015em]">
+      <Heading className="m-0 font-text text-[26px] font-[450] leading-[1.15] tracking-[-0.015em]">
         {title}
-      </h2>
+      </Heading>
       <Para>{text}</Para>
       <div className="mt-3">{cta}</div>
     </div>

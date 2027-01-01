@@ -27,8 +27,8 @@ export function ResetForm({ token }: { token: string }) {
 
   if (reset.isSuccess)
     return (
-      <div className="flex grow flex-col gap-4 px-6">
-        <div role="status">
+      <div className="flex grow flex-col">
+        <div role="status" className="px-6">
           <Para>Your password is changed. Log in with the new one.</Para>
         </div>
         <Bottom>
@@ -40,8 +40,10 @@ export function ResetForm({ token }: { token: string }) {
   // A dead link can't be fixed on this screen, so it gets a way out, not a retry.
   if (linkProblem)
     return (
-      <div className="flex grow flex-col gap-4 px-6">
-        <Alert message={linkProblem} />
+      <div className="flex grow flex-col">
+        <div className="px-6">
+          <Alert message={linkProblem} />
+        </div>
         <Bottom>
           <LinkButton href={routes.forgot}>Send a new link</LinkButton>
         </Bottom>

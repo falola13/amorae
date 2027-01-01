@@ -2,40 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import { Icon } from "@/components/icons";
 import { cx, useGlide } from "@/components/ui/kit";
+import { useKeyboardOpen } from "@/lib/hooks/use-keyboard-open";
 import { NAV } from "./nav-items";
-
-/**
- * Hides while the on-screen keyboard is up, or it would sit on top of it with
- * the field squeezed between. On an iPhone the visible part of the page
- * shrinks and the page doesn't; on Android both do (layout.tsx,
- * interactive-widget), so there it is measured against the tallest seen.
- */
-function useKeyboardOpen() {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    let width = window.innerWidth;
-    let tallest = window.innerHeight;
-    const check = () => {
-      // Turned on its side: a new shape, so a new tallest.
-      if (window.innerWidth !== width) {
-        width = window.innerWidth;
-        tallest = 0;
-      }
-      tallest = Math.max(tallest, window.innerHeight);
-      const writing = document.activeElement?.matches("input, textarea, [contenteditable]");
-      setOpen(Boolean(writing) && tallest - vv.height > 150);
-    };
-    vv.addEventListener("resize", check);
-    return () => vv.removeEventListener("resize", check);
-  }, []);
-  return open;
-}
 
 export function TabBar() {
   const path = usePathname();
@@ -43,12 +15,16 @@ export function TabBar() {
   const current = NAV.findIndex((t) => t.match(path));
   const track = useRef<HTMLDivElement>(null);
   const pill = useGlide(track, Math.max(0, current));
-  if (hidden) return null;
   return (
     // Hearth: the bar floats a thumb's width above the foot of the screen, a
     // raised pebble with a soft pill that glides to the tab you chose.
     <div
-      className="pointer-events-none sticky bottom-0 z-30 shrink-0 px-4 md:hidden"
+      // Unseen rather than taken away. Without the room it stands in, the page
+      // gets shorter and the field being typed in slides under the keyboard.
+      className={cx(
+        "pointer-events-none sticky bottom-0 z-30 shrink-0 px-4 md:hidden",
+        hidden && "invisible",
+      )}
       style={{ paddingBottom: "max(calc(var(--safe-bottom) + 6px), 18px)" }}
     >
       <nav

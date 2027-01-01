@@ -52,7 +52,9 @@ export function useGlide(track: RefObject<HTMLElement | null>, index: number) {
     if (!parent) return;
     const measure = () => {
       const el = parent.querySelectorAll<HTMLElement>("[data-glide]")[index];
-      if (!el) return;
+      // Hidden (the keyboard is up, or a wider screen has its own menu) it
+      // measures nothing, which would stretch the pill across the whole bar.
+      if (!el || el.offsetWidth === 0) return;
       const left = el.offsetLeft;
       const right = parent.scrollWidth - (el.offsetLeft + el.offsetWidth);
       const forward = index >= prev.current;
@@ -93,7 +95,7 @@ export function Odometer({ value, className }: { value: number | string; classNa
         if (Number.isNaN(d)) {
           return (
             <span key={i} aria-hidden="true">
-              {ch}
+              {ch === " " ? "\u00a0" : ch}
             </span>
           );
         }

@@ -341,3 +341,48 @@ func mustMembers(t *testing.T, db *database.DB, coupleID uuid.UUID) (uuid.UUID, 
 	}
 	return ids[0], ids[1]
 }
+
+func TestPostgresRepository_Join_NamesTheCoupleAfterBoth(t *testing.T) {
+	db := dbtest.New(t)
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Microsecond)
+	users := user.NewPostgresRepository(db)
+	repo := couples.NewPostgresRepository(db)
+
+	for name, want := range map[string]string{
+		"Ada & partner":    "Ada & Ben",
+		"The Lekki office": "The Lekki office",
+	} {
+		t.Run(name, func(t *testing.T) {
+			var ids [2]uuid.UUID
+			for i, first := range []string{"Ada", "Ben"} {
+				u, err := user.New(uniqueEmail(), first, "hash", now)
+				if err != nil {
+					t.Fatalf("user.New: %v", err)
+				}
+				if _, err := users.Create(ctx, u); err != nil {
+					t.Fatalf("create user: %v", err)
+				}
+				ids[i] = u.ID
+			}
+			c, err := couples.New(name, ids[0], "UTC", nil, now)
+			if err != nil {
+				t.Fatalf("couples.New: %v", err)
+			}
+			code := uniqueCode()
+			if _, err := repo.Create(ctx, code, now.Add(time.Hour), c); err != nil {
+				t.Fatalf("create couple: %v", err)
+			}
+			if err := repo.Join(ctx, ids[1], code, now); err != nil {
+				t.Fatalf("Join: %v", err)
+			}
+			mine, err := repo.GetForUser(ctx, ids[1], now)
+			if err != nil {
+				t.Fatalf("GetForUser: %v", err)
+			}
+			if mine.Couple.Name != want {
+				t.Errorf("name = %q, want %q", mine.Couple.Name, want)
+			}
+		})
+	}
+}

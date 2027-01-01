@@ -88,10 +88,10 @@ export function PickRow({
       )}
     >
       <Icon name={icon} size={22} className="shrink-0 text-stone" />
-      <span className="shrink-0 grow">{label}</span>
+      <span className="min-w-0 grow">{label}</span>
       <span
         className={cx(
-          "tabular truncate",
+          "tabular max-w-[62%] shrink-0 truncate",
           (options ? value : text) ? "font-semibold text-plum" : "text-stone",
         )}
       >

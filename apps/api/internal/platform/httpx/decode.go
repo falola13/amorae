@@ -55,5 +55,5 @@ func DecodeOptional(w http.ResponseWriter, r *http.Request, dst any) error {
 }
 
 func invalidJSON() error {
-	return apperr.Invalid("invalid_json", "Request body must be valid JSON.")
+	return apperr.Invalid("invalid_json", "Something in that didn’t reach us properly. Please try again.")
 }

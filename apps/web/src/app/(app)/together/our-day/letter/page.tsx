@@ -4,7 +4,16 @@ import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
 import { useState } from "react";
 
 import { Main } from "@/components/layout/screen";
-import { BareTextarea, Button, ComposeBar, Para, Sheet, Skeleton } from "@/components/ui/kit";
+import {
+  BareTextarea,
+  Button,
+  ComposeBar,
+  EmptyState,
+  Para,
+  Sheet,
+  Skeleton,
+  TopBar,
+} from "@/components/ui/kit";
 import { useAnniversary, useWriteLetter } from "@/features/anniversary/hooks";
 import { useCouple } from "@/features/couple/hooks";
 import { isApiError } from "@/lib/api/errors";
@@ -34,7 +43,7 @@ export default function LetterPage() {
   const kept = a?.mine?.text ?? "";
   const draft = text ?? kept;
   const dirty = draft.trim() !== kept.trim();
-  const { goBack: leave } = useGoBack(routes.ourDay());
+  const { goBack: leave, bar } = useGoBack(routes.ourDay());
   useAskBeforeBack(dirty, () => setLeaving(true));
 
   const keep = () => {
@@ -75,11 +84,19 @@ export default function LetterPage() {
   if (!a.writable) {
     return (
       <>
-        <ComposeBar onCancel={leave} label="Your letter" done="" />
+        <TopBar {...bar} />
         <Main>
-          <Para size="lg" className="pt-6">
-            Letters for this anniversary open for writing on {weekdayDate(a.writable_from)}.
-          </Para>
+          <EmptyState
+            as="h1"
+            ghost="lines"
+            title="Not time yet"
+            text={`You can write ${partner} a letter for this anniversary from ${weekdayDate(a.writable_from)}.`}
+            cta={
+              <Button variant="secondary" onClick={leave}>
+                Go back
+              </Button>
+            }
+          />
         </Main>
       </>
     );
@@ -98,7 +115,7 @@ export default function LetterPage() {
       <Main className="pb-8">
         <Para size="support" className="pt-3 text-center">
           {theDay
-            ? `${partner} can read it as soon as you keep it.`
+            ? `${partner} can read it as soon as you give it.`
             : `Sealed until ${weekdayDate(a.on)}. ${partner} will only know something is waiting.`}
         </Para>
         <div className="mt-4 pebble bg-letter bg-position-[0_20px] px-5 pb-6 pt-5">
@@ -135,11 +152,9 @@ export default function LetterPage() {
       >
         <Para>What you&rsquo;ve written since you last kept it won&rsquo;t be saved.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={leave}>
+          <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+          <Button variant="text" onClick={leave}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep writing
           </Button>
         </div>
       </Sheet>

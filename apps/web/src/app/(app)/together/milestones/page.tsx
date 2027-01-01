@@ -98,7 +98,7 @@ export default function Milestones() {
                   {noAnniversary ? (
                     <Link
                       href={routes.settingsCouple}
-                      className="press text-support text-plum no-underline"
+                      className="press inline-flex min-h-11 items-center text-support text-plum no-underline"
                     >
                       Add when you got together and your anniversary appears here.
                     </Link>
@@ -106,7 +106,7 @@ export default function Milestones() {
                   {noBirthday ? (
                     <Link
                       href={routes.settingsProfile}
-                      className="press text-support text-plum no-underline"
+                      className="press inline-flex min-h-11 items-center text-support text-plum no-underline"
                     >
                       Add your birthday so {partner} never misses it.
                     </Link>

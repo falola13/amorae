@@ -76,7 +76,7 @@ export function ThemePage({
           <Micro>Our Season {theme.year}</Micro>
           <Link
             href={routes.themes}
-            className="press -my-2 shrink-0 py-2 text-support font-semibold text-plum no-underline"
+            className="press -my-2 inline-flex min-h-11 shrink-0 items-center text-support font-semibold text-plum no-underline"
           >
             Every season
           </Link>

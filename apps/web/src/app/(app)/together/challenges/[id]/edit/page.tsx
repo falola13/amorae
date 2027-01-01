@@ -44,7 +44,12 @@ export default function EditChallengePage() {
   return (
     <QueryState
       queries={[ch]}
-      frame={inPage}
+      frame={(notice) => (
+        <>
+          <TopBar back="Challenges" backHref={routes.challenges} />
+          {inPage(notice)}
+        </>
+      )}
       loading={
         <>
           <TopBar back="Back" backHref={routes.challenge(id)} />
@@ -171,111 +176,113 @@ function EditForm({ c }: { c: Challenge }) {
         onDone={() => void submit()}
         busy={saving}
       />
-      <form
-        onSubmit={(e) => void submit(e)}
-        className="flex grow flex-col gap-5 px-6 pb-8 pt-5"
-        noValidate
-      >
-        <Field
-          label="Title"
-          value={title}
-          maxLength={80}
-          error={errors.title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-
-        {scheduled ? (
+      <main className="flex grow flex-col">
+        <form
+          onSubmit={(e) => void submit(e)}
+          className="flex grow flex-col gap-5 px-6 pb-8 pt-5"
+          noValidate
+        >
           <Field
-            label="Start date"
-            type="date"
-            min={min}
-            max={max}
-            value={startedOn}
-            error={errors.date}
-            onChange={(e) => setStartedOn(e.target.value)}
-            className="w-52"
+            label="Title"
+            value={title}
+            maxLength={80}
+            error={errors.title}
+            onChange={(e) => setTitle(e.target.value)}
           />
-        ) : (
-          <div className="flex flex-col gap-1">
-            <Micro>Start date</Micro>
-            <Para size="support" className="text-stone">
-              It’s begun, so the start can’t move now.
-            </Para>
-          </div>
-        )}
 
-        {isCreator ? (
+          {scheduled ? (
+            <Field
+              label="Start date"
+              type="date"
+              min={min}
+              max={max}
+              value={startedOn}
+              error={errors.date}
+              onChange={(e) => setStartedOn(e.target.value)}
+              className="w-52"
+            />
+          ) : (
+            <div className="flex flex-col gap-1">
+              <Micro>Start date</Micro>
+              <Para size="support" className="text-stone">
+                It’s begun, so the start can’t move now.
+              </Para>
+            </div>
+          )}
+
+          {isCreator ? (
+            <div className="flex flex-col gap-1.5">
+              <KindChips value={kind} onChange={setKind} disabled={kindLocked !== null} />
+              {kindLocked ? (
+                <div role="alert" className="text-support text-red">
+                  {kindLocked}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="flex flex-col gap-1.5">
-            <KindChips value={kind} onChange={setKind} disabled={kindLocked !== null} />
-            {kindLocked ? (
+            <BareTextarea
+              label="Different each day"
+              rows={10}
+              value={text}
+              data-field
+              className="min-h-[220px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6] focus:border-plum focus:ring-4 focus:ring-plum/15"
+              onChange={(e) => {
+                setText(e.target.value);
+                setErrors((x) => ({ ...x, plan: undefined }));
+              }}
+            />
+            <Para size="support" className="text-stone">
+              {plan.length} {plan.length === 1 ? "day" : "days"} · one line per day
+            </Para>
+            {errors.plan ? (
               <div role="alert" className="text-support text-red">
-                {kindLocked}
+                {errors.plan}
               </div>
             ) : null}
           </div>
-        ) : null}
 
-        <div className="flex flex-col gap-1.5">
-          <BareTextarea
-            label="Different each day"
-            rows={10}
-            value={text}
-            data-field
-            className="min-h-[220px] rounded-input border border-edge bg-surface px-4 py-3 text-body leading-[1.6] focus:border-plum focus:ring-4 focus:ring-plum/15"
-            onChange={(e) => {
-              setText(e.target.value);
-              setErrors((x) => ({ ...x, plan: undefined }));
-            }}
-          />
-          <Para size="support" className="text-stone">
-            {plan.length} {plan.length === 1 ? "day" : "days"} · one line per day
-          </Para>
-          {errors.plan ? (
-            <div role="alert" className="text-support text-red">
-              {errors.plan}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="flex flex-col gap-2 pebble p-[22px]">
-          <Field
-            label="Make every day the same"
-            value={line}
-            maxLength={MAX_CUSTOM_LINE}
-            placeholder="No soda, fruit only"
-            onChange={(e) => setLine(e.target.value)}
-          />
-          <div className="flex flex-wrap gap-1">
-            <Button
-              variant="secondary"
-              type="button"
-              disabled={!line.trim() || plan.length === 0}
-              onClick={() => apply(1)}
-            >
-              Apply to every day
-            </Button>
-            {fromToday > 1 ? (
+          <div className="flex flex-col gap-2 pebble p-[22px]">
+            <Field
+              label="Make every day the same"
+              value={line}
+              maxLength={MAX_CUSTOM_LINE}
+              placeholder="No soda, fruit only"
+              onChange={(e) => setLine(e.target.value)}
+            />
+            <div className="flex flex-wrap gap-1">
               <Button
-                variant="text"
+                variant="secondary"
                 type="button"
                 disabled={!line.trim() || plan.length === 0}
-                onClick={() => apply(fromToday)}
+                onClick={() => apply(1)}
               >
-                Apply from today on
+                Apply to every day
               </Button>
-            ) : null}
+              {fromToday > 1 ? (
+                <Button
+                  variant="text"
+                  type="button"
+                  disabled={!line.trim() || plan.length === 0}
+                  onClick={() => apply(fromToday)}
+                >
+                  Apply from today on
+                </Button>
+              ) : null}
+            </div>
           </div>
-        </div>
 
-        {errors.form ? (
-          <div role="alert" className="text-support text-red">
-            {errors.form}
-          </div>
-        ) : null}
-        <button type="submit" className="sr-only">
-          Save
-        </button>
-      </form>
+          {errors.form ? (
+            <div role="alert" className="text-support text-red">
+              {errors.form}
+            </div>
+          ) : null}
+          <button type="submit" className="sr-only">
+            Save
+          </button>
+        </form>
+      </main>
 
       <Sheet
         open={leaving}
@@ -285,11 +292,9 @@ function EditForm({ c }: { c: Challenge }) {
       >
         <Para>Your changes here won&rsquo;t be kept.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={back}>
+          <Button onClick={() => setLeaving(false)}>Keep editing</Button>
+          <Button variant="text" onClick={back}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep editing
           </Button>
         </div>
       </Sheet>

@@ -175,7 +175,8 @@ export default function EventDetail() {
                 </Title>
                 {ongoing ? (
                   <Para size="support" className="mt-1 font-semibold text-plum">
-                    Happening now{e.end_time ? ` · ${nowLabel(e).replace("Now · ", "")}` : ""}
+                    {e.start_time || e.end_time ? "Happening now" : "All day today"}
+                    {e.end_time ? ` · ${nowLabel(e).replace("Now · ", "")}` : ""}
                   </Para>
                 ) : null}
                 {e.didnt_happen ? (

@@ -54,6 +54,7 @@ export function ComposeBar({
   onDone,
   onCancel,
   busy,
+  heading = true,
 }: {
   cancelHref?: string;
   label: string;
@@ -61,6 +62,8 @@ export function ComposeBar({
   onDone?: () => void;
   onCancel?: () => void;
   busy?: boolean;
+  /** Off where the page has a bigger title of its own. */
+  heading?: boolean;
 }) {
   const c = "press flex h-11 items-center px-3 text-[16px] font-medium text-ink no-underline";
   return (
@@ -74,7 +77,11 @@ export function ComposeBar({
           Cancel
         </button>
       )}
-      <div className="text-support font-semibold text-stone">{label}</div>
+      {heading ? (
+        <h1 className="m-0 text-support font-semibold text-stone">{label}</h1>
+      ) : (
+        <div className="text-support font-semibold text-stone">{label}</div>
+      )}
       <button
         type="button"
         onClick={onDone}
@@ -211,7 +218,7 @@ function OpenSheet({ title, onClose, children, labelledBy, dirty = false }: Shee
           translate: drag ? `0 ${drag}px` : undefined,
           transition: dragging ? "none" : "translate 0.2s ease-out",
         }}
-        className="absolute inset-x-0 bottom-[var(--kb,0px)] flex max-h-[calc(100dvh-var(--kb,0px)-24px)] animate-sheet flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-sheet bg-bg px-6 pb-safe shadow-nav md:static md:max-h-[calc(100dvh-48px)] md:w-full md:max-w-[440px] md:rounded-card md:p-7"
+        className="absolute inset-x-0 bottom-[var(--kb,0px)] flex max-h-[calc(100dvh-var(--kb,0px)-var(--kb-top,0px)-24px)] animate-sheet flex-col gap-4 overflow-y-auto overscroll-contain rounded-t-sheet bg-bg px-6 pb-safe shadow-nav md:static md:max-h-[calc(100dvh-48px)] md:w-full md:max-w-[440px] md:rounded-card md:p-7"
       >
         <div {...grip} className="-mx-6 flex touch-none flex-col px-6 pt-2.5 md:contents">
           <div aria-hidden="true" className="h-1 w-9 self-center rounded-full bg-edge md:hidden" />

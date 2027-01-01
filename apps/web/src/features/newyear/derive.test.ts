@@ -124,7 +124,7 @@ describe("letterCard", () => {
     });
     expect(letterCard(view({}, 0), "Ben", false)).toMatchObject({
       title: "Write Ben a letter for 2027",
-      sub: "They can read it as soon as you keep it.",
+      sub: "They can read it as soon as you give it.",
       write: true,
     });
     expect(letterCard(view({ mine: letter("a") }, 0), "Ben", false)).toMatchObject({

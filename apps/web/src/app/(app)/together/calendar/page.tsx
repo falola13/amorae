@@ -193,7 +193,7 @@ export default function Calendar() {
                     rank: 2,
                     time: "All day",
                     title: "Weekly prayer",
-                    sub: `A prayer week begins. ${week.data.setter_id === couple.data?.me.id ? "It's your week." : `${couple.data?.partner?.display_name ?? "Your partner"} sets it.`}`,
+                    sub: `A prayer week begins. ${week.data.setter_id === couple.data?.me.id ? "It’s your week." : `${couple.data?.partner?.display_name ?? "Your partner"} sets it.`}`,
                     href: routes.prayers,
                   });
 

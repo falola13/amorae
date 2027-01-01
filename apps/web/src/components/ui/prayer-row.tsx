@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PrayerPoint } from "@/lib/api/types";
-import { StatusMark } from "@/components/ui/kit";
+import { StatusMark, cx } from "@/components/ui/kit";
 
 export function PrayerRow({
   p,
@@ -20,7 +20,12 @@ export function PrayerRow({
       href={href}
       className="press flex min-h-[76px] items-center gap-4 border-b border-line py-3.5 text-ink no-underline"
     >
-      <span className="lining w-7 shrink-0 self-start pt-px font-text text-[17px] tabular-nums text-stone">
+      <span
+        className={cx(
+          "lining w-7 shrink-0 font-text text-[17px] tabular-nums text-stone",
+          (p.text || note) && "self-start pt-px",
+        )}
+      >
         {String(index + 1).padStart(2, "0")}
       </span>
       <span className="flex grow flex-col gap-0.5">

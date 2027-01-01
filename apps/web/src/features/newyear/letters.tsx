@@ -91,7 +91,7 @@ export function NewYearLetters({ n, couple }: { n: NewYear; couple: Couple }) {
                 title={`Write ${partner} a letter`}
                 sub={
                   open
-                    ? "They can read it as soon as you keep it."
+                    ? "They can read it as soon as you give it."
                     : `Kept sealed until ${opensWhen(s)}.`
                 }
                 href={routes.newYearLetter}

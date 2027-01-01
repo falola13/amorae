@@ -103,7 +103,7 @@ export default function PrayersPage() {
                 {/* The weeks before this one live in Our story, under Prayer. */}
                 <Link
                   href={routes.storyPrayer}
-                  className="press shrink-0 py-2 text-support font-semibold text-plum no-underline"
+                  className="press -my-1 inline-flex min-h-11 shrink-0 items-center text-support font-semibold text-plum no-underline"
                 >
                   Past weeks
                 </Link>
@@ -112,7 +112,7 @@ export default function PrayersPage() {
                 <Title size="display">This week&rsquo;s prayers</Title>
                 <Link
                   href={routes.prayersSet}
-                  className="press shrink-0 text-support font-semibold text-plum no-underline"
+                  className="press -my-2 flex min-h-11 shrink-0 items-center text-support font-semibold text-plum no-underline"
                 >
                   Edit the week
                 </Link>

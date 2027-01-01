@@ -49,6 +49,7 @@ function Kept() {
           <KeptBirthdayView kept={kept} given={given} couple={couple.data} />
         ) : (
           <EmptyState
+            as="h1"
             ghost="lines"
             title="Nothing kept from that day."
             text="Birthdays are kept here once they have been."

@@ -3,7 +3,16 @@
 import { useState } from "react";
 
 import { Main } from "@/components/layout/screen";
-import { BareTextarea, Button, ComposeBar, Para, Sheet, Skeleton } from "@/components/ui/kit";
+import {
+  BareTextarea,
+  Button,
+  ComposeBar,
+  EmptyState,
+  Para,
+  Sheet,
+  Skeleton,
+  TopBar,
+} from "@/components/ui/kit";
 import { useCouple } from "@/features/couple/hooks";
 import { opensWhen } from "@/features/newyear/derive";
 import { useNewYear, useWriteNewYearLetter } from "@/features/newyear/hooks";
@@ -46,7 +55,7 @@ export default function NewYearLetterPage() {
   const draft = text ?? unsent ?? kept;
   const dirty = draft.trim() !== kept.trim();
   const pickedUp = text === null && unsent !== null && dirty;
-  const { goBack } = useGoBack(routes.newYear);
+  const { goBack, bar } = useGoBack(routes.newYear);
   const leave = () => {
     clearDraft(DRAFT);
     goBack();
@@ -74,7 +83,7 @@ export default function NewYearLetterPage() {
   if (!n) {
     return (
       <>
-        <ComposeBar onCancel={goBack} label="Your letter" done="Keep" />
+        <TopBar {...bar} />
         <Main>
           <div className="pt-6">
             {newYear.isError ? (
@@ -91,11 +100,19 @@ export default function NewYearLetterPage() {
   if (!s) {
     return (
       <>
-        <ComposeBar onCancel={goBack} label="Your letter" done="" />
+        <TopBar {...bar} />
         <Main>
-          <Para size="lg" className="pt-6">
-            New Year letters are written from 26 December to 14 January.
-          </Para>
+          <EmptyState
+            as="h1"
+            ghost="lines"
+            title="Not time yet"
+            text="New Year letters are written from 26 December to 14 January."
+            cta={
+              <Button variant="secondary" onClick={goBack}>
+                Go back
+              </Button>
+            }
+          />
         </Main>
       </>
     );
@@ -114,7 +131,7 @@ export default function NewYearLetterPage() {
       <Main className="pb-8">
         <Para size="support" className="pt-3 text-center">
           {open
-            ? `${partner} can read it as soon as you keep it.`
+            ? `${partner} can read it as soon as you give it.`
             : `Sealed until ${opensWhen(s)}. ${partner} will only know something is waiting.`}
         </Para>
         {pickedUp ? (
@@ -159,11 +176,9 @@ export default function NewYearLetterPage() {
       >
         <Para>What you&rsquo;ve written since you last kept it won&rsquo;t be saved.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={leave}>
+          <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+          <Button variant="text" onClick={leave}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep writing
           </Button>
         </div>
       </Sheet>

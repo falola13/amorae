@@ -28,6 +28,7 @@ import {
   Micro,
   Para,
   Section,
+  cx,
   Sheet,
   Skeleton,
   Title,
@@ -203,9 +204,18 @@ export default function GoalDetail() {
           const left = Math.max(0, g.target - total);
           const weeks = Math.max(0, Math.round(daysUntil(g.end_date, today()) / 7));
           const fmt = (n: number) =>
-            g.unit === "naira" ? naira(n) : `${n} ${g.unit_label ?? ""}`.trim();
+            g.unit === "naira"
+              ? naira(n)
+              : `${n.toLocaleString("en")} ${g.unit_label ?? ""}`.trim();
           const partner = couple.data?.partner?.display_name ?? "Partner";
           const onSubmit = (v: ProgressFormOutput) => {
+            // Going past a goal is fine; ten times past it is a slip of the thumb.
+            if (!taking && v.amount > g.target * 10) {
+              setError("amount", {
+                message: `That’s far more than ${fmt(g.target)}. Check the number.`,
+              });
+              return;
+            }
             if (taking && v.amount > total) {
               setError("amount", { message: `There’s only ${fmt(total)} to take off.` });
               return;
@@ -226,8 +236,14 @@ export default function GoalDetail() {
                 </Title>
                 {g.why ? <Para className="mt-1.5">{g.why}</Para> : null}
                 <section className="mt-6 flex flex-col gap-3">
-                  <div className="flex items-baseline gap-2">
-                    <Odometer value={fmt(total)} className="text-display tracking-[-0.03em]" />
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <Odometer
+                      value={fmt(total)}
+                      className={cx(
+                        "max-w-full tracking-[-0.03em]",
+                        fmt(total).length > 14 ? "text-title" : "text-display",
+                      )}
+                    />
                     <span className="text-[15px] text-stone">of {fmt(g.target)}</span>
                   </div>
                   <Bar pct={pct} label={`${fmt(total)} of ${fmt(g.target)}`} />

@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* min-w-0 so the column measures the space left by the nav, not the viewport. */}
       <div className="flex min-w-0 flex-1 justify-center">
         <Screen size="app">
-          <div className="shrink-0" style={{ height: "calc(var(--safe-top) + 8px)" }} />
+          <div className="h-[calc(var(--safe-top)+8px)] shrink-0 md:h-7" />
           <NetworkBanner />
           {children}
           <TabBar />

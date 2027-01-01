@@ -104,7 +104,7 @@ export function BirthdayField({
         label="Year (optional)"
         type="number"
         inputMode="numeric"
-        placeholder="1996"
+        placeholder="Year"
         value={year ?? ""}
         onChange={(e) => set({ year: e.target.value ? Number(e.target.value) : null })}
       />
@@ -124,7 +124,7 @@ export function BirthdayField({
             setSeen(null);
             onChange(null);
           }}
-          className="press self-start text-support font-semibold text-plum"
+          className="press flex min-h-11 items-center self-start pr-3 text-support font-semibold text-plum"
         >
           Remove
         </button>

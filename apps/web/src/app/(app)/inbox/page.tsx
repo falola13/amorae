@@ -45,7 +45,8 @@ function InboxRow({ item }: { item: NotificationItem }) {
               item.read ? "font-medium" : "font-bold",
             )}
           >
-            {item.title}
+            {/* The row has an icon already; a push keeps its emoji. */}
+            {item.title.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "")}
           </span>
         </span>
         <span className="line-clamp-2 text-support text-stone">{item.body}</span>

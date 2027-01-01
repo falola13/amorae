@@ -18,7 +18,7 @@
 // only installs a new worker when these bytes change, and installing is what
 // refreshes the precached offline page and clears old caches.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const PRECACHE = `amorae-precache-${VERSION}`;
 const STATIC_CACHE = `amorae-static-${VERSION}`;
 const ASSET_CACHE = `amorae-assets-${VERSION}`;

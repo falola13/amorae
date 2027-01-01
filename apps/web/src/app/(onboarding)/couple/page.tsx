@@ -10,6 +10,7 @@ import { Button, LinkButton, Micro, Para, Title, TopBar } from "@/components/ui/
 import { Bottom, Fact } from "@/components/ui/onboarding-bits";
 import { logOut } from "@/features/auth/logout";
 import { useCouple, useCreateCouple, useEndedCouples, useMe } from "@/features/couple/hooks";
+import { longDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { cityLabel } from "@/features/settings/zone";
 
@@ -21,6 +22,7 @@ export default function CreateCouplePage() {
   // Surfaces the past space link here, since ending a space also lands you on this screen.
   const ended = useEndedCouples();
   const pastSpace = ended.data?.[0];
+  const was = pastSpace?.people.find((x) => x.id !== me.data?.id)?.display_name;
   const qc = useQueryClient();
 
   // Redirects away if a couple already exists (back button, bookmark, second tab), since the API refuses to create a second one.
@@ -38,9 +40,22 @@ export default function CreateCouplePage() {
       <TopBar />
       <div className="flex grow flex-col gap-5 px-6 pt-3">
         <div className="flex flex-col gap-2">
-          <Micro>Step 2 of 3</Micro>
-          <Title>Start a space for the two of you</Title>
-          <Para>You&rsquo;ll get one private invitation to send your partner.</Para>
+          {pastSpace ? (
+            <>
+              <Title>{was ? `Your space with ${was} has ended` : "Your space has ended"}</Title>
+              <Para>
+                You can read it and take a copy until{" "}
+                {longDate(pastSpace.read_only_until.slice(0, 10))}. Start a new one whenever
+                you&rsquo;re ready.
+              </Para>
+            </>
+          ) : (
+            <>
+              <Micro>Step 2 of 3</Micro>
+              <Title>Start a space for the two of you</Title>
+              <Para>You&rsquo;ll get one private invitation to send your partner.</Para>
+            </>
+          )}
         </div>
         <div className="pebble flex flex-col px-[18px] [&>:last-child]:border-b-0">
           <Fact

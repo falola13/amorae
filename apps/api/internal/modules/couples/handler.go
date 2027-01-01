@@ -38,8 +38,10 @@ func NewHandler(svc service, users users) *Handler {
 	return &Handler{svc: svc, users: users}
 }
 
-func (h *Handler) RegisterRoutes(r *httpx.Router) {
-	r.HandleAuthed("GET /couples/me", http.HandlerFunc(h.getMe))
+// RegisterRoutes puts reads apart from writes: every page reads the couple, so
+// they can't share the tight limit that guards joining and inviting.
+func (h *Handler) RegisterRoutes(r, reads *httpx.Router) {
+	reads.HandleAuthed("GET /couples/me", http.HandlerFunc(h.getMe))
 	r.HandleAuthed("POST /couples", http.HandlerFunc(h.create))
 	r.HandleAuthed("POST /couples/join", http.HandlerFunc(h.join))
 	r.HandleAuthed("PATCH /couples/me", http.HandlerFunc(h.updateCouple))
@@ -47,7 +49,7 @@ func (h *Handler) RegisterRoutes(r *httpx.Router) {
 	r.HandleAuthed("PATCH /couples/me/onboarding", http.HandlerFunc(h.updateOnboarding))
 	r.HandleAuthed("POST /couples/invite", http.HandlerFunc(h.regenerateInvite))
 	r.HandleAuthed("DELETE /couples/me", http.HandlerFunc(h.leaveCouple))
-	r.HandleAuthed("GET /couples/archived", http.HandlerFunc(h.archived))
+	reads.HandleAuthed("GET /couples/archived", http.HandlerFunc(h.archived))
 }
 
 // leaveCouple ends the couple for both partners (FR-PAIR-008) and answers

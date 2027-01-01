@@ -7,6 +7,7 @@ import { AnimatedMark } from "@/components/icons";
 import { useCouple } from "@/features/couple/hooks";
 import { iso, longDateYear } from "@/lib/dates";
 import { useOverlay } from "@/lib/hooks/use-overlay";
+import { leavePage } from "@/lib/pwa/back-guard";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
 import { count, daysTogether, isTheDay, markOpeningSeen, openingSeen, yearsWord } from "./derive";
@@ -180,8 +181,8 @@ export function Opening({
           ref={primary}
           type="button"
           onClick={() => {
+            leavePage(() => router.push(routes.ourDay()));
             onClose();
-            router.push(routes.ourDay());
           }}
           className="press h-[54px] w-full rounded-btn bg-[#fbeef2] text-[16px] font-semibold text-[#4a1a35]"
         >

@@ -79,7 +79,7 @@ export default function PrayerDetailPage() {
                   </span>
                   <Link
                     href={`${routes.prayerEdit(p.id)}&from=prayer`}
-                    className="press text-support font-semibold text-plum no-underline"
+                    className="press -mr-2 flex min-h-11 items-center px-2 text-support font-semibold text-plum no-underline"
                   >
                     Edit
                   </Link>

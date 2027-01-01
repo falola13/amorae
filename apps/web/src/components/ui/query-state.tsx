@@ -26,7 +26,7 @@ export function QueryState<const Qs extends readonly AnyQuery[]>({
   queries: Qs;
   /** Shown while loading. Defaults to a text skeleton. */
   loading?: ReactNode;
-  /** Wraps a failure or offline notice, e.g. `inPage`. */
+  /** Wraps the default skeleton and a failure or offline notice, e.g. `inPage`. */
   frame?: (notice: ReactNode) => ReactNode;
   children: (...data: DataTuple<Qs>) => ReactNode;
 }) {
@@ -50,7 +50,7 @@ export function QueryState<const Qs extends readonly AnyQuery[]>({
       </>
     );
   }
-  if (missing.length > 0) return <>{loading ?? <Skeleton />}</>;
+  if (missing.length > 0) return <>{loading ?? frame(<Skeleton />)}</>;
 
   return <>{children(...(queries.map((q) => q.data) as DataTuple<Qs>))}</>;
 }

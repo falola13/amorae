@@ -132,15 +132,15 @@ function Countdown({ on }: { on: string }) {
 // Fixed, so the server and every render agree.
 const STARS = [
   [8, 14, 0],
-  [18, 62, 1.2],
-  [27, 30, 2.1],
-  [12, 84, 0.6],
-  [86, 18, 1.6],
+  [5, 60, 1.2],
+  [20, 33, 2.1],
+  [3, 92, 0.6],
+  [90, 14, 1.6],
   [92, 48, 0.3],
-  [78, 76, 2.4],
+  [93, 72, 2.4],
   [70, 10, 0.9],
   [40, 8, 1.9],
-  [60, 90, 1.1],
+  [48, 97, 1.1],
   [95, 88, 2.8],
   [4, 46, 1.4],
 ] as const;
@@ -504,7 +504,7 @@ export function Letters({
               <span className="text-[16px] font-semibold">Write {partner} a letter</span>
               <span className="text-support text-stone">
                 {a.days_until === 0
-                  ? "They can read it as soon as you keep it."
+                  ? "They can read it as soon as you give it."
                   : `Kept sealed until ${when}.`}
               </span>
             </span>
@@ -732,7 +732,7 @@ export function Ideas({ on }: { on: string }) {
               {id ? (
                 <Link
                   href={routes.event(id)}
-                  className="press flex h-9 shrink-0 items-center gap-1 rounded-full bg-green-tint px-3 text-[13px] font-bold text-green no-underline"
+                  className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-green-tint px-3 text-[13px] font-bold text-green no-underline"
                 >
                   <Icon name="check" size={16} /> Added
                 </Link>
@@ -758,7 +758,7 @@ export function Ideas({ on }: { on: string }) {
                       },
                     );
                   }}
-                  className="press flex h-9 shrink-0 items-center gap-1 rounded-full bg-plum-tint px-3 text-[13px] font-bold text-plum"
+                  className="press flex h-11 shrink-0 items-center gap-1 rounded-full bg-plum-tint px-3 text-[13px] font-bold text-plum"
                 >
                   <Icon name="plus" size={16} /> {busy === idea.title ? "…" : "Add"}
                 </button>

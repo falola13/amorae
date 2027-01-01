@@ -171,146 +171,148 @@ function EventComposer({
         onDone={() => void handleSubmit(onSubmit)()}
         busy={save.isPending}
       />
-      <form
-        method="post"
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex grow flex-col px-6 pt-5"
-        noValidate
-      >
-        <BareInput
-          // "together" in the question would be wrong for a just-me plan.
-          label={kind === "mine" ? "What’s the plan?" : "What would you like to do together?"}
-          placeholder={kind === "mine" ? "Dentist, a work dinner…" : "Date night"}
-          autoFocus={!editId}
-          className="h-11 text-title"
-          aria-invalid={!!errors.title}
-          {...register("title")}
-        />
-        {errors.title ? (
-          <div role="alert" className="mt-1 text-support text-red">
-            {errors.title.message}
-          </div>
-        ) : null}
-        {canPickKind ? (
-          <Controller
-            name="kind"
-            control={control}
-            render={({ field }) => (
-              <div className="mt-4 flex flex-col gap-1.5">
-                <div className="text-support font-semibold text-stone">Who&rsquo;s it for?</div>
-                <Segmented
-                  label="Who's it for?"
-                  options={[
-                    { value: "together", label: "Both of us" },
-                    { value: "mine", label: "Just me" },
-                  ]}
+      <main className="flex grow flex-col">
+        <form
+          method="post"
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex grow flex-col px-6 pt-5"
+          noValidate
+        >
+          <BareInput
+            // "together" in the question would be wrong for a just-me plan.
+            label={kind === "mine" ? "What’s the plan?" : "What would you like to do together?"}
+            placeholder={kind === "mine" ? "Dentist, a work dinner…" : "Date night"}
+            autoFocus={!editId}
+            className="h-11 text-title"
+            aria-invalid={!!errors.title}
+            {...register("title")}
+          />
+          {errors.title ? (
+            <div role="alert" className="mt-1 text-support text-red">
+              {errors.title.message}
+            </div>
+          ) : null}
+          {canPickKind ? (
+            <Controller
+              name="kind"
+              control={control}
+              render={({ field }) => (
+                <div className="mt-4 flex flex-col gap-1.5">
+                  <div className="text-support font-semibold text-stone">Who&rsquo;s it for?</div>
+                  <Segmented
+                    label="Who’s it for?"
+                    options={[
+                      { value: "together", label: "Both of us" },
+                      { value: "mine", label: "Just me" },
+                    ]}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                </div>
+              )}
+            />
+          ) : null}
+          <div className="pebble mt-6 flex flex-col px-[22px] py-1 [&>*:last-child]:border-b-0">
+            <Controller
+              name="date"
+              control={control}
+              render={({ field }) => (
+                <PickRow
+                  icon="calendar"
+                  label="Date"
                   value={field.value}
+                  type="date"
                   onChange={field.onChange}
                 />
-              </div>
-            )}
-          />
-        ) : null}
-        <div className="pebble mt-6 flex flex-col px-[22px] py-1 [&>*:last-child]:border-b-0">
-          <Controller
-            name="date"
-            control={control}
-            render={({ field }) => (
-              <PickRow
-                icon="calendar"
-                label="Date"
-                value={field.value}
-                type="date"
-                onChange={field.onChange}
-              />
-            )}
-          />
-          <Controller
-            name="start_time"
-            control={control}
-            render={({ field }) => (
-              <PickRow
-                icon="clock"
-                label="Starts"
-                value={field.value ?? ""}
-                type="time"
-                onChange={field.onChange}
-                placeholder="Add a time"
-              />
-            )}
-          />
-          <Controller
-            name="end_time"
-            control={control}
-            render={({ field }) => (
-              <PickRow
-                icon="clock"
-                label="Ends"
-                value={field.value ?? ""}
-                type="time"
-                onChange={field.onChange}
-                placeholder="Add a time"
-              />
-            )}
-          />
-          <Controller
-            name="location"
-            control={control}
-            render={({ field }) => (
-              <PickRow
-                icon="pin"
-                label="Location"
-                value={field.value ?? ""}
-                type="text"
-                onChange={field.onChange}
-                placeholder="Add a place"
-              />
-            )}
-          />
-          <Controller
-            name="reminders"
-            control={control}
-            render={({ field }) => (
-              <RemindersEditor
-                value={field.value ?? []}
-                onChange={field.onChange}
-                error={errors.reminders?.message}
-              />
-            )}
-          />
-        </div>
-        <Para size="support" className="mt-1.5">
-          {/* Both of you see every event; what differs is who's reminded. */}
-          {kind === "mine"
-            ? `${partnerName ?? "Your partner"} can see it, but only you get reminded.`
-            : "You’ll both get the reminder."}
-        </Para>
-        <div className="mt-5">
-          <BareTextarea
-            label="Checklist"
-            rows={3}
-            placeholder={"Book the table\nAsk about parking"}
-            className="min-h-[84px] text-bodylg"
-            value={checklist}
-            onChange={(e) => setChecklist(e.target.value)}
-          />
-          <div className="pt-1.5 text-support text-stone">
-            One per line. You can tick these off on the day.
+              )}
+            />
+            <Controller
+              name="start_time"
+              control={control}
+              render={({ field }) => (
+                <PickRow
+                  icon="clock"
+                  label="Starts"
+                  value={field.value ?? ""}
+                  type="time"
+                  onChange={field.onChange}
+                  placeholder="Add a time"
+                />
+              )}
+            />
+            <Controller
+              name="end_time"
+              control={control}
+              render={({ field }) => (
+                <PickRow
+                  icon="clock"
+                  label="Ends"
+                  value={field.value ?? ""}
+                  type="time"
+                  onChange={field.onChange}
+                  placeholder="Add a time"
+                />
+              )}
+            />
+            <Controller
+              name="location"
+              control={control}
+              render={({ field }) => (
+                <PickRow
+                  icon="pin"
+                  label="Location"
+                  value={field.value ?? ""}
+                  type="text"
+                  onChange={field.onChange}
+                  placeholder="Add a place"
+                />
+              )}
+            />
+            <Controller
+              name="reminders"
+              control={control}
+              render={({ field }) => (
+                <RemindersEditor
+                  value={field.value ?? []}
+                  onChange={field.onChange}
+                  error={errors.reminders?.message}
+                />
+              )}
+            />
           </div>
-        </div>
-        <div className="mt-5">
-          <BareTextarea
-            label="Notes"
-            rows={3}
-            placeholder="Anything worth remembering for the day."
-            className="min-h-[84px] text-bodylg"
-            {...register("notes")}
-          />
-        </div>
-        <button type="submit" className="sr-only">
-          Save
-        </button>
-      </form>
+          <Para size="support" className="mt-1.5">
+            {/* Both of you see every event; what differs is who's reminded. */}
+            {kind === "mine"
+              ? `${partnerName ?? "Your partner"} can see it, but only you get reminded.`
+              : "You’ll both get the reminder."}
+          </Para>
+          <div className="mt-5">
+            <BareTextarea
+              label="Checklist"
+              rows={3}
+              placeholder={"Book the table\nAsk about parking"}
+              className="min-h-[84px] text-bodylg"
+              value={checklist}
+              onChange={(e) => setChecklist(e.target.value)}
+            />
+            <div className="pt-1.5 text-support text-stone">
+              One per line. You can tick these off on the day.
+            </div>
+          </div>
+          <div className="mt-5">
+            <BareTextarea
+              label="Notes"
+              rows={3}
+              placeholder="Anything worth remembering for the day."
+              className="min-h-[84px] text-bodylg"
+              {...register("notes")}
+            />
+          </div>
+          <button type="submit" className="sr-only">
+            Save
+          </button>
+        </form>
+      </main>
 
       <Sheet
         open={leaving}
@@ -320,11 +322,9 @@ function EventComposer({
       >
         <Para>What you have written here won&rsquo;t be kept.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={goBack}>
+          <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+          <Button variant="text" onClick={goBack}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep writing
           </Button>
         </div>
       </Sheet>

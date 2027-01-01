@@ -80,7 +80,7 @@ export function Section({
         </h2>
         {trailing}
       </div>
-      <div className="pebble px-[18px] py-1">{children}</div>
+      <div className="pebble px-[18px] py-1 [&>:last-child]:border-b-0">{children}</div>
     </section>
   );
 }
@@ -258,8 +258,8 @@ export function SwitchRow({
   last?: boolean;
 }) {
   return (
-    <div className={cx("flex h-14 items-center gap-4", !last && "border-b border-line")}>
-      <span className="grow text-[16px] font-medium">{label}</span>
+    <div className={cx("flex min-h-14 items-center gap-4 py-2.5", !last && "border-b border-line")}>
+      <span className="grow text-[16px] font-medium leading-snug">{label}</span>
       <Switch checked={checked} onChange={onChange} label={label} />
     </div>
   );
@@ -288,7 +288,7 @@ export function SettingRow({
   last?: boolean;
 }) {
   const cls = cx(
-    "press flex h-[54px] w-full items-center gap-3.5 text-left text-[16px] font-medium no-underline",
+    "press flex min-h-[54px] w-full items-center gap-3.5 py-2 text-left text-[16px] font-medium no-underline",
     tone === "red" ? "text-red" : "text-ink",
     !last && "border-b border-line",
   );
@@ -335,16 +335,20 @@ export function Checkbox({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
+    // A real checkbox in its label, so a link in the words is its own control.
+    <label
       className={cx(
-        "press flex h-12 w-full items-center gap-3.5 bg-transparent p-0 text-left text-[16px] font-medium",
+        "press relative flex min-h-12 w-full cursor-pointer items-center gap-3.5 rounded-[10px] py-2 text-left text-[16px] font-medium leading-snug",
+        "has-focus-visible:outline-2 has-focus-visible:outline-plum",
         checked && todo ? "text-stone" : "text-ink",
       )}
     >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="sr-only"
+      />
       {checked ? (
         <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] bg-green-tint">
           <Icon name="check" size={14} strokeWidth={2.2} className="text-green" />
@@ -353,6 +357,6 @@ export function Checkbox({
         <span className="box-border h-[22px] w-[22px] shrink-0 rounded-[7px] border-[1.5px] border-edge" />
       )}
       {children}
-    </button>
+    </label>
   );
 }

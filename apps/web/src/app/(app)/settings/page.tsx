@@ -196,7 +196,7 @@ export default function SettingsPage() {
           <SettingRow icon="lock" label="Privacy" href={routes.privacy} last />
         </Section>
         <Section label="Account" className="mt-[26px]">
-          <SettingRow icon="lock" label="Where you're logged in" href={routes.settingsDevices} />
+          <SettingRow icon="lock" label="Where you’re logged in" href={routes.settingsDevices} />
           <SettingRow
             icon="share"
             label="Download my data"

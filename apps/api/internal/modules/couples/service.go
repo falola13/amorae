@@ -106,13 +106,17 @@ func (s *Service) newInviteCode() (string, error) {
 	return string(code), nil
 }
 
+// standInSuffix follows the first person's name until the second one joins and
+// the couple can be named after both.
+const standInSuffix = " & partner"
+
 func (s *Service) Create(ctx context.Context, createdBy uuid.UUID, creatorName string, input CoupleCreateInput) (COUPLES, error) {
 	name := ""
 	if input.Name != nil {
 		name = strings.TrimSpace(*input.Name)
 	}
 	if name == "" {
-		name = strings.TrimSpace(creatorName) + " & partner"
+		name = strings.TrimSpace(creatorName) + standInSuffix
 	}
 
 	start, err := parseDay(input.RelationshipStartDate)

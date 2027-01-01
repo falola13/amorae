@@ -28,6 +28,7 @@ export default function TodayQuestion() {
               </div>
             ) : (
               <EmptyState
+                as="h1"
                 ghost="lines"
                 title="Not open yet."
                 text={

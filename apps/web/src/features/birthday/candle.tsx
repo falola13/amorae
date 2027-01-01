@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { BareTextarea, cx } from "@/components/ui/kit";
 import { useReducedMotion } from "@/components/ui/motion";
-import { useKeyboardInset } from "@/lib/hooks/use-keyboard-inset";
 import { Film, Stage, STAGE_PRIMARY, STAGE_TEXT } from "./film";
 import { WaxSeal } from "./surprises";
 
@@ -37,7 +36,6 @@ export function CandleEnd({
 }) {
   const calm = useReducedMotion();
   // The page has to stay above the keyboard.
-  useKeyboardInset();
   const [stage, setStage] = useState<"lit" | "out" | "page" | "goodnight">(after ? "page" : "lit");
   const [text, setText] = useState("");
   const [holding, setHolding] = useState(false);

@@ -108,11 +108,13 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	//   loginAttempts:  per account, stops password guessing across IPs.
 	//   authRequests:   per client IP across /auth/*, caps bcrypt load and enumeration.
 	//   joinAttempts:   per person, stops invite-code guessing (Q-08).
-	//   coupleRequests: per client IP across /couples/*.
+	//   coupleRequests: per client IP across changes to /couples/*.
+	//   coupleReads:    per client IP for reading them, which every page does.
 	loginAttempts := ratelimit.New(10, 15*time.Minute, time.Now)
 	authRequests := ratelimit.New(20, time.Minute, time.Now)
 	joinAttempts := ratelimit.New(10, 15*time.Minute, time.Now)
 	coupleRequests := ratelimit.New(60, time.Minute, time.Now)
+	coupleReads := ratelimit.New(600, time.Minute, time.Now)
 
 	couplesRepo := couples.NewPostgresRepository(db)
 	couplesSvc := couples.NewService(couplesRepo, now, joinAttempts, m)
@@ -278,7 +280,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 		)
 	userHandler.RegisterRoutes(v1)
 	authHandler.RegisterRoutes(v1.With(middleware.RateLimit(authRequests, "auth")))
-	couplesHandler.RegisterRoutes(v1.With(middleware.RateLimit(coupleRequests, "couples")))
+	couplesHandler.RegisterRoutes(
+		v1.With(middleware.RateLimit(coupleRequests, "couples")),
+		v1.With(middleware.RateLimit(coupleReads, "couples-read")))
 	exportHandler.RegisterRoutes(v1)
 	prayersHandler.RegisterRoutes(v1)
 	notificationsHandler.RegisterRoutes(v1)

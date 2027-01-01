@@ -48,6 +48,7 @@ export default function PastSpacePage() {
             <Main>
               <div className="pt-6">
                 <EmptyState
+                  as="h1"
                   ghost="frames"
                   title="Nothing here"
                   text="When a space ends, it stays here for 30 days so you can read it and take a copy."
@@ -111,7 +112,11 @@ function PastSpace({ space }: { space: EndedCouple }) {
             />
             <span className="flex min-w-0 grow flex-col gap-px">
               <span className="text-[16px] font-semibold text-ink">{person.display_name}</span>
-              {person.role ? <span className="text-support text-stone">{person.role}</span> : null}
+              {person.role ? (
+                <span className="text-support text-stone first-letter:uppercase">
+                  {person.role}
+                </span>
+              ) : null}
             </span>
           </div>
         ))}

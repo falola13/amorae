@@ -4,7 +4,16 @@ import { useAskBeforeBack } from "@/lib/hooks/use-overlay";
 import { useState } from "react";
 
 import { Main } from "@/components/layout/screen";
-import { BareTextarea, Button, ComposeBar, Para, Sheet, Skeleton } from "@/components/ui/kit";
+import {
+  BareTextarea,
+  Button,
+  ComposeBar,
+  EmptyState,
+  Para,
+  Sheet,
+  Skeleton,
+  TopBar,
+} from "@/components/ui/kit";
 import { writableFromLabel } from "@/features/birthday/derive";
 import { useBirthday, useWriteBirthdayLetter } from "@/features/birthday/hooks";
 import { useCouple } from "@/features/couple/hooks";
@@ -36,7 +45,12 @@ export default function BirthdayLetterPage() {
   const kept = partner?.letter?.text ?? "";
   const draft = text ?? kept;
   const dirty = draft.trim() !== kept.trim();
-  const { goBack: leave } = useGoBack(routes.birthday());
+  const { goBack: leave, bar } = useGoBack(routes.birthday());
+  const back = (
+    <Button variant="secondary" onClick={leave}>
+      Go back
+    </Button>
+  );
   useAskBeforeBack(dirty, () => setLeaving(true));
 
   const keep = () => {
@@ -62,19 +76,25 @@ export default function BirthdayLetterPage() {
   if (!partner) {
     return (
       <>
-        <ComposeBar onCancel={leave} label="Birthday letter" done="" />
+        <TopBar {...bar} />
         <Main>
-          <div className="pt-6">
-            {birthdays.isPending ? (
+          {birthdays.isPending ? (
+            <div className="pt-6">
               <Skeleton lines={5} />
-            ) : (
-              <Para size="lg">
-                {couple.data?.partner
+            </div>
+          ) : (
+            <EmptyState
+              as="h1"
+              ghost="lines"
+              title="No letter to write yet"
+              text={
+                couple.data?.partner
                   ? `Once ${first} adds their birthday, you can write them a letter here.`
-                  : "There’s no letter to write just now."}
-              </Para>
-            )}
-          </div>
+                  : "Once your partner is here, you can write them a birthday letter."
+              }
+              cta={back}
+            />
+          )}
         </Main>
       </>
     );
@@ -83,13 +103,19 @@ export default function BirthdayLetterPage() {
   if (!partner.writable) {
     return (
       <>
-        <ComposeBar onCancel={leave} label="Birthday letter" done="" />
+        <TopBar {...bar} />
         <Main>
-          <Para size="lg" className="pt-6">
-            {partner.days_until === 0
-              ? `Your letter has opened now. It’s ${first}’s.`
-              : `You can write ${first}’s birthday letter from ${writableFromLabel(partner)}.`}
-          </Para>
+          <EmptyState
+            as="h1"
+            ghost="lines"
+            title={partner.days_until === 0 ? "It’s theirs now" : "Not time yet"}
+            text={
+              partner.days_until === 0
+                ? `Your letter has opened now. It’s ${first}’s.`
+                : `You can write ${first}’s birthday letter from ${writableFromLabel(partner)}.`
+            }
+            cta={back}
+          />
         </Main>
       </>
     );
@@ -143,11 +169,9 @@ export default function BirthdayLetterPage() {
       >
         <Para>What you&rsquo;ve written since you last sealed it won&rsquo;t be saved.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={leave}>
+          <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+          <Button variant="text" onClick={leave}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep writing
           </Button>
         </div>
       </Sheet>

@@ -27,7 +27,9 @@ function Step({
   last?: boolean;
 }) {
   return (
-    <li className={`flex min-h-[76px] items-center gap-4 ${last ? "" : "border-b border-line"}`}>
+    <li
+      className={`flex min-h-[76px] items-center gap-4 py-3 ${last ? "" : "border-b border-line"}`}
+    >
       <span className="tabular w-[22px] text-support font-semibold text-stone">{n}</span>
       <span className="flex grow flex-col gap-0.5">
         <span className="text-bodylg font-semibold">{title}</span>

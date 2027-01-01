@@ -140,7 +140,7 @@ export default function ProfilePage() {
                         type="button"
                         onClick={() => photoInput.current?.click()}
                         disabled={uploadPhoto.isPending}
-                        className="press text-[14px] font-semibold text-plum"
+                        className="press flex min-h-11 items-center pr-3 text-[14px] font-semibold text-plum"
                       >
                         {profile.photo_url ? "Change photo" : "Add a photo"}
                       </button>
@@ -153,7 +153,7 @@ export default function ProfilePage() {
                             })
                           }
                           disabled={removePhoto.isPending}
-                          className="press text-[14px] font-semibold text-stone"
+                          className="press flex min-h-11 items-center pr-3 text-[14px] font-semibold text-stone"
                         >
                           Remove
                         </button>
@@ -163,6 +163,8 @@ export default function ProfilePage() {
                   <input
                     ref={photoInput}
                     type="file"
+                    aria-label="Choose a photo of you"
+                    tabIndex={-1}
                     accept="image/*"
                     className="sr-only"
                     onChange={(e) => {

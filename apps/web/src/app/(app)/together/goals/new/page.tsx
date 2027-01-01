@@ -54,107 +54,109 @@ export default function NewGoalPage() {
         onDone={() => void handleSubmit(onSubmit)()}
         busy={create.isPending}
       />
-      <form
-        method="post"
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex grow flex-col px-6 pt-5"
-        noValidate
-      >
-        <BareTextarea
-          label="What would you like to build together?"
-          rows={2}
-          placeholder="Save &#8358;500,000 together"
-          autoFocus
-          className="min-h-[72px] text-title leading-[1.25]"
-          aria-invalid={!!errors.title}
-          {...register("title")}
-        />
-        {errors.title ? (
-          <div role="alert" className="mt-1 text-support text-red">
-            {errors.title.message}
-          </div>
-        ) : null}
-        <div className="mt-4">
+      <main className="flex grow flex-col">
+        <form
+          method="post"
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex grow flex-col px-6 pt-5"
+          noValidate
+        >
           <BareTextarea
-            label="Why it matters"
+            label="What would you like to build together?"
             rows={2}
-            placeholder="So December feels generous instead of tight."
-            className="min-h-[56px] text-bodylg"
-            {...register("why")}
+            placeholder="Such as: save &#8358;500,000 together"
+            autoFocus
+            className="min-h-[72px] text-title leading-[1.25]"
+            aria-invalid={!!errors.title}
+            {...register("title")}
           />
-        </div>
-        <div className="pebble mt-6 flex flex-col px-[22px] py-1 [&>*:last-child]:border-b-0">
-          <Controller
-            name="target"
-            control={control}
-            render={({ field }) => (
-              <PickRow
-                icon="target"
-                label="Target"
-                value={field.value ? String(field.value) : ""}
-                type="text"
-                onChange={(v) => field.onChange(Number(v.replace(/[^\d]/g, "")) || 0)}
-                placeholder={unit === "naira" ? "₦500,000" : "A number"}
-                display={field.value && unit === "naira" ? naira(field.value) : undefined}
-              />
-            )}
-          />
-          {errors.target ? (
-            <div role="alert" className="py-1 text-support text-red">
-              {errors.target.message}
+          {errors.title ? (
+            <div role="alert" className="mt-1 text-support text-red">
+              {errors.title.message}
             </div>
           ) : null}
-          <Controller
-            name="unit"
-            control={control}
-            render={({ field }) => (
-              <div className="flex h-[54px] items-center gap-3.5 border-b border-line text-[16px] font-medium">
-                <span className="w-[22px]" />
-                <span className="grow">Unit</span>
-                <Segmented
-                  label="Unit"
-                  options={[
-                    { value: "naira", label: "Naira" },
-                    { value: "count", label: "Steps" },
-                  ]}
+          <div className="mt-4">
+            <BareTextarea
+              label="Why it matters"
+              rows={2}
+              placeholder="Such as: so December feels generous"
+              className="min-h-[56px] text-bodylg"
+              {...register("why")}
+            />
+          </div>
+          <div className="pebble mt-6 flex flex-col px-[22px] py-1 [&>*:last-child]:border-b-0">
+            <Controller
+              name="target"
+              control={control}
+              render={({ field }) => (
+                <PickRow
+                  icon="target"
+                  label="Target"
+                  value={field.value ? String(field.value) : ""}
+                  type="text"
+                  onChange={(v) => field.onChange(Number(v.replace(/[^\d]/g, "")) || 0)}
+                  placeholder={unit === "naira" ? "₦500,000" : "A number"}
+                  display={field.value && unit === "naira" ? naira(field.value) : undefined}
+                />
+              )}
+            />
+            {errors.target ? (
+              <div role="alert" className="py-1 text-support text-red">
+                {errors.target.message}
+              </div>
+            ) : null}
+            <Controller
+              name="unit"
+              control={control}
+              render={({ field }) => (
+                <div className="flex h-[54px] items-center gap-3.5 border-b border-line text-[16px] font-medium">
+                  <span className="w-[22px]" />
+                  <span className="grow">Unit</span>
+                  <Segmented
+                    label="Unit"
+                    options={[
+                      { value: "naira", label: "Naira" },
+                      { value: "count", label: "Steps" },
+                    ]}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                </div>
+              )}
+            />
+            <Controller
+              name="start_date"
+              control={control}
+              render={({ field }) => (
+                <PickRow
+                  icon="calendar"
+                  label="Starts"
                   value={field.value}
+                  type="date"
                   onChange={field.onChange}
                 />
-              </div>
-            )}
-          />
-          <Controller
-            name="start_date"
-            control={control}
-            render={({ field }) => (
-              <PickRow
-                icon="calendar"
-                label="Starts"
-                value={field.value}
-                type="date"
-                onChange={field.onChange}
-              />
-            )}
-          />
-          <Controller
-            name="end_date"
-            control={control}
-            render={({ field }) => (
-              <PickRow
-                icon="calendar"
-                label="Ends"
-                value={field.value}
-                type="date"
-                onChange={field.onChange}
-                last
-              />
-            )}
-          />
-        </div>
-        <button type="submit" className="sr-only">
-          Save
-        </button>
-      </form>
+              )}
+            />
+            <Controller
+              name="end_date"
+              control={control}
+              render={({ field }) => (
+                <PickRow
+                  icon="calendar"
+                  label="Ends"
+                  value={field.value}
+                  type="date"
+                  onChange={field.onChange}
+                  last
+                />
+              )}
+            />
+          </div>
+          <button type="submit" className="sr-only">
+            Save
+          </button>
+        </form>
+      </main>
 
       <Sheet
         open={leaving}
@@ -164,11 +166,9 @@ export default function NewGoalPage() {
       >
         <Para>What you have written here won&rsquo;t be kept.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={leave}>
+          <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+          <Button variant="text" onClick={leave}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep writing
           </Button>
         </div>
       </Sheet>

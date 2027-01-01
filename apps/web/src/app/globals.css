@@ -1121,7 +1121,15 @@ select:focus-visible,
 }
 /* A bare field, writing straight on the page, gets a line under it: an outline
    would sit tight against the words. */
-:is(input, textarea):not([data-field], [data-field-box] *, [type="file"]):focus-visible {
+:is(input, textarea):not(
+    [data-field],
+    [data-field-box] *,
+    [type="file"],
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"]
+  ):focus-visible {
   outline: none;
   border-radius: 0;
   box-shadow: 0 2px 0 0 var(--color-plum);

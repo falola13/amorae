@@ -35,11 +35,11 @@ export default function BirthdayPlanPage() {
       <TopBar backHref={routes.birthday()} back="Birthday" />
       <Main className="pb-16">
         {surprises.isPending || !couple.data ? (
-          <div className="pt-[min(46vw,236px)] md:pt-12">
+          <div className="pt-[min(62vw,300px)] md:pt-12">
             <Skeleton lines={4} />
           </div>
         ) : surprises.isError ? (
-          <div className="pt-[min(46vw,236px)] md:pt-12">
+          <div className="pt-[min(62vw,300px)] md:pt-12">
             <LoadProblem
               icon="alert"
               tone="error"
@@ -54,7 +54,7 @@ export default function BirthdayPlanPage() {
             <PlanWeek plan={plan} timezone={timezone} todayIso={todayIso} />
           </>
         ) : (
-          <section className="pt-[min(46vw,236px)] md:max-w-[440px] md:pt-12">
+          <section className="pt-[min(62vw,300px)] md:max-w-[440px] md:pt-12">
             <h1 className="m-0 font-text text-display">A birthday week</h1>
             <Para size="lg" className="mt-3">
               {!couple.data.partner

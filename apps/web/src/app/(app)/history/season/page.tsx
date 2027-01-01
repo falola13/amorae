@@ -24,7 +24,8 @@ export default function SeasonPage() {
 
 /** Our Season: one year's theme. ?y= is which year. */
 function Season() {
-  const y = Number(useSearchParams().get("y"));
+  const asked = useSearchParams().get("y");
+  const y = asked === null ? today().getFullYear() : Number(asked);
   const year = Number.isInteger(y) && y >= 2000 && y <= 9999 ? y : null;
   const theme = useTheme(year);
   const couple = useCouple();

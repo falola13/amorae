@@ -58,7 +58,7 @@ export function MilestoneComposer({ open, onClose }: { open: boolean; onClose: (
         <BareInput
           label="What is it"
           autoFocus
-          placeholder="Our engagement"
+          placeholder="Such as our engagement"
           className="h-11 text-[22px] font-semibold tracking-[-0.02em]"
           error={errors.title?.message}
           {...register("title")}
@@ -81,7 +81,7 @@ export function MilestoneComposer({ open, onClose }: { open: boolean; onClose: (
         />
         <BareInput
           label="A note, optional"
-          placeholder="Three years together"
+          placeholder="Anything to remember about it"
           className="h-10 text-body"
           error={errors.sub?.message}
           {...register("sub")}

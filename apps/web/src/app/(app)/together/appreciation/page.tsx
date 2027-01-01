@@ -73,35 +73,38 @@ export default function Appreciation() {
   return (
     <>
       <ComposeBar
+        heading={false}
         onCancel={() => (isDirty ? setLeaving(true) : goBack())}
         label={`To ${partner}`}
         done="Send"
         onDone={() => void handleSubmit(onSubmit)()}
         busy={send.isPending}
       />
-      <form
-        method="post"
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-2.5 px-6 pt-6"
-        noValidate
-      >
-        <Title>Something I appreciate about you&hellip;</Title>
-        <BareTextarea
-          id="ap"
-          label="Something I appreciate about you"
-          hideLabel
-          rows={4}
-          autoFocus
-          placeholder="One true sentence is plenty."
-          className="min-h-[110px] text-[19px] leading-[1.6]"
-          error={errors.text?.message}
-          {...register("text")}
-        />
-        <PartnerNotice />
-        <button type="submit" className="sr-only">
-          Send
-        </button>
-      </form>
+      <main className="flex grow flex-col">
+        <form
+          method="post"
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex flex-col gap-2.5 px-6 pt-6"
+          noValidate
+        >
+          <Title>Something I appreciate about you&hellip;</Title>
+          <BareTextarea
+            id="ap"
+            label="Something I appreciate about you"
+            hideLabel
+            rows={4}
+            autoFocus
+            placeholder="One true sentence is plenty."
+            className="min-h-[110px] text-[19px] leading-[1.6]"
+            error={errors.text?.message}
+            {...register("text")}
+          />
+          <PartnerNotice />
+          <button type="submit" className="sr-only">
+            Send
+          </button>
+        </form>
+      </main>
       <Sheet
         open={leaving}
         onClose={() => setLeaving(false)}
@@ -110,11 +113,9 @@ export default function Appreciation() {
       >
         <Para>What you have written here won&rsquo;t be kept.</Para>
         <div className="flex flex-col gap-1">
-          <Button variant="secondary" onClick={goBack}>
+          <Button onClick={() => setLeaving(false)}>Keep writing</Button>
+          <Button variant="text" onClick={goBack}>
             Leave
-          </Button>
-          <Button variant="text" onClick={() => setLeaving(false)}>
-            Keep writing
           </Button>
         </div>
       </Sheet>

@@ -62,7 +62,7 @@ export function DateRow({
     </>
   );
   const cls = cx(
-    "press flex min-h-[76px] items-center gap-4 no-underline",
+    "press flex min-h-[76px] items-center gap-4 py-2.5 no-underline",
     !last && "border-b border-line",
   );
   return href ? (

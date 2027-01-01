@@ -11,6 +11,7 @@ import { LetterPaper } from "@/features/anniversary/sections";
 import { useCouple } from "@/features/couple/hooks";
 import type { BirthdayDay, SurprisesReceived } from "@/lib/api/types";
 import { weekdayDate } from "@/lib/dates";
+import { leavePage } from "@/lib/pwa/back-guard";
 import { routes } from "@/lib/routes";
 import {
   ageWords,
@@ -132,8 +133,8 @@ export function BirthdayOpening({
     setStage("film");
   };
   const openDay = () => {
+    if (!stay) leavePage(() => router.push(routes.birthday()));
     onClose();
-    if (!stay) router.push(routes.birthday());
   };
 
   const afterFilm = () => setStage((s) => (s !== "film" ? s : photos.length ? "name" : "words"));

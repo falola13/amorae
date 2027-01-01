@@ -55,7 +55,8 @@ it up in the logs by `request_id`.
 | `POST /v1/auth/login` | 10 attempts per email per 15 minutes, counted whether or not the account exists |
 | `POST /v1/auth/password/forgot` | 10 requests per email per 15 minutes |
 | Password and account changes that ask for the current password | 10 attempts per account per 15 minutes, shared between email change, password change and deletion |
-| All `/v1/couples/*` endpoints | 60 requests per client IP per minute |
+| Changes under `/v1/couples/*` | 60 requests per client IP per minute |
+| Reads under `/v1/couples/*` | 600 requests per client IP per minute |
 | `POST /v1/couples/join` | 10 attempts per account per 15 minutes |
 
 Clients should wait `Retry-After` seconds before trying again. The message is

@@ -2,7 +2,11 @@ import { z } from "zod";
 
 // Shared by React Hook Form (client validation) and Server Actions (re-parsed
 // there, so a tampered form still meets the same rules).
-export const emailSchema = z.string().trim().email("Add the part after the @, like .com");
+export const emailSchema = z
+  .string()
+  .trim()
+  .min(1, "Add your email.")
+  .email("That doesn’t look like an email. Check for a typo.");
 // Matches the Go API's rule (auth.passwordProblem): min counted with
 // Array.from (code points, so an emoji is 1, not .min()'s UTF-16 units); max
 // in bytes, since bcrypt silently truncates past 72.
@@ -167,20 +171,23 @@ export const journalSchema = z.object({
   text: z.string().trim().min(1, "Write a line first.").max(2000),
 });
 export const appreciationSchema = z.object({
-  text: z.string().trim().min(1, "One true sentence is plenty.").max(500),
+  text: z.string().trim().min(1, "Write a line first.").max(500),
 });
 export const memorySchema = z.object({
-  title: z.string().trim().min(1, "What happened?").max(80),
+  title: z.string().trim().min(1, "Say what happened first.").max(80),
   location: z.string().trim().max(80).optional(),
   note: z.string().trim().max(500).optional(),
 });
 export const milestoneSchema = z.object({
-  title: z.string().trim().min(1, "What is it?").max(80),
+  title: z.string().trim().min(1, "Give this date a name.").max(80),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date."),
   sub: z.string().trim().max(80).optional(),
 });
 export const progressSchema = z.object({
-  amount: z.number().positive("Add an amount above zero."),
+  amount: z
+    .number()
+    .positive("Add an amount above zero.")
+    .max(1_000_000_000, "That’s too big. Check the number."),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

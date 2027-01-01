@@ -104,7 +104,7 @@ export function letterCard(
     return {
       icon: "pencil",
       title: `Write ${partner} a letter for ${s.year}`,
-      sub: "They can read it as soon as you keep it.",
+      sub: "They can read it as soon as you give it.",
       write: true,
     };
   return {

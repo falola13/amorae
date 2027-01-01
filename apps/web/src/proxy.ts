@@ -39,7 +39,9 @@ export function proxy(request: NextRequest) {
 
   // Home goes to the welcome screen; deep links go to login and come back.
   if (pathname === "/") return NextResponse.redirect(new URL("/welcome", request.url));
-  const loginUrl = new URL("/login", request.url);
+  // An invitation is nearly always somebody new; signing in is one tap from there.
+  const door = pathname === "/join" ? "/register" : "/login";
+  const loginUrl = new URL(door, request.url);
   loginUrl.searchParams.set("next", pathname + search);
   return NextResponse.redirect(loginUrl);
 }

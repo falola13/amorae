@@ -146,6 +146,19 @@ func (r *PostgresRepository) Join(ctx context.Context, userID uuid.UUID, code st
 			return translateMemberWriteErr(err)
 		}
 
+		// "Ada & partner" was only a stand-in until there was a name to put
+		// there. A name they chose themselves is left alone.
+		_, err = r.db.Q(ctx).Exec(ctx, `
+			UPDATE couples c
+			SET name = left(maker.display_name || ' & ' || joiner.display_name, 80), updated_at = $3
+			FROM users maker, users joiner
+			WHERE c.id = $1 AND maker.id = c.created_by AND joiner.id = $2
+			  AND c.name = maker.display_name || $4
+		`, coupleID, userID, at, standInSuffix)
+		if err != nil {
+			return fmt.Errorf("naming couple: %w", err)
+		}
+
 		_, err = r.db.Q(ctx).Exec(ctx, `
 			UPDATE couple_invitations
 			SET status = 'accepted', accepted_at = $2

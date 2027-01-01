@@ -19,7 +19,7 @@ export function LegalDocument({
     <>
       <SafeTop />
       <BackButton />
-      <article className="flex flex-col gap-6 px-6 pb-16 pt-3">
+      <main className="flex flex-col gap-6 px-6 pb-16 pt-3">
         <header className="flex flex-col gap-2">
           <Micro>Last updated {legal.updated}</Micro>
           <Title>{title}</Title>
@@ -47,7 +47,7 @@ export function LegalDocument({
             <>Contact details will be added here before launch.</>
           )}
         </LegalSection>
-      </article>
+      </main>
     </>
   );
 }

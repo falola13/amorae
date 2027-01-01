@@ -397,6 +397,9 @@ function History() {
   const [month, setMonth] = useState<string | undefined>();
   const [jumping, setJumping] = useState(false);
   const timeline = useTimeline(filter, month);
+  // A brand new story has nothing to jump to or sift.
+  const blank =
+    filter === "all" && !month && timeline.data?.pages.every((p) => p.items.length === 0);
   const couple = useCouple();
   const me = useMe();
   // A failed or absent anniversary just means no letters line.
@@ -450,19 +453,21 @@ function History() {
         ) : null}
         <div className="mt-1 flex items-center justify-between gap-3">
           <Para size="support">Everything you’ve done together, newest first.</Para>
-          <button
-            type="button"
-            onClick={() => setJumping(true)}
-            className="press flex h-11 shrink-0 items-center pl-2 text-support font-semibold text-plum"
-          >
-            Jump to
-          </button>
+          {blank ? null : (
+            <button
+              type="button"
+              onClick={() => setJumping(true)}
+              className="press flex h-11 shrink-0 items-center pl-2 text-support font-semibold text-plum"
+            >
+              Jump to
+            </button>
+          )}
         </div>
         {filter === "all" && !month ? <YearShelf /> : null}
         {filter === "all" && !month ? <ThemeShelf /> : null}
         {filter === "all" && !month ? <NewYearShelf /> : null}
         {/* The row fades out at the edge, so a part-shown tab reads as "scroll for more". */}
-        <div ref={tabs} className="mt-2">
+        <div ref={tabs} className="mt-2" hidden={blank}>
           <Tabs
             label="Filter"
             options={FILTERS}

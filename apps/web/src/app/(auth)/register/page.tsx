@@ -20,7 +20,11 @@ export default async function RegisterPage({
       <TopBar back="Back" backHref={routes.welcome} />
       <div className="flex flex-col gap-2 px-6 pb-7 pt-3">
         <Title>Create your account</Title>
-        <Para>Your partner will make their own, then you&rsquo;ll link the two.</Para>
+        <Para>
+          {next.startsWith(routes.join())
+            ? "Your partner invited you. Make your own account and you’ll join them next."
+            : "Your partner will make their own, then you’ll link the two."}
+        </Para>
       </div>
       <RegisterForm next={next} />
     </>

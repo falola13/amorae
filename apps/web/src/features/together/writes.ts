@@ -1,3 +1,5 @@
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
+
 import type { EventInput, GoalInput } from "@/lib/api/schemas";
 import type {
   Challenge,
@@ -24,6 +26,10 @@ async function putPhoto(memoryID: string, photo: File): Promise<Memory> {
   await uploadPhoto(ticket, photo);
   return api.attachPhoto(memoryID);
 }
+
+/** Out of its list the moment it is deleted, so it isn't still there to tap. */
+const dropFrom = <T extends { id: string }>(qc: QueryClient, key: QueryKey, id: string) =>
+  qc.setQueryData<T[]>(key, (list) => list?.filter((x) => x.id !== id));
 
 // Every write the Together feature makes, declared once (see lib/query/mutations.ts).
 // Why a client key makes a create safe to queue. One sentence, used by every
@@ -84,6 +90,7 @@ export const togetherWrites = {
     mutationKey: ["events", "delete"],
     mutationFn: (id: string) => api.deleteEvent(id),
     invalidates: [keys.events],
+    optimistic: (qc, id) => dropFrom<Event>(qc, keys.events, id),
     idempotent: "deleting something already gone leaves the same nothing behind.",
   }),
   completeEvent: defineWrite({
@@ -291,6 +298,7 @@ export const togetherWrites = {
     mutationKey: ["journal", "delete"],
     mutationFn: (id: string) => api.deleteJournal(id),
     invalidates: [keys.journal, keys.timelineAll],
+    optimistic: (qc, id) => dropFrom<JournalEntry>(qc, keys.journal, id),
     idempotent: "deleting something already gone leaves the same nothing behind.",
   }),
   // A create with no key of its own: replayed after a dropped response it would
@@ -353,6 +361,7 @@ export const togetherWrites = {
     mutationKey: ["memories", "delete"],
     mutationFn: (id: string) => api.deleteMemory(id),
     invalidates: [keys.memories, keys.timelineAll],
+    optimistic: (qc, id) => dropFrom<Memory>(qc, keys.memories, id),
     idempotent: "deleting something already gone leaves the same nothing behind.",
   }),
   // The words and the day; the photo has its own writes above.
@@ -388,6 +397,7 @@ export const togetherWrites = {
     mutationKey: ["milestones", "delete"],
     mutationFn: (id: string) => api.deleteMilestone(id),
     invalidates: [keys.milestones],
+    optimistic: (qc, id) => dropFrom<Milestone>(qc, keys.milestones, id),
     idempotent: "deleting something already gone leaves the same nothing behind.",
   }),
   addMilestone: defineWrite({

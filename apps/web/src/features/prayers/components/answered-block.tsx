@@ -27,7 +27,7 @@ export function AnsweredBlock({ p }: { p: PrayerPoint }) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="press -ml-1 flex items-center gap-2 rounded-btn px-1 py-1.5 text-[15px] font-semibold text-plum"
+            className="press -ml-1 flex min-h-11 items-center gap-2 rounded-btn px-1 text-[15px] font-semibold text-plum"
           >
             <Icon name="check" size={18} />
             Mark as answered

@@ -7,12 +7,28 @@ import type {
   TodayRequests,
 } from "@/lib/api/types";
 
+/**
+ * The parts of a prayer that saving the week may change. Whether it was answered
+ * has its own writes, and the API turns away a point that carries it.
+ */
+export const asWritten = ({
+  id,
+  title,
+  text,
+  scripture,
+  verse,
+  position,
+  weekdays,
+}: PrayerPoint): PrayerPoint => ({ id, title, text, scripture, verse, position, weekdays });
+
 export const prayersApi = {
   current: () => http.get<PrayerWeek>("/prayers/current").then((r) => r.data),
   history: () => http.get<PrayerWeek[]>("/prayers/history").then((r) => r.data),
   week: (id: string) => http.get<PrayerWeek>(apiPath`/prayers/weeks/${id}`).then((r) => r.data),
   savePoints: (points: PrayerPoint[]) =>
-    http.put<PrayerWeek>("/prayers/current/points", { points }).then((r) => r.data),
+    http
+      .put<PrayerWeek>("/prayers/current/points", { points: points.map(asWritten) })
+      .then((r) => r.data),
   publish: () => http.post<PrayerWeek>("/prayers/current/publish").then((r) => r.data),
   complete: (pointId: string) =>
     http.post<PrayerWeek>(apiPath`/prayers/points/${pointId}/complete`).then((r) => r.data),

@@ -279,7 +279,7 @@ export function ThisWeek({
             sub={
               goal.goal.unit === "naira"
                 ? `${naira(goal.total)} so far`
-                : `${goal.total} of ${goal.goal.target} ${goal.goal.unit_label ?? ""}`
+                : `${goal.total.toLocaleString("en")} of ${goal.goal.target.toLocaleString("en")} ${goal.goal.unit_label ?? ""}`
             }
             href={routes.goal(goal.goal.id)}
             last

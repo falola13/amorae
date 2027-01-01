@@ -102,7 +102,8 @@ describe("labels", () => {
   });
   it("says now, with the end when there is one", () => {
     expect(nowLabel({ end_time: "21:00" })).toBe("Now · until 9:00 pm");
-    expect(nowLabel({})).toBe("Now");
+    expect(nowLabel({ start_time: "19:00" })).toBe("Now");
+    expect(nowLabel({})).toBe("All day");
   });
   it("reads reminders in plain words", () => {
     expect(eventReminderLabel("1 hour before")).toBe("1 hour before");

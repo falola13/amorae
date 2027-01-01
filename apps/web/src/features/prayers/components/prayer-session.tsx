@@ -219,12 +219,12 @@ function RequestPage({
       </div>
       <main className="flex grow animate-page flex-col justify-center gap-4 px-8 pb-4">
         <div className="text-micro uppercase text-stone">{partner} asked you to pray</div>
-        <p
+        <h1
           className="m-0 font-text text-[34px] font-[450] leading-[1.2] tracking-[-0.02em]"
           data-selectable
         >
           &ldquo;{text}&rdquo;
-        </p>
+        </h1>
       </main>
       <div className="flex shrink-0 flex-col gap-1.5 px-6 pb-safe">
         {prayed ? (
