@@ -50,6 +50,9 @@ export const routes = {
   /** A letter each for the new year, sealed until 1 January. */
   newYear: "/history/new-year",
   newYearLetter: "/history/new-year/letter",
+  /** Our Season: one year's theme, and the archive of them all. */
+  theme: (year: number) => `/history/season${q({ y: year })}`,
+  themes: "/history/season/archive",
   historyWeek: (id: string) => `/history/${seg(id)}`,
 
   // Together

@@ -7,7 +7,8 @@
 // identical for every visitor:
 //
 //   /_next/static/*        content-hashed JS/CSS/fonts  → cache first (immutable)
-//   /icons /splash /brand  brand assets, the manifest   → stale-while-revalidate
+//   /icons /splash /brand  brand assets, the manifest,  → stale-while-revalidate
+//   /themes                each year's artwork
 //   page navigations       personalised HTML            → network only; if the
 //                                                          network is down, show /offline
 //   everything else        POSTs (Server Actions), RSC  → not intercepted at all
@@ -17,7 +18,7 @@
 // only installs a new worker when these bytes change, and installing is what
 // refreshes the precached offline page and clears old caches.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const PRECACHE = `amorae-precache-${VERSION}`;
 const STATIC_CACHE = `amorae-static-${VERSION}`;
 const ASSET_CACHE = `amorae-assets-${VERSION}`;
@@ -27,7 +28,7 @@ const OFFLINE_URL = "/offline";
 // cache is trimmed to a ceiling instead of growing forever.
 const MAX_STATIC_ENTRIES = 200;
 
-const BRAND_ASSET = /^\/(icons|splash|brand)\//;
+const BRAND_ASSET = /^\/(icons|splash|brand|themes)\//;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(precacheOfflinePage());

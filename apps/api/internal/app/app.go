@@ -29,6 +29,7 @@ import (
 	"github.com/falola13/amorae/apps/api/internal/modules/notifications"
 	"github.com/falola13/amorae/apps/api/internal/modules/prayers"
 	"github.com/falola13/amorae/apps/api/internal/modules/questions"
+	"github.com/falola13/amorae/apps/api/internal/modules/themes"
 	"github.com/falola13/amorae/apps/api/internal/modules/timeline"
 	"github.com/falola13/amorae/apps/api/internal/modules/user"
 	"github.com/falola13/amorae/apps/api/internal/modules/yearbook"
@@ -244,6 +245,8 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 		yearPictures, yearbook.PickerModel(cfg.GroqAPIKey, cfg.GroqModel), now, log))
 	// A letter each for the new year, sealed until 1 January.
 	newYearHandler := newyear.NewHandler(newyear.NewService(newyear.NewPostgresRepository(db), togetherCouples, now, notificationsWorker))
+	// Our Season: the year's theme, and what the two of them write under it.
+	themesHandler := themes.NewHandler(themes.NewService(themes.NewPostgresRepository(db), togetherCouples, now))
 	questionsHandler := questions.NewHandler(questionsSvc)
 	timelineHandler := timeline.NewHandler(timelineSvc)
 
@@ -290,6 +293,7 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	birthdayHandler.RegisterRoutes(v1)
 	yearbookHandler.RegisterRoutes(v1)
 	newYearHandler.RegisterRoutes(v1)
+	themesHandler.RegisterRoutes(v1)
 	questionsHandler.RegisterRoutes(v1)
 	timelineHandler.RegisterRoutes(v1)
 

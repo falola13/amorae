@@ -47,6 +47,10 @@ export const keys = {
   /** Under the timelineAll prefix, so the existing invalidations cover it. */
   timelineMonths: (filter: string) => ["timeline", "months", filter] as const,
   newYear: ["new-year"] as const,
+  /** Every year's theme (Our Season), newest first. */
+  themes: ["themes"] as const,
+  /** One year's theme and what is written under it, under the themes prefix. */
+  theme: (year: number) => ["themes", year] as const,
   /** Which years have a book to open. */
   years: ["years"] as const,
   /** One year's book, under the years prefix. */

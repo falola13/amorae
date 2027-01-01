@@ -18,6 +18,7 @@ import { JustHadHomeCard } from "@/features/birthday/kept";
 import { NewYearHomeCard } from "@/features/newyear/cards";
 import { newYearNight } from "@/features/newyear/derive";
 import { NewYearNight } from "@/features/newyear/night";
+import { ThemeHomeCard } from "@/features/themes/cards";
 import { YearHomeCard } from "@/features/year/cards";
 import { NoteHomeCard } from "@/features/birthday/surprises";
 import { useCouple } from "@/features/couple/hooks";
@@ -359,6 +360,8 @@ export function HomeScreen() {
             onWrite={() => setWriteToken((n) => n + 1)}
           />
         )}
+        {/* The year's theme, all year: what this season is for. */}
+        {alone ? null : <ThemeHomeCard partner={partner.split(" ")[0]} todayIso={coupleToday} />}
         {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
         {alone ? null : <HomeIdea partner={partner} />}
 

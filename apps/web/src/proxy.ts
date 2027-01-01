@@ -25,6 +25,7 @@ const PUBLIC = [
   "/brand/",
   "/season/",
   "/occasion/",
+  "/themes/",
   "/manifest.webmanifest",
   "/sw.js",
   "/robots.txt",

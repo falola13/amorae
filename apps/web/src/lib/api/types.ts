@@ -929,3 +929,63 @@ export interface YearBook {
   journal: YearEntry[];
   photos: YearPhoto[];
 }
+
+/** A theme for one year (Our Season). The same for every couple. */
+export interface ThemeCore {
+  year: number;
+  title: string;
+  /** Whether it is the year the couple is in. */
+  active: boolean;
+  scripture: { reference: string; version: string; text: string };
+  artwork: {
+    /** The artwork whole, as supplied. */
+    url: string;
+    alt: string;
+    width: number;
+    height: number;
+    /** A detail of it without words, for the small card. Absent: show the whole. */
+    card_url?: string;
+  };
+}
+
+/** GET /v1/themes: every year so far, newest first. */
+export interface ThemeSummary extends ThemeCore {
+  /** The last thing the partner shared, for the active year only. */
+  latest: { kind: ThemeEntry["kind"]; date: string } | null;
+}
+
+export interface ThemeLine {
+  id: string;
+  kind: "declaration" | "prayer";
+  title?: string;
+  text: string;
+  reference?: string;
+  /** Written by one of the two, so either may change it. The theme's own are fixed. */
+  ours: boolean;
+}
+
+export interface ThemeEntry {
+  id: string;
+  author_id: string;
+  kind: "reflection" | "answered" | "testimony";
+  /** Only ever true on the reader's own: the server sends nobody else's. */
+  private: boolean;
+  /** The prayer point this answers, when it answers one. */
+  line_id: string | null;
+  text: string;
+  /** The couple's own day it was written, YYYY-MM-DD. */
+  date: string;
+}
+
+export interface ThemeEntryInput {
+  kind: ThemeEntry["kind"];
+  text: string;
+  private: boolean;
+  line_id: string | null;
+}
+
+/** GET /v1/themes/:year: one year, as the reader sees it. */
+export interface Theme extends ThemeCore {
+  lines: ThemeLine[];
+  entries: ThemeEntry[];
+}

@@ -11,6 +11,7 @@ import { newYearWrites } from "@/features/newyear/writes";
 import { prayerWrites } from "@/features/prayers/writes";
 import { questionWrites } from "@/features/questions/writes";
 import { settingsWrites } from "@/features/settings/writes";
+import { themeWrites } from "@/features/themes/writes";
 import { togetherWrites } from "@/features/together/writes";
 import { useKeyboardInset } from "@/lib/hooks/use-keyboard-inset";
 import { useInstallPrompt } from "@/lib/pwa/install";
@@ -27,6 +28,7 @@ const resumableWrites: AnyWriteDef[] = [
   ...Object.values(birthdayWrites),
   ...Object.values(questionWrites),
   ...Object.values(newYearWrites),
+  ...Object.values(themeWrites),
 ];
 
 // One QueryClient per browser tab. Client-only state (prayer-mode session,
