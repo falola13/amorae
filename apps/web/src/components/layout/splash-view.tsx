@@ -59,7 +59,7 @@ export function SplashView({ label = "Opening your space" }: { label?: string })
       >
         <div className="h-0.5 w-10 animate-breathe rounded-full bg-plum" />
         <div className="text-support text-stone">
-          {slow ? "Still opening. This is taking longer than usual." : label}
+          {slow ? "Waking things up. This can take a minute." : label}
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { User } from "@/lib/api/types";
 import { MAX_PHOTO_BYTES, uploadPhoto } from "@/lib/api/upload";
+import { untilAwake } from "@/lib/query/client";
 import { keys } from "@/lib/query/keys";
 import { coupleApi } from "./api";
 
@@ -49,7 +50,9 @@ export function useRemoveMyPhoto() {
 }
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: coupleApi.me });
-export const useCouple = () => useQuery({ queryKey: keys.couple, queryFn: coupleApi.couple });
+/** The app shell opens on this one, so it waits for a sleeping server to wake. */
+export const useCouple = () =>
+  useQuery({ queryKey: keys.couple, queryFn: coupleApi.couple, ...untilAwake });
 export const useEndedCouples = () =>
   useQuery({ queryKey: keys.endedCouples, queryFn: coupleApi.endedCouples });
 

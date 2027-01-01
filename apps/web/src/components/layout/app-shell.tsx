@@ -62,7 +62,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (couple.isError && unpaired(couple.error)) router.replace(routes.couple());
   }, [outlivesCouple, couple.data, couple.error, couple.isError, router]);
 
-  if (couple.isPending && !outlivesCouple) return <SplashView />;
+  // Offline with nothing saved: it opens by itself when the connection returns.
+  const offline = couple.isPending && couple.fetchStatus === "paused";
+  if (couple.isPending && !offline && !outlivesCouple) return <SplashView />;
   // An ended space doesn't need a live couple to render.
   if (outlivesCouple && !couple.data)
     return (
@@ -73,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   // Full-screen error only when there's nothing to show; once loaded, a failed
   // background refetch keeps the app usable and each screen shows its own errors.
-  if (!couple.data && couple.isError && !unpaired(couple.error)) {
+  if (!couple.data && (offline || (couple.isError && !unpaired(couple.error)))) {
     const network =
       isApiError(couple.error) &&
       (couple.error.status === 0 || couple.error.code === "network_error");
@@ -81,8 +83,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Screen>
         <Main>
           <ErrorState
-            title={network ? "We couldn’t reach the server" : "We couldn’t load your space"}
-            text="Nothing of yours is lost. Try again in a moment."
+            title={
+              offline
+                ? "You’re offline"
+                : network
+                  ? "We couldn’t reach the server"
+                  : "We couldn’t load your space"
+            }
+            text={
+              offline
+                ? "Your space opens by itself when you’re back online."
+                : "Nothing of yours is lost. Try again in a moment."
+            }
             onRetry={() => {
               void couple.refetch();
             }}

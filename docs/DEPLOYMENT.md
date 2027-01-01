@@ -208,6 +208,13 @@ request, so nothing here has to stay awake.
   outside and is why the grace windows exist.
 - **`{"status":"already running"}`** in the cron's log is not an error. A pass
   overran its five minutes and the next one declined to pile on.
+- **`{"status":"still running"}`** is not one either. The pass took more than
+  twenty seconds, so the server answered first and is finishing it.
+- **cron-job.org switches a job off after 25 failures in a row**, two hours and
+  a bit at this pace, and a run not answered in 30 seconds counts as one. Turn
+  on its email for that, and re-enable the job there once the API answers.
+  Until then nothing keeps the API awake, so the next person to open the app
+  waits about a minute for it; the opening screen says so and keeps trying.
 - **Watch the cron's own log** for a week. It is the only thing that will tell
   you the worker has stopped, and silence from a notification system looks
   exactly like having nothing to say.

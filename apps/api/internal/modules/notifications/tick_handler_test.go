@@ -116,3 +116,38 @@ func TestTick_DoesNotOverlapItself(t *testing.T) {
 }
 
 var _ push.Sender = (*fakeSender)(nil)
+
+// The scheduler hangs up at 30 seconds and switches a job off that keeps
+// failing, so a slow pass is answered for before it ends, and still ends.
+func TestTick_AnswersBeforeASlowPassEnds(t *testing.T) {
+	repo := &slowRepo{fakeRepo: newFakeRepo(), entered: make(chan struct{}), release: make(chan struct{})}
+	h := tickFor(t, repo)
+	h.answerWithin = 10 * time.Millisecond
+
+	w := post(h, "Bearer "+testSecret)
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "still running") {
+		t.Fatalf("got %d %s, want 200 still running", w.Code, w.Body)
+	}
+
+	close(repo.release)
+	deadline := time.Now().Add(2 * time.Second)
+	for h.worker.NextDue().IsZero() {
+		if time.Now().After(deadline) {
+			t.Fatal("the pass never finished after the answer was sent")
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
+type panickingRepo struct{ *fakeRepo }
+
+func (panickingRepo) CurrentWeekCandidates(context.Context, time.Time) ([]Candidate, error) {
+	panic("boom")
+}
+
+func TestTick_APanicIsAFailureNotACrash(t *testing.T) {
+	w := post(tickFor(t, panickingRepo{newFakeRepo()}), "Bearer "+testSecret)
+	if w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "boom") {
+		t.Fatalf("got %d %s, want a plain 500", w.Code, w.Body)
+	}
+}

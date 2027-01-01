@@ -23,6 +23,24 @@ export function readableMessage(error: unknown): string {
   return fields.length > 0 ? fields.join(" ") : error.message;
 }
 
+/** Worth asking again: the server failed, or never answered (status 0: a timeout
+ *  or a dropped connection). A 4xx is an answer, and won't change. */
+const mayPass = (error: unknown) => !isApiError(error) || error.status === 0 || error.status >= 500;
+
+/** Every query: two more tries. */
+export const retryHiccup = (count: number, error: unknown) => mayPass(error) && count < 2;
+
+/**
+ * For the request the whole app waits on. Free hosting puts the server to sleep
+ * when nobody is about, and it takes about a minute to wake, longer than one
+ * request may wait: so keep asking for around a minute and a half before
+ * calling it a failure.
+ */
+export const untilAwake = {
+  retry: (count: number, error: unknown) => mayPass(error) && count < 7,
+  retryDelay: (attempt: number) => Math.min(1000 * 2 ** attempt, 8000),
+};
+
 /**
  * Two policies, once, instead of per page:
  * - Failed mutations toast the API's message, unless `meta.handlesError` or a 401 (app shell handles that).
@@ -44,8 +62,7 @@ export function createQueryClient(): QueryClient {
         staleTime: 30_000,
         refetchOnWindowFocus: true,
         networkMode: "offlineFirst",
-        // Retry server hiccups, never a 4xx: asking again won't change the answer.
-        retry: (count, error) => !(isApiError(error) && error.status < 500) && count < 2,
+        retry: retryHiccup,
       },
     },
   });
