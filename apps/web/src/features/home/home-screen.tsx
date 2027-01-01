@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
-import { Alert, LinkButton, Micro, Para, Row, Section, cx, Skeleton } from "@/components/ui/kit";
+import { Alert, LinkButton, Micro, Para, Section, cx, Skeleton } from "@/components/ui/kit";
 import { isAbsence } from "@/lib/api/envelope";
 import { whenLabel, yearsWord } from "@/features/anniversary/derive";
 import { useAnniversary } from "@/features/anniversary/hooks";
@@ -33,48 +33,29 @@ import { HomeAdd } from "./add-sheet";
 import { AnniversaryHome } from "./anniversary-home";
 import { BirthdayHome } from "./birthday-home";
 import { HomeChallengeCard } from "./challenge-card";
-import { goalNothingYet } from "@/features/together/goals";
 import { homeChallengeRows } from "@/features/together/challenges";
 import { OnThisDay } from "./on-this-day";
 import { TodaysPrayer } from "./todays-prayer";
 import { QuestionCard } from "./question-card";
 import { HomeIdea } from "./home-idea";
 import { TodayCard } from "./today-card";
+import { ComingUp } from "./coming-up";
 import { Nudge } from "./nudge";
 import { eventPhase, nowLabel } from "@/features/together/events";
 import { useActiveChallenges, useEvents, useGoals, useMilestones } from "@/features/together/hooks";
-import {
-  celebrationCopy,
-  daysAwayLabel,
-  todaysMilestones,
-  upcomingMilestones,
-} from "@/features/together/milestones";
-import type {
-  AnsweredPrayer,
-  Anniversary,
-  BirthdayDay,
-  Milestone,
-  PrayerWeek,
-} from "@/lib/api/types";
+import { celebrationCopy, todaysMilestones } from "@/features/together/milestones";
+import type { AnsweredPrayer, Anniversary, Milestone, PrayerWeek } from "@/lib/api/types";
 import {
   activeGoal,
   answeredToday,
+  comingUp,
   isAlone,
   nextUpcomingEvent,
   reminderLabel,
   todayEvent,
   upcomingEvents,
 } from "./derive";
-import {
-  greeting,
-  iso,
-  naira,
-  partOfDay,
-  range,
-  relativeDay,
-  time12,
-  weekdayDate,
-} from "@/lib/dates";
+import { greeting, iso, partOfDay, range, time12, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { today } from "@/lib/today";
 
@@ -227,45 +208,38 @@ export function HomeScreen() {
       <HomeChallengeCard partner={partner} embedded />
     );
 
-  const comingUp =
-    eventsBroke || goalsBroke || nextEvent || goal ? (
-      <Section label="Coming up" className="mt-8">
-        {eventsBroke ? (
-          <Row
-            icon="alert"
-            title="Plans didn’t load"
-            sub="Open events to try again"
-            href={routes.events}
-          />
-        ) : nextEvent ? (
-          <Row
-            title={<span className="font-text text-bodylg font-normal">{nextEvent.title}</span>}
-            sub={`${relativeDay(nextEvent.date, todayIso)}${nextEvent.start_time ? `, ${time12(nextEvent.start_time)}` : ""}`}
-            href={routes.event(nextEvent.id)}
-          />
-        ) : null}
-        {goalsBroke ? (
-          <Row
-            icon="alert"
-            title="Goals didn’t load"
-            sub="Open goals to try again"
-            href={routes.goals}
-          />
-        ) : goal ? (
-          <Row
-            title={<span className="font-text text-bodylg font-normal">{goal.goal.title}</span>}
-            sub={
-              goal.total === 0
-                ? goalNothingYet(goal.goal)
-                : goal.goal.unit === "naira"
-                  ? `${naira(goal.total)} so far`
-                  : `${goal.total} of ${goal.goal.target} ${goal.goal.unit_label ?? ""}`
-            }
-            href={routes.goal(goal.goal.id)}
-          />
-        ) : null}
-      </Section>
-    ) : null;
+  const ownCountdown = (m: Milestone) =>
+    // My own countdown is the top of the screen in my week.
+    Boolean(myWeek) && m.source === "birthday" && m.about === me.id;
+  const allDates = (milestones.data ?? []).filter((m) => !ownCountdown(m));
+  const shelf = (
+    <ComingUp
+      items={comingUp({
+        upcoming,
+        // Dates that already have a card of their own on this screen.
+        milestones: allDates.filter(
+          (m) =>
+            !(
+              !alone &&
+              anniversary.data &&
+              m.source === "anniversary" &&
+              aheadShown(anniversary.data)
+            ) &&
+            !(
+              writerBirthday &&
+              m.source === "birthday" &&
+              m.about === writerBirthday.person_id &&
+              letterCard(writerBirthday)
+            ),
+        ),
+        goals: goals.data ?? [],
+        todayIso,
+        meId: me.id,
+      })}
+      eventsBroke={eventsBroke}
+      goalsBroke={goalsBroke}
+    />
+  );
 
   return (
     <>
@@ -360,6 +334,7 @@ export function HomeScreen() {
             onWrite={() => setWriteToken((n) => n + 1)}
           />
         )}
+        {alone ? null : shelf}
         {/* The year's theme, all year: what this season is for. */}
         {alone ? null : <ThemeHomeCard partner={partner.split(" ")[0]} todayIso={coupleToday} />}
         {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
@@ -393,15 +368,11 @@ export function HomeScreen() {
         ) : null}
 
         <Celebrations
-          // My own countdown is the top of the screen in my week.
-          milestones={(milestones.data ?? []).filter(
-            (m) => !(myWeek && m.source === "birthday" && m.about === me.id),
-          )}
+          milestones={allDates}
           meId={me.id}
           partner={partner}
           todayIso={todayIso}
           anniversary={anniversary.data}
-          writerBirthday={writerBirthday}
         />
         {anniversary.data && !alone ? (
           <AnniversaryAhead a={anniversary.data} partner={partner} />
@@ -430,7 +401,7 @@ export function HomeScreen() {
                 Invite them
               </LinkButton>
             </div>
-            {comingUp}
+            {shelf}
           </>
         ) : (
           <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
@@ -451,10 +422,7 @@ export function HomeScreen() {
               <QuestionCard partner={partner} writeToken={writeToken} />
               <OnThisDay todayIso={todayIso} />
             </div>
-            <div className="flex flex-col">
-              {alsoToday}
-              {comingUp}
-            </div>
+            <div className="flex flex-col">{alsoToday}</div>
           </div>
         )}
       </Main>
@@ -504,40 +472,22 @@ function AnsweredNow({
   );
 }
 
-/** What's today, and what's coming in the week ahead — a ruled block per date
- *  happening today (stacked if there's more than one), a countdown to the
- *  nearest one still to come, then a slim row for each after it. Nothing
- *  renders when there's nothing to say. */
+/** The dates that fall today, one card each. Nothing renders on a day without one. */
 function Celebrations({
   milestones,
   meId,
   partner,
   todayIso,
   anniversary,
-  writerBirthday,
 }: {
   milestones: Milestone[];
   meId: string;
   partner: string;
   todayIso: string;
   anniversary?: Anniversary;
-  writerBirthday?: BirthdayDay | null;
 }) {
   const todays = todaysMilestones(milestones, todayIso);
-  // The anniversary's own card (AnniversaryAhead) says it, with the letters;
-  // so does the partner's birthday's (BirthdayAhead) while a letter can be written.
-  const soon = upcomingMilestones(milestones, todayIso).filter(
-    (m) =>
-      !(anniversary && m.source === "anniversary" && aheadShown(anniversary)) &&
-      !(
-        writerBirthday &&
-        m.source === "birthday" &&
-        m.about === writerBirthday.person_id &&
-        letterCard(writerBirthday)
-      ),
-  );
-  if (todays.length === 0 && soon.length === 0) return null;
-  const [next, ...later] = soon;
+  if (todays.length === 0) return null;
   return (
     <div className="mt-6 flex flex-col gap-3">
       {todays.map((m) => {
@@ -578,35 +528,6 @@ function Celebrations({
           </div>
         );
       })}
-      {next ? (
-        // The nearest date as a countdown: the figure is the point, so it is
-        // the largest thing here, in ink (plum would be decoration).
-        <Link
-          href={routes.milestones}
-          className="press pebble grid grid-cols-[auto_1fr] items-center gap-x-4 px-[22px] py-[18px] text-ink no-underline"
-        >
-          <span className="lining font-text text-[64px] font-light leading-[0.9] tracking-[-0.03em]">
-            {next.days}
-          </span>
-          <span className="flex flex-col">
-            <strong className="text-[16px] font-semibold leading-[1.35]">
-              {next.days === 1 ? "day" : "days"} to {milestoneName(next, meId)}
-            </strong>
-            {next.sub ? <span className="text-support text-stone">{next.sub}</span> : null}
-          </span>
-        </Link>
-      ) : null}
-      {later.map((m) => (
-        <Link
-          key={m.id}
-          href={routes.milestones}
-          className="press -my-1 flex min-h-11 items-center py-1 text-ink no-underline"
-        >
-          <span className="text-support text-stone">
-            {milestoneName(m, meId)} · {daysAwayLabel(m.days)}
-          </span>
-        </Link>
-      ))}
     </div>
   );
 }
@@ -695,9 +616,4 @@ function WeekPrompt({
       )}
     </div>
   );
-}
-
-/** One's own birthday is "your birthday", not one's name in the third person. */
-function milestoneName(m: Pick<Milestone, "source" | "about" | "title">, meId?: string) {
-  return m.source === "birthday" && meId && m.about === meId ? "your birthday" : m.title;
 }

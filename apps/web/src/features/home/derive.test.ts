@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@/lib/api/errors";
-import type { AnsweredPrayer, Event, Memory } from "@/lib/api/types";
+import type { AnsweredPrayer, Event, Goal, Memory, Milestone } from "@/lib/api/types";
 import {
   answeredToday,
+  comingUp,
   isAlone,
   onThisDay,
   todayEvent,
@@ -128,5 +129,60 @@ describe("answeredToday", () => {
 
   it("is empty when nothing was answered", () => {
     expect(answeredToday([], "2026-11-15")).toEqual([]);
+  });
+});
+
+describe("comingUp", () => {
+  const on = (id: string, date: string, more: Partial<Event> = {}) =>
+    ({ id, title: id, date, reminders: [], checklist: [], done: false, ...more }) as Event;
+  const goal = (id: string, more: Partial<Goal> = {}) =>
+    ({ id, title: id, target: 200, unit: "count", progress: [], done: false, ...more }) as Goal;
+  const birthday = {
+    id: "b",
+    title: "Ada’s birthday",
+    date: "1996-01-10",
+    source: "birthday",
+    about: "ada",
+  } as Milestone;
+  const ask = (o: Partial<Parameters<typeof comingUp>[0]>) =>
+    comingUp({
+      upcoming: [],
+      milestones: [],
+      goals: [],
+      todayIso: "2027-01-01",
+      meId: "ben",
+      ...o,
+    });
+
+  it("puts plans and dates in one line, nearest first, and goals after them", () => {
+    const items = ask({
+      upcoming: [on("dinner", "2027-01-04"), on("trip", "2027-02-20")],
+      milestones: [birthday],
+      goals: [goal("bible")],
+    });
+    expect(items.map((i) => i.title)).toEqual(["dinner", "Ada’s birthday", "trip", "bible"]);
+    expect(items[1]).toMatchObject({ days: 9 });
+  });
+
+  it("leaves today's to the rest of Home, and far dates until they are near", () => {
+    const far = { ...birthday, date: "1996-03-10" };
+    expect(ask({ upcoming: [on("lunch", "2027-01-01")], milestones: [far] })).toEqual([]);
+  });
+
+  it("calls my own birthday mine", () => {
+    expect(ask({ milestones: [birthday], meId: "ada" })[0].title).toBe("Your birthday");
+  });
+
+  it("never rounds a goal up to done, or past it", () => {
+    const at = (amount: number) =>
+      ask({ goals: [goal("g", { progress: [{ amount }] as Goal["progress"] })] })[0];
+    expect(at(199)).toMatchObject({ percent: 99 });
+    expect(at(260)).toMatchObject({ percent: 100 });
+  });
+
+  it("stays short enough to reach the end of", () => {
+    const many = Array.from({ length: 9 }, (_, i) => on(`e${i}`, `2027-01-1${i}`));
+    const goals = [goal("a"), goal("b"), goal("c"), goal("d", { done: true })];
+    expect(ask({ upcoming: many, goals })).toHaveLength(7);
   });
 });
