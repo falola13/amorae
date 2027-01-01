@@ -1,0 +1,60 @@
+name: Hourly tick
+
+# A second caller for POST /internal/tick. cron-job.org does it every five
+# minutes, and switches itself off after 25 failures in a row; from then on
+# nothing sends reminders or keeps the API awake until somebody notices. This
+# one carries on, an hour late at worst or so, and a run that fails says so.
+#
+# Calling twice is harmless: every notification is claimed before it is sent.
+# Setting it up is in docs/DEPLOYMENT.md, under the cron.
+
+on:
+  schedule:
+    # Off the hour: GitHub's queue is longest on it.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API_URL: ${{ secrets.TICK_API_URL }}
+      TICK_SECRET: ${{ secrets.TICK_SECRET }}
+    steps:
+      - name: Wake the API, then run one pass
+        # The repository is public and so are these logs: print status codes only.
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$TICK_SECRET" ]; then
+            echo "::error::Set TICK_API_URL and TICK_SECRET in the repository's Actions secrets."
+            exit 1
+          fi
+          api="${API_URL%/}"
+
+          # A sleeping host takes about a minute to answer, or says 503 meanwhile.
+          awake=""
+          for try in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$api/healthz" || true)
+            echo "wake, try $try: $code"
+            if [ "$code" = 200 ]; then awake=yes; break; fi
+            sleep "${WAIT:-15}"
+          done
+          if [ -z "$awake" ]; then
+            echo "::error::The API did not wake. Look at it on its host."
+            exit 1
+          fi
+
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST \
+            -H "Authorization: Bearer $TICK_SECRET" "$api/internal/tick" || true)
+          echo "tick: $code"
+          case "$code" in
+            200) ;;
+            404) echo "::error::Refused. TICK_SECRET is not the one the API has."; exit 1 ;;
+            *) echo "::error::The tick failed."; exit 1 ;;
+          esac

@@ -198,6 +198,13 @@ request, so nothing here has to stay awake.
    and GitHub's scheduler is unreliable to the minute anyway — which does not
    matter here, since a late tick sends the same notifications.
 
+   **Its backup** is `.github/workflows/tick-backup.yml`, once an hour, for when
+   cron-job.org has switched the job off. It needs two Actions secrets:
+   `TICK_API_URL` (the public API URL, nothing after the host) and `TICK_SECRET`
+   (the API's own). It keeps the API awake only if the job above is also running.
+   GitHub pauses schedules in a public repository after 60 days without activity;
+   turn it back on under Actions.
+
 ### What to expect from it
 
 - **The first request after a quiet spell is slow.** A free API host sleeps;
