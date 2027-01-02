@@ -462,6 +462,88 @@ partner actually prayed that day.
 | `GET`, `POST /v1/milestones` | The dates a couple keeps: birthdays, anniversaries, the day they met — one entity, not one per kind (BR-DATE-01). `date` is the day it happened, never the next time it comes round; which year's occurrence is being looked at is worked out by whoever asks (the list screen, the reminder worker). Either partner may add one and it belongs to them both, so there is no author. `reminder` means "remind us every year" and defaults to true; a date with it off is kept but never announced. Listed oldest first — what counts as "coming up" depends on today, so the client decides it |
 | `DELETE /v1/milestones/{id}` | Remove a date, and any yearly reminder with it. Either partner may, because it belongs to them both (DEC-16). Idempotent |
 
+### Help from AI
+
+Suggestions for a surprise or a plan. Nothing here is saved, and every screen
+works without it. Each person agrees first, and the server checks. What is
+sent and to whom: [AI.md](AI.md).
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /v1/assist` | `{on, words, pictures, agreed, notice, sent_to}`: which kinds of help there are, and whether the caller has agreed to the current notice |
+| `PUT /v1/assist/consent` · `DELETE /v1/assist/consent` | `PUT` takes `{notice}` as `GET` gave it. Both answer as `GET` does |
+| `GET`, `PUT`, `DELETE /v1/assist/shared` | `{on, mine, partner, notice, sent_to}`: who has agreed to the help that reads what both have written. `PUT` takes `{notice}`; `DELETE` stops it for both |
+| `POST /v1/assist` | `{text}`, up to 300 characters, to `{kind, title, occasion, run, style, date, start_time, location}`. `kind` is `surprise` or `plan`; what wasn't clear is empty. 5 a day |
+| `POST /v1/assist/words` | `{kind, tone, notes}` to `{text}`. `kind` is `letter`, `note` or `prayer`; `tone` is `warm`, `playful` or `tender`. 10 a day |
+| `GET /v1/assist/designs` | `{remaining, limit, resets_at}`: how many more rounds of designs the caller can ask for today |
+| `POST /v1/assist/designs` | `{occasion, notes, change?, from?}` to `{designs, remaining}`: up to 3 cards, each `{name, card, font, colors, title, picture}`. `change` is `more`, `colour`, `calm`, `bigger`, `playful` or `grown-up`, and comes with `from`, the design to change. 10 a day |
+| `POST /v1/assist/pictures` | `{style, scene}` to `{mime, data}`, base64. `style` is `gouache`, `ink`, `cut-paper` or `film`. 5 a day |
+
+Refusals: 409 `assist_consent`, `assist_notice_changed`, `assist_off` and
+`assist_failed`; 429 `assist_limit`. A failed try counts.
+
+Until both have agreed, `POST /v1/challenges/suggestions`, its tweaks and
+`POST /v1/prayers/suggestions` answer 409 `ai_not_agreed` and use up nothing.
+`GET /v1/questions/today` says `judge_needs_yes` instead of `can_judge`, and
+asking for a reading returns the day unread.
+
+### Studio
+
+Something one partner designs for the other, opened in chapters. Everything
+here needs a session and a couple. **Anything the caller may not see is 404
+`studio_not_found`**, including a surprise its recipient hasn't discovered, a
+partner's draft, and a former partner's. `STUDIO_ENABLED` off answers 403
+`studio_disabled` to making, editing, scheduling and deleting; reading,
+listing and cancelling still work. Responses are never cached.
+
+The document, its blocks and its limits are defined by
+`apps/api/internal/modules/studio/contract/manifest.json`, with worked examples
+in `contract/fixtures/`.
+
+#### The creator's
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /v1/studio/occasions` · `GET /v1/studio/templates` | The catalogue. `occasions` also says `editing` (can anything be made) and `photos` (can it hold photographs) |
+| `GET`, `POST /v1/studio/experiences` | The list is `{items, next_cursor}`. `POST` takes `occasion`, `title`, `event_date`, `timezone`, `final_local_time`, `countdown_days`, `template_id` and optionally `blank`, `slots` and `source` (an event and the date reviewed). Up to 10 drafts at once |
+| `GET`, `DELETE /v1/studio/experiences/:id` | `GET` is the draft: `document`, `revision`, `state` (`draft`, `published`, `archived`, `cancelled`), `unpublished_changes`, `opened` (the chapters as released), `published_schedule`, `source`, `discovered`, `reactions` by chapter, `server_now`. `DELETE` is refused once discovered |
+| `PUT …/:id/draft` | `{expected_revision, document}`. The whole document. 409 `studio_revision_conflict` when it was saved elsewhere. Saving never changes what was published |
+| `POST …/:id/validate` | `{errors, warnings, normalized_schedule, discovery_at, final_at}`. Changes nothing |
+| `POST …/:id/publish` | Releases every chapter at once or none. 400 `studio_not_ready` lists what is missing. 409 `studio_source_changed` until a changed event has been answered. Publishing again updates the chapters that haven't opened |
+| `POST …/:id/cancel` | Stops what hasn't opened; what has stays readable |
+| `POST …/:id/checkpoints` · `GET …/:id/versions` · `POST …/:id/restore` | Kept versions. The last 10 are held; published ones are never pruned |
+| `POST …/:id/duplicate` | A new, unpublished copy for another date with new ids and no event link |
+| `PUT`, `DELETE …/:id/event-link` | `mode` is `use_event_time` (moves the dates) or `keep_schedule`. Never writes to the calendar |
+| `POST`, `GET …/:id/assets` · `PUT …/:id/assets/:asset_id/confirm` · `DELETE …/:id/assets/:asset_id` | `POST` returns a signed upload ticket, straight to the provider. `confirm` checks size and type with the provider, not the caller. Up to 30 photos each, 10 MB a photo, 100 MB a person |
+| `GET /v1/studio/events/:id/entries` | The caller's own work for an event and what they have discovered of their partner's. The event itself carries no sign of either |
+| `GET`, `POST /v1/studio/designs` · `GET`, `PUT`, `DELETE …/designs/:id` | Saved looks. Styling and blank slots only. `expected_revision` is in the body of `PUT` and the query of `DELETE` |
+
+#### The recipient's
+
+| Endpoint | Notes |
+| --- | --- |
+| `GET /v1/studio/received` | `{items, next_cursor}` of what has been discovered. `stage` is `countdown`, `active`, `final` (48 hours from the last chapter) or `archived`; `unopened` counts chapters that are open and unread |
+| `GET /v1/studio/received/:id` | The chapters due now, each as released, and the countdown if there is one. Nothing says how many are still to come |
+| `POST …/received/:id/releases/:release_id/open` | Marks it read. The creator isn't told |
+| `PUT …/received/:id/releases/:release_id/reaction` | `{reaction}`, one of the manifest's or `null`. The creator sees this one |
+| `GET /v1/studio/media/:id/:asset_id?w=` | The photograph itself, for its creator, or for its recipient once a chapter holding it has opened. `w` is 480, 1200 or 2000 |
+
+Writes that create or publish accept `Idempotency-Key`; a repeat is checked
+against the caller's couple again before the first answer is given back.
+
+| Code | Status | When |
+| --- | --- | --- |
+| `studio_invalid_document` | 400 | The document breaks the contract; `fields` says where |
+| `studio_not_ready` | 400 | Not ready to publish |
+| `studio_not_confirmed` | 400 | Publish or cancel without its confirmation |
+| `studio_asset_rejected` | 400 | Not an image, or not the file the ticket was for |
+| `studio_disabled` | 403 | Making things is turned off |
+| `studio_revision_conflict`, `studio_source_changed` | 409 | Changed elsewhere; the event moved or went |
+| `studio_release_opened`, `studio_schedule_frozen`, `studio_already_seen`, `studio_cancelled`, `studio_nothing_to_cancel` | 409 | Too late for that |
+| `studio_asset_not_ready`, `studio_asset_in_use`, `studio_quota_exceeded`, `studio_too_many_drafts`, `studio_too_many_designs`, `studio_no_partner`, `studio_unsupported_version` | 409 | What the name says |
+| `studio_document_too_large`, `studio_asset_too_large` | 413 | Over 128 KB; over 10 MB |
+| `studio_media_unavailable` | 503 | No photo provider, or it didn't answer |
+
 ### Timeline
 
 | Endpoint | Notes |
@@ -538,6 +620,7 @@ them — the cron tick is the only thing that ever finds them due.
 | `birthday_today` | It is your birthday, from 08:00 couple time; says if a letter is waiting | The birthday person | `/together/birthday` | `important_dates` | Scheduled |
 | `birthday_letter_reminder` | 3 days before your partner's birthday, from 08:00, if you have written no letter | The writer | `/together/birthday/letter` | `important_dates` | Scheduled |
 | `birthday_surprise` | A birthday note or moment opens (within the last 6 hours, so nothing stale fires after downtime; never for reasons). Note: "A note from `<partner>`", "`<n>` days to your birthday." or "Tomorrow is your birthday.". Moment: "`<partner>`", "Something just opened for you." | The birthday person | `/` (note), `/together/birthday` (moment) | `important_dates` | Scheduled, on the first tick after it opens (exempt from quiet hours and the daily cap: `AskedFor`, the writer chose the time) |
+| `studio_release` | A Studio chapter opens (within the last 6 hours; one push speaks for all that opened together). Always "Something is waiting for you in Amorae.", so a lock screen gives nothing away | The recipient | `/together/studio/received/{id}` | `important_dates` | Scheduled |
 | `appreciation` | A note settles past its 30s undo window | The other partner | `/together/appreciation` | `appreciation` | Immediate — poked by `appreciation.Send` (still waits out the undo window) |
 | `journal` | A journal entry is written | The other partner | `/together/journal` | `journal` | Immediate — poked by `journal.Add` |
 | `goal` | Progress is logged on a goal that isn't finished | The other partner | `/together/goals` | `goals` (**off** by default — opt-in) | Immediate — poked by `goals.LogProgress` |

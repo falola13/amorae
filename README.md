@@ -36,6 +36,14 @@ screen whose endpoint doesn't exist yet says "Not available yet" where its
 content would go, and the rest of the screen keeps working. Build a module in
 Go and its screens come to life with no front-end flag to flip.
 
+**Amorae Studio** lets one of you design something for the other (a countdown,
+a letter, a whole birthday) and schedule it to open in chapters. It is off until
+the API runs with `STUDIO_ENABLED=true`. Why it is built the way it is:
+[`docs/adr/0005-studio.md`](docs/adr/0005-studio.md).
+
+**AI** is optional, uses free plans only, and is off for anything private until
+each person agrees. Providers and settings: [`docs/AI.md`](docs/AI.md).
+
 ## Quick start (everything in Docker)
 
 ```bash

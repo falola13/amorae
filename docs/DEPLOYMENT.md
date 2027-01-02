@@ -294,9 +294,13 @@ And some it *will* start without, because the features behind them are optional:
 | | Where from |
 |---|---|
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary's free tier, all three on its dashboard the moment you sign up. No card |
-| `GROQ_API_KEY` / `GROQ_MODEL` | Groq's free tier. Both or neither. Turn on zero data retention first, under Data Controls on the account — it is a setting there, not something a request can ask for |
+| `GROQ_API_KEY` | Groq's free tier. Turn on zero data retention first, under Data Controls on the account: it is a setting there, not something a request can ask for |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | Cloudflare's free plan, both or neither. Needed for made pictures |
+| `STUDIO_AI_ENABLED` | `true` turns on help with words, pictures and forms, for whoever agrees to it in the app. It needs migration 00053 |
 
-Leave the Groq pair empty and "guess my answer" still plays in full: the guesses
+The other AI providers, and what to check on each account: [AI.md](AI.md).
+
+Leave the AI keys empty and "guess my answer" still plays in full: the guesses
 open with the answers, and nothing offers to read them. The reading is a layer on
 top, not the game. Nothing but the question, one answer and one guess ever leaves
 the machine — no names, no ids, no dates, no other day.
@@ -305,6 +309,31 @@ Leave the Cloudinary three empty and the app runs with photos simply absent — 
 offers no file picker and the photo endpoints answer `photos_unavailable`. That is
 deliberate: a feature that needs a third party should degrade, not stop the boot.
 Set them later and photos appear, with nothing else to change.
+
+### Turning Studio on
+
+`STUDIO_ENABLED` is off unless it is exactly `true`. In this order:
+
+1. **Back up**, and check that the backup reads back.
+2. **Run the migrations.** 00050 to 00053 only add tables. With any AI key set,
+   00053 is needed even with Studio off: it holds who has agreed. Rolling them back
+   drops everything made in Studio, so don't once there is real work in it.
+3. **Deploy the API, then the web app**, with the flag still off. Nothing new
+   shows anywhere.
+4. **Set `STUDIO_ENABLED=true`** on the API and restart it.
+
+To back out, set it to anything else. Making and scheduling stop, and what was
+already scheduled still opens. Keep the tables and the web app as they are.
+
+Photographs use the same Cloudinary three as the rest of the app, as private
+files that the API streams itself, so they count against the API host's
+bandwidth as well as Cloudinary's storage. A surprise holds up to 30 photos and
+a person up to 100 MB. Look at what your plans have left before relying on
+them. Without the keys Studio works with words alone.
+
+Files left behind by deleted work are removed on the worker's ordinary run or
+the cron tick. `amorae_studio_asset_cleanup_errors_total` going up means the
+provider is refusing, and each file is tried again later with a longer wait.
 
 **The one that will not shout at you.** `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is
 inlined into the browser bundle when the web image is *built*, not read when

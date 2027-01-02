@@ -79,6 +79,7 @@ internal/
   app/                 COMPOSITION ROOT: the only package that knows concrete types
   config/              env → typed Config; fails fast on bad values
   platform/            cross-cutting infrastructure, no business rules
+    ai/                every AI provider behind one service (ADR 0006)
     apperr/            typed errors (Kind + stable Code + safe Message)
     authctx/           "who is calling": user id in context
     database/          pgx pool, Querier, transactions-in-context, dbtest helper
@@ -91,6 +92,9 @@ internal/
     health/            liveness / readiness
     user/              entity + rules, service, postgres repository, handler, DTOs
     auth/              register / login / logout / authenticate, sessions, middleware
+    studio/            surprises made for a partner: the document and its contract,
+                       schedule, releases, photographs, saved designs (ADR 0005)
+    assist/            help from AI with a surprise or a plan, and who agreed to it
 ```
 
 ### The dependency rule
