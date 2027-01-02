@@ -68,7 +68,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(request));
     return;
   }
-  if (BRAND_ASSET.test(url.pathname) || url.pathname === "/manifest.webmanifest") {
+  if (BRAND_ASSET.test(url.pathname) || url.pathname.startsWith("/studio/atelier/v1/art/") ||
+      url.pathname === "/manifest.webmanifest") {
     event.respondWith(staleWhileRevalidate(event, request));
   }
   // Anything else falls through to the network untouched.
