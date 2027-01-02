@@ -1,0 +1,582 @@
+{
+  "catalogue_version": 1,
+  "items": [
+    {
+      "id": "birthday",
+      "version": 1,
+      "label_key": "occasion.birthday",
+      "label": "Birthday",
+      "date_source": "partner_birthday",
+      "template_ids": [
+        "cinema",
+        "memory-book",
+        "creative",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": -30,
+          "time": "08:00",
+          "kinds": [
+            "letter"
+          ]
+        },
+        {
+          "day_offset": -21,
+          "time": "08:00",
+          "kinds": [
+            "memory"
+          ]
+        },
+        {
+          "day_offset": -14,
+          "time": "08:00",
+          "kinds": [
+            "reasons"
+          ]
+        },
+        {
+          "day_offset": -7,
+          "time": "08:00",
+          "kinds": [
+            "letter"
+          ]
+        },
+        {
+          "day_offset": -3,
+          "time": "08:00",
+          "kinds": [
+            "memory"
+          ]
+        },
+        {
+          "day_offset": -1,
+          "time": "20:00",
+          "kinds": [
+            "letter"
+          ]
+        },
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "gallery",
+            "letter",
+            "final"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valentine",
+      "version": 1,
+      "label_key": "occasion.valentine",
+      "label": "Valentine’s Day",
+      "suggested_month_day": "02-14",
+      "template_ids": [
+        "editorial",
+        "cinema",
+        "memory-book",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": -7,
+          "time": "08:00",
+          "kinds": [
+            "letter"
+          ]
+        },
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "gallery",
+            "letter"
+          ]
+        }
+      ],
+      "collections": [
+        {
+          "id": "valentine-week",
+          "label": "Valentine’s week",
+          "slots": [
+            {
+              "day_offset": -7,
+              "time": "08:00",
+              "kinds": [
+                "letter"
+              ]
+            },
+            {
+              "day_offset": -6,
+              "time": "08:00",
+              "kinds": [
+                "memory"
+              ]
+            },
+            {
+              "day_offset": -5,
+              "time": "08:00",
+              "kinds": [
+                "reasons"
+              ]
+            },
+            {
+              "day_offset": -4,
+              "time": "08:00",
+              "kinds": [
+                "memory"
+              ]
+            },
+            {
+              "day_offset": -3,
+              "time": "08:00",
+              "kinds": [
+                "letter"
+              ]
+            },
+            {
+              "day_offset": -2,
+              "time": "08:00",
+              "kinds": [
+                "memory"
+              ]
+            },
+            {
+              "day_offset": -1,
+              "time": "08:00",
+              "kinds": [
+                "envelope"
+              ]
+            },
+            {
+              "day_offset": 0,
+              "time": "target",
+              "kinds": [
+                "hero",
+                "gallery",
+                "letter"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anniversary",
+      "version": 1,
+      "label_key": "occasion.anniversary",
+      "label": "Anniversary",
+      "date_source": "anniversary",
+      "template_ids": [
+        "editorial",
+        "memory-book",
+        "cinema",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": -1,
+          "time": "20:00",
+          "kinds": [
+            "memory"
+          ]
+        },
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "gallery",
+            "letter",
+            "final"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "appreciation",
+      "version": 1,
+      "label_key": "occasion.appreciation",
+      "label": "Appreciation",
+      "template_ids": [
+        "editorial",
+        "minimalist",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milestone",
+      "version": 1,
+      "label_key": "occasion.milestone",
+      "label": "A milestone",
+      "template_ids": [
+        "memory-book",
+        "editorial",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "memory",
+            "letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holiday",
+      "version": 1,
+      "label_key": "occasion.holiday",
+      "label": "A holiday",
+      "template_ids": [
+        "botanical",
+        "editorial",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time-capsule",
+      "version": 1,
+      "label_key": "occasion.time-capsule",
+      "label": "Time capsule",
+      "template_ids": [
+        "memory-book",
+        "minimalist",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "letter",
+            "gallery",
+            "final"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "christmas",
+      "version": 1,
+      "label_key": "occasion.christmas",
+      "label": "Christmas",
+      "suggested_month_day": "12-25",
+      "template_ids": [
+        "botanical",
+        "memory-book",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": -1,
+          "time": "20:00",
+          "kinds": [
+            "letter"
+          ]
+        },
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "gallery",
+            "final"
+          ]
+        }
+      ],
+      "collections": [
+        {
+          "id": "twelve-days",
+          "label": "Twelve days before Christmas",
+          "slots": [
+            {
+              "day_offset": -11,
+              "time": "08:00",
+              "kinds": [
+                "letter"
+              ]
+            },
+            {
+              "day_offset": -10,
+              "time": "08:00",
+              "kinds": [
+                "memory"
+              ]
+            },
+            {
+              "day_offset": -9,
+              "time": "08:00",
+              "kinds": [
+                "reasons"
+              ]
+            },
+            {
+              "day_offset": -8,
+              "time": "08:00",
+              "kinds": [
+                "scripture"
+              ]
+            },
+            {
+              "day_offset": -7,
+              "time": "08:00",
+              "kinds": [
+                "memory"
+              ]
+            },
+            {
+              "day_offset": -6,
+              "time": "08:00",
+              "kinds": [
+                "letter"
+              ]
+            },
+            {
+              "day_offset": -5,
+              "time": "08:00",
+              "kinds": [
+                "memory"
+              ]
+            },
+            {
+              "day_offset": -4,
+              "time": "08:00",
+              "kinds": [
+                "scripture"
+              ]
+            },
+            {
+              "day_offset": -3,
+              "time": "08:00",
+              "kinds": [
+                "reasons"
+              ]
+            },
+            {
+              "day_offset": -2,
+              "time": "08:00",
+              "kinds": [
+                "memory"
+              ]
+            },
+            {
+              "day_offset": -1,
+              "time": "20:00",
+              "kinds": [
+                "envelope"
+              ]
+            },
+            {
+              "day_offset": 0,
+              "time": "target",
+              "kinds": [
+                "hero",
+                "gallery",
+                "final"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-year",
+      "version": 1,
+      "label_key": "occasion.new-year",
+      "label": "New Year",
+      "suggested_month_day": "01-01",
+      "template_ids": [
+        "cinema",
+        "editorial",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "timeline",
+            "letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easter",
+      "version": 1,
+      "label_key": "occasion.easter",
+      "label": "Easter",
+      "template_ids": [
+        "botanical",
+        "minimalist",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "scripture",
+            "letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graduation",
+      "version": 1,
+      "label_key": "occasion.graduation",
+      "label": "Graduation",
+      "template_ids": [
+        "editorial",
+        "creative",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "hero",
+            "gallery",
+            "letter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "just-because",
+      "version": 1,
+      "label_key": "occasion.just-because",
+      "label": "Just because",
+      "template_ids": [
+        "minimalist",
+        "editorial",
+        "creative",
+        "atelier-bloom",
+        "atelier-print",
+        "atelier-tide",
+        "atelier-orbit",
+        "atelier-ribbon",
+        "atelier-party",
+        "atelier-snap",
+        "atelier-candle"
+      ],
+      "suggested_slots": [
+        {
+          "day_offset": 0,
+          "time": "target",
+          "kinds": [
+            "letter"
+          ]
+        }
+      ]
+    }
+  ]
+}

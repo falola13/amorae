@@ -1,0 +1,65 @@
+{
+  "bloom": {
+    "eyebrow": "A birthday blessing",
+    "title": "In full\nbloom",
+    "greeting": "My love,",
+    "letter": "I keep thinking about all the things you did this year that nobody clapped for. I saw them. The times you started again, the prayers you whispered, the way you kept showing up.\n\nToday I’m thanking God for another year of you. I hope you get to see some of those prayers answered in the most ordinary, beautiful places.",
+    "end": "Happy birthday, my love.\nMay this be your year of answered prayers."
+  },
+  "print": {
+    "eyebrow": "For my Valentine",
+    "title": "Yours, always",
+    "greeting": "My favourite person,",
+    "letter": "One day I want us to get lost in a city where neither of us knows the way. We’ll stop at a tiny shop, buy a postcard and write down the first thing that made us laugh.\n\nUntil then, here’s one from me. I’d pick you for every trip, including the five-minute walk to get bread.",
+    "end": "Wherever we go,\nsave me the seat beside you."
+  },
+  "tide": {
+    "eyebrow": "Our anniversary",
+    "title": "Slow\nSundays",
+    "greeting": "To us,",
+    "letter": "You know that little silence after we’ve talked about everything and neither of us wants to hang up? That’s one of my favourite places to be.\n\nI want another year of long calls, late breakfasts, and laughing so hard we forget what started it.",
+    "end": "Happy anniversary.\nLet’s take the long way home."
+  },
+  "orbit": {
+    "eyebrow": "Just because",
+    "title": "Our little\nuniverse",
+    "greeting": "Hey, you.",
+    "letter": "Something funny happened today, and halfway through laughing I was already rehearsing how I’d tell you.\n\nI love that you’re the person I look for, even in the middle of a perfectly good day. I thought you should know.",
+    "end": "Of all the people in the world,\nI’m so glad we met."
+  },
+  "snap": {
+    "eyebrow": "For you",
+    "title": "Look at\nus",
+    "greeting": "Hello, you.",
+    "letter": "I found this picture again today and stayed on it longer than I meant to.\n\nI like who we are in it. I like who we are now even more.",
+    "end": "Here’s to the next\nhundred pictures."
+  },
+  "party": {
+    "eyebrow": "Today is all yours",
+    "title": "Happy\nbirthday",
+    "greeting": "It’s your day!",
+    "letter": "Cake for breakfast is allowed. So is doing absolutely nothing.\n\nI’m so glad you were born.",
+    "end": "Now go and\nenjoy it."
+  },
+  "ribbon": {
+    "eyebrow": "With love",
+    "title": "Something\nfor you",
+    "greeting": "My dear,",
+    "letter": "There is something small in here and something big, and they’re the same thing.\n\nThank you for being so easy to love.",
+    "end": "All of it,\nalways yours."
+  },
+  "candle": {
+    "eyebrow": "For tonight",
+    "title": "Stay a\nwhile",
+    "greeting": "My love,",
+    "letter": "Put the phone down after this and come and sit with me.\n\nI don’t need the evening to be anything. I only want you in it.",
+    "end": "Goodnight,\nmy favourite person."
+  },
+  "made": {
+    "eyebrow": "With love",
+    "title": "Made\nfor you",
+    "greeting": "For you,",
+    "letter": "This one isn’t from a shop. It was made for you, today, by somebody who thinks about you more than they say.\n\nKeep it somewhere you’ll find it again.",
+    "end": "All my love,\nalways"
+  }
+}

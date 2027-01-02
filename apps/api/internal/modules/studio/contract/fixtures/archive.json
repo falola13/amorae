@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "title": "Last year",
+  "occasion": "custom",
+  "occasion_label": "A year of faith",
+  "event_date": "2026-03-01",
+  "timezone": "Africa/Lagos",
+  "countdown_days": 0,
+  "final_local_time": "08:00",
+  "discovery": {
+    "mode": "first_release"
+  },
+  "theme": {
+    "template_id": "cinema",
+    "template_version": 1,
+    "palette_id": "night-gold",
+    "heading_font": "cormorant",
+    "body_font": "manrope",
+    "motion": "cinematic-zoom",
+    "intensity": "expressive"
+  },
+  "blocks": [
+    {
+      "id": "00000000-0000-4000-8000-bb0000000091",
+      "kind": "letter",
+      "variant": "editorial",
+      "props": {
+        "paragraphs": [
+          "Kept from last year."
+        ]
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "00000000-0000-4000-8000-aa0000000091",
+      "label": "The letter",
+      "local_date": "2026-03-01",
+      "local_time": "08:00",
+      "block_ids": [
+        "00000000-0000-4000-8000-bb0000000091"
+      ],
+      "notify": false
+    }
+  ]
+}
