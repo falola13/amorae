@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { cx, LinkButton, Para, Sheet } from "@/components/ui/kit";
 import type { CardDesign, PictureAsk } from "@/features/assist/api";
@@ -27,6 +27,7 @@ import {
   addPart,
   frontOf,
   greetings,
+  hasInside,
   mainOf,
   OPENING_CHOICES,
   partName,
@@ -334,9 +335,17 @@ export function InsideStep({ onNext }: Go) {
   const [dayId, setDay] = useState(() => mainOf(doc)?.id ?? "");
   const [blockId, setBlock] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [missed, setMissed] = useState(false);
+  const needs = useRef<HTMLDivElement>(null);
   const day = days.find((r) => r.id === dayId) ?? mainOf(doc);
   if (!day) return null;
   const locked = opened.has(day.id);
+  const empty = !hasInside(doc);
+  const carryOn = () => {
+    if (!empty) return onNext();
+    setMissed(true);
+    needs.current?.focus();
+  };
   const front = frontOf(doc)?.id;
   const parts = day.block_ids.flatMap((id) =>
     id === front ? [] : (doc.blocks.find((b) => b.id === id) ?? []),
@@ -363,7 +372,7 @@ export function InsideStep({ onNext }: Go) {
     <StepBody
       view={block?.id}
       next="Next: how it opens"
-      onNext={onNext}
+      onNext={carryOn}
       live={
         <Phone className={LIVE} label="This page, as they’ll see it">
           {block && scene ? (
@@ -389,6 +398,15 @@ export function InsideStep({ onNext }: Go) {
         </Phone>
       }
     >
+      {empty && (
+        <div ref={needs} tabIndex={-1} role={missed ? "alert" : undefined} className="outline-none">
+          <Note tone={missed ? "amber" : "quiet"}>
+            {missed
+              ? "There’s nothing inside yet, so it can’t be sent. Write something below or add a photo, then carry on."
+              : "It needs at least one thing inside before it can be sent: a few words, a photo, anything you like."}
+          </Note>
+        </div>
+      )}
       {days.length > 1 && (
         <Pills
           label="Which day"
@@ -454,7 +472,7 @@ export function InsideStep({ onNext }: Go) {
               Take it out
             </Small>
           </div>
-          <Note>Leave anything blank and it’s simply left out.</Note>
+          {!empty && <Note>Leave anything blank and it’s simply left out.</Note>}
         </div>
       ) : (
         <>

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Button, LinkButton, Para, Skeleton } from "@/components/ui/kit";
 import { QueryState } from "@/components/ui/query-state";
-import { longDateYear } from "@/lib/dates";
+import { longDateYear, time12, weekdayDate } from "@/lib/dates";
 import { useCouple } from "@/features/couple/hooks";
 import { readableMessage } from "@/lib/query/client";
 import { keys } from "@/lib/query/keys";
@@ -22,16 +22,19 @@ import { Stage, type Reading } from "../renderer/stage";
 import { planOf } from "../schedule";
 import type { Issue, Review } from "../schemas";
 import {
+  dayWords,
   hasInside,
+  hourWords,
   mainOf,
   OPENING_CHOICES,
   partName,
   tidy,
   whenWords,
+  zoneWords,
   type StepName,
 } from "./guide";
 import { LivePage, Phone } from "./live-page";
-import { LIVE, StepBody } from "./shell";
+import { LIVE, StepBody, Tile } from "./shell";
 
 /** The last look: play it all, see when it opens, and let it go. */
 export function SendStep({ onStep }: { onStep: (s: StepName) => void }) {
@@ -107,7 +110,7 @@ export function SendStep({ onStep }: { onStep: (s: StepName) => void }) {
           <Para>
             {sent === "now"
               ? `${partner} can open it right now.`
-              : `It stays hidden, and opens by itself on ${whenWords(doc.event_date, doc.final_local_time)}.`}
+              : `It stays hidden, and opens by itself on ${whenWords(doc.event_date, doc.final_local_time, doc.timezone)}.`}
           </Para>
           {sent === "later" && (
             <Note>You can still change it until then. You’ll find it in Studio.</Note>
@@ -119,9 +122,6 @@ export function SendStep({ onStep }: { onStep: (s: StepName) => void }) {
           <dl className="m-0 flex flex-col">
             <Fact name="For" onChange={undefined}>
               {partner}
-            </Fact>
-            <Fact name="Opens" onChange={() => onStep("day")}>
-              {whenWords(doc.event_date, doc.final_local_time)}
             </Fact>
             {doc.releases.length > 1 && (
               <Fact name="Leading up to it" onChange={() => onStep("inside")}>
@@ -185,24 +185,27 @@ function Fact({
   children: string;
 }) {
   return (
-    <div className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
-      <div className="min-w-0 grow">
-        <dt className="text-[13px] font-semibold text-stone">{name}</dt>
-        <dd className="m-0 text-[16px] font-medium leading-snug">{children}</dd>
-      </div>
-      {onChange && (
-        <button
-          type="button"
-          onClick={onChange}
-          aria-label={`Change: ${name}`}
-          className="press min-h-11 shrink-0 px-2 text-[15px] font-semibold text-plum"
-        >
-          Change
-        </button>
-      )}
+    <div className="border-b border-line py-2.5 last:border-b-0">
+      <dt className="text-[13px] font-semibold text-stone">{name}</dt>
+      <dd className="m-0 flex items-center gap-3 text-[16px] font-medium leading-snug">
+        <span className="min-w-0 grow">{children}</span>
+        {onChange && (
+          <button
+            type="button"
+            onClick={onChange}
+            aria-label={`Change: ${name}`}
+            className="press -my-3 min-h-11 shrink-0 px-2 text-[15px] font-semibold text-plum"
+          >
+            Change
+          </button>
+        )}
+      </dd>
     </div>
   );
 }
+
+/** What they just chose, in full view with the button that does it. */
+const bringUp = (el: HTMLElement | null) => el?.scrollIntoView({ block: "nearest" });
 
 /** Which step puts a problem right. */
 const stepFor = (i: Issue): StepName => (i.block_id || i.field === "block_ids" ? "inside" : "day");
@@ -224,7 +227,7 @@ function Ready({
   const publish = usePublish();
   const online = useOnline();
   const [key] = useState(() => crypto.randomUUID());
-  const [asking, setAsking] = useState(false);
+  const [how, setHow] = useState<"now" | "later" | null>(null);
   const { draft } = snap;
   const waiting = doc.releases.filter((r) => !opened.has(r.id));
   const late = review.errors.some((e) => e.code === "in_the_past");
@@ -286,30 +289,64 @@ function Ready({
       </div>
     );
   const off = !online || publish.isPending || busy;
-  if (asking || late)
-    return (
-      <div className="flex flex-col gap-2">
-        <Para>
-          {late
-            ? "That time has already gone by. Send it now, or pick another day."
-            : `${partner} will be able to open it straight away. This can’t be taken back once it’s seen.`}
-        </Para>
-        <Button loading={publish.isPending || busy} disabled={off} onClick={() => send(true)}>
-          Send it now
-        </Button>
-        <Button variant="text" onClick={() => (late ? onStep("day") : setAsking(false))}>
-          {late ? "Pick another day" : "Not yet"}
-        </Button>
-      </div>
-    );
+  const days = doc.releases.length;
+  const at = `${weekdayDate(doc.event_date)}, ${doc.final_local_time === "00:00" ? "midnight" : time12(doc.final_local_time)}`;
   return (
-    <div className="flex flex-col gap-1">
-      <Button loading={publish.isPending || busy} disabled={off} onClick={() => send(false)}>
-        Schedule it
-      </Button>
-      <Button variant="text" disabled={off} onClick={() => setAsking(true)}>
-        Send it now instead
-      </Button>
-    </div>
+    <section className="flex flex-col gap-3.5">
+      <h2 className="m-0 font-text text-[20px] font-[500]">When should {partner} get it?</h2>
+      <div role="group" aria-label="When to send it" className="grid grid-cols-2 gap-2.5">
+        <Tile
+          on={how === "now"}
+          name="Send now"
+          about="They can open it straight away"
+          onPick={() => setHow("now")}
+        />
+        <Tile
+          on={how === "later"}
+          name="Schedule"
+          about={late ? "The time you chose has gone by" : at}
+          onPick={() => setHow("later")}
+        />
+      </div>
+      {how === "now" && (
+        <div key="now" ref={bringUp} className="flex scroll-mb-5 flex-col gap-3">
+          <Para>
+            {waiting.length > 1 &&
+              `${waiting.length === 2 ? "Both" : `All ${waiting.length}`} days open at once. `}
+            {partner} will be able to open it straight away. This can’t be taken back once it’s
+            seen.
+          </Para>
+          <Button loading={publish.isPending || busy} disabled={off} onClick={() => send(true)}>
+            Send it now
+          </Button>
+        </div>
+      )}
+      {how === "later" && late && (
+        <div key="late" ref={bringUp} className="flex scroll-mb-5 flex-col gap-3">
+          <Note tone="amber">
+            {days > 1
+              ? "One of the days you chose has already gone by."
+              : `${whenWords(doc.event_date, doc.final_local_time, doc.timezone)} has already gone by.`}
+          </Note>
+          <Button onClick={() => onStep("day")}>Pick another day</Button>
+        </div>
+      )}
+      {how === "later" && !late && (
+        <div key="later" ref={bringUp} className="flex scroll-mb-5 flex-col gap-3">
+          <dl className="m-0 flex flex-col">
+            <Fact name="Day" onChange={() => onStep("day")}>
+              {dayWords(doc.event_date)}
+            </Fact>
+            <Fact name="Time" onChange={() => onStep("day")}>
+              {`${hourWords(doc.final_local_time)}, ${zoneWords(doc.timezone)}`}
+            </Fact>
+          </dl>
+          <Button loading={publish.isPending || busy} disabled={off} onClick={() => send(false)}>
+            Schedule it
+          </Button>
+          <Note>It stays hidden until then, and you can still change it.</Note>
+        </div>
+      )}
+    </section>
   );
 }

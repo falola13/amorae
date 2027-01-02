@@ -170,6 +170,9 @@ function Form({
   ).slice(0, limits.title);
   const when = { date, time, timezone };
   const canSpread = occasion !== null && hasSlots(occasion);
+  // Nothing to go by, so the day is ours and not one they know of.
+  const guessed =
+    !event && !own.date && named && dateIsOpen(named.id) && !named.suggested_month_day;
   const shown = occasions.filter((o) => all || USUAL.includes(o.id));
   const tiles = all ? shown : USUAL.flatMap((id) => shown.find((o) => o.id === id) ?? []);
 
@@ -308,6 +311,12 @@ function Form({
               setZone(w.zone);
             }}
           />
+          {guessed && (
+            <Para size="support">
+              We’ve put in a week from today. Change it if you like. You can also send it straight
+              away once it’s finished.
+            </Para>
+          )}
           {event && <Para size="support">{INDEPENDENT}</Para>}
         </Part>
       )}

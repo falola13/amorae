@@ -17,6 +17,7 @@ import {
   prepare,
   tidy,
   twoLines,
+  whenWords,
   whereTo,
 } from "./guide";
 
@@ -93,6 +94,18 @@ describe("a long greeting", () => {
     expect(twoLines("Happy 30th Birthday Sam")).toBe("Happy 30th\nBirthday Sam");
     expect(twoLines("All my love")).toBe("All my love");
     expect(twoLines("Two\nlines already here")).toBe("Two\nlines already here");
+  });
+});
+
+describe("when it opens", () => {
+  it("names the day, the hour and the place whose clock it goes by", () => {
+    expect(whenWords("2030-03-16", "08:00", "Africa/Lagos")).toBe(
+      "Saturday 16 March 2030, at 8:00 am, Lagos time",
+    );
+    expect(whenWords("2030-03-16", "00:00", "America/New_York")).toBe(
+      "Saturday 16 March 2030, at midnight as the day begins, New York time",
+    );
+    expect(whenWords("2030-03-16", "19:00", "UTC")).toContain("7:00 pm, UTC");
   });
 });
 

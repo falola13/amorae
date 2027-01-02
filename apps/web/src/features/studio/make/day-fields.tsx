@@ -73,7 +73,8 @@ export function DayFields({
         />
       )}
       <Para size="support">
-        {partner} can open it on {whenWords(value.date, value.time)}. Until then it stays hidden.
+        {partner} can open it on {whenWords(value.date, value.time, value.zone)}. Until then it
+        stays hidden.
       </Para>
       {!dateFixed &&
         (abroad ? (

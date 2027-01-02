@@ -2,7 +2,8 @@ import { isBlank, type Kind } from "../blocks/content";
 import * as c from "../editor/commands";
 import type { OpeningName } from "../registry";
 import type { Block, Release, Scene, StudioDocument } from "../schemas";
-import { longDateYear, time12 } from "@/lib/dates";
+import { dayName, longDateYear, time12 } from "@/lib/dates";
+import { zoneLabel } from "@/lib/timezones";
 
 // What the step-by-step maker decides for someone, so that a surprise looks
 // finished from the first step and every later one only makes it more theirs.
@@ -228,11 +229,16 @@ export const TIMES = [
   { value: "19:00", label: "Evening" },
 ] as const;
 
-/** When it opens, as you would say it. Midnight is easy to take for the wrong night. */
-export const whenWords = (date: string, time: string) =>
-  time === "00:00"
-    ? `${longDateYear(date)}, at midnight as the day begins`
-    : `${longDateYear(date)}, at ${time12(time)}`;
+export const dayWords = (date: string) => `${dayName(date)} ${longDateYear(date)}`;
+/** The time of day, as you would say it. Midnight is easy to take for the wrong night. */
+export const hourWords = (time: string) =>
+  time === "00:00" ? "midnight as the day begins" : time12(time);
+/** "Lagos time", for a zone named after a place. */
+export const zoneWords = (zone: string) =>
+  zone.includes("/") ? `${zoneLabel(zone).split("/").at(-1)} time` : zone;
+/** When it opens, with nothing left to guess. */
+export const whenWords = (date: string, time: string, zone: string) =>
+  `${dayWords(date)}, at ${hourWords(time)}, ${zoneWords(zone)}`;
 
 export const OPENING_CHOICES: { id: OpeningName; name: string; about: string }[] = [
   { id: "card", name: "A card", about: "The front swings open" },
