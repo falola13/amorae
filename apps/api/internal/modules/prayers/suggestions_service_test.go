@@ -14,10 +14,10 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/falola13/amorae/apps/api/internal/modules/prayers"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
 	"github.com/falola13/amorae/apps/api/internal/platform/authctx"
 	"github.com/falola13/amorae/apps/api/internal/platform/database/dbtest"
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
 	"github.com/falola13/amorae/apps/api/internal/platform/httpx"
 	"github.com/falola13/amorae/apps/api/internal/platform/metrics"
 )
@@ -26,10 +26,10 @@ import (
 type fakeModel struct {
 	reply string
 	err   error
-	asks  [][]groq.Message
+	asks  [][]ai.Message
 }
 
-func (m *fakeModel) JSON(_ context.Context, msgs []groq.Message, _ float64) (string, error) {
+func (m *fakeModel) JSON(_ context.Context, msgs []ai.Message, _ float64) (string, error) {
 	m.asks = append(m.asks, msgs)
 	return m.reply, m.err
 }
@@ -76,7 +76,7 @@ func TestSuggestions_Suggest(t *testing.T) {
 
 	t.Run("gives points and spends one of the day", func(t *testing.T) {
 		repo, model := &memRepo{}, &fakeModel{reply: goodReply}
-		s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, model, noon, log)
+		s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, model, bothAgreed, noon, log)
 		got, err := s.Suggest(ctx, ada, "  shorter ")
 		if err != nil || len(got) != 3 {
 			t.Fatalf("got %v, %v", got, err)
@@ -91,7 +91,7 @@ func TestSuggestions_Suggest(t *testing.T) {
 
 	t.Run("stops at the day's limit with its own words, and does not ask the model", func(t *testing.T) {
 		repo, model := &memRepo{used: prayers.SuggestionsPerDay}, &fakeModel{reply: goodReply}
-		s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, model, noon, log)
+		s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, model, bothAgreed, noon, log)
 		_, err := s.Suggest(ctx, ada, "")
 		ae, ok := apperr.As(err)
 		if !ok || ae.Kind != apperr.KindRateLimited || ae.Code != "suggestions_limit" || ae.RetryAfter != 12*time.Hour {
@@ -104,7 +104,7 @@ func TestSuggestions_Suggest(t *testing.T) {
 
 	t.Run("a failed ask is given back", func(t *testing.T) {
 		repo, model := &memRepo{}, &fakeModel{reply: `{"points":[]}`}
-		s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, model, noon, log)
+		s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, model, bothAgreed, noon, log)
 		_, err := s.Suggest(ctx, ada, "")
 		if ae, ok := apperr.As(err); !ok || ae.Code != "suggestions_failed" {
 			t.Fatalf("err = %v", err)
@@ -114,19 +114,34 @@ func TestSuggestions_Suggest(t *testing.T) {
 		}
 	})
 
+	t.Run("waits for both to agree, and costs nothing", func(t *testing.T) {
+		no := func(context.Context, uuid.UUID) (bool, error) { return false, nil }
+		broken := func(context.Context, uuid.UUID) (bool, error) { return true, errors.New("down") }
+		for name, p := range map[string]ai.Permission{"no": no, "can't tell": broken, "nobody to ask": nil} {
+			repo, model := &memRepo{}, &fakeModel{reply: goodReply}
+			_, err := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, model, p, noon, log).Suggest(ctx, ada, "")
+			if err == nil || len(model.asks) != 0 || repo.used != 0 {
+				t.Errorf("%s: err %v, asks %d, used %d", name, err, len(model.asks), repo.used)
+			}
+			if name != "can't tell" && !errors.Is(err, ai.ErrNotAgreed) {
+				t.Errorf("%s: %v", name, err)
+			}
+		}
+	})
+
 	t.Run("no model, no partner, bad request", func(t *testing.T) {
 		repo := &memRepo{}
-		none := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, nil, noon, log)
+		none := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, nil, bothAgreed, noon, log)
 		if _, err := none.Suggest(ctx, ada, ""); !errors.Is(err, prayers.ErrSuggestionsUnavailable) {
 			t.Errorf("no model: %v", err)
 		}
 		alone := ctxFor(ada, ben)
 		alone.Members = alone.Members[:1]
-		s := prayers.NewSuggestions(repo, fakeCouples{alone}, &fakeModel{reply: goodReply}, noon, log)
+		s := prayers.NewSuggestions(repo, fakeCouples{alone}, &fakeModel{reply: goodReply}, bothAgreed, noon, log)
 		if _, err := s.Suggest(ctx, ada, ""); !errors.Is(err, prayers.ErrWaitingForPartner) {
 			t.Errorf("alone: %v", err)
 		}
-		s = prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, &fakeModel{reply: goodReply}, noon, log)
+		s = prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, &fakeModel{reply: goodReply}, bothAgreed, noon, log)
 		if _, err := s.Suggest(ctx, ada, strings.Repeat("a", 201)); err == nil {
 			t.Error("a 201-character request was accepted")
 		}
@@ -151,7 +166,7 @@ func routes(t *testing.T, s *prayers.Suggestions, user uuid.UUID) http.Handler {
 func TestSuggestions_Route(t *testing.T) {
 	ada, ben := uuid.New(), uuid.New()
 	repo := &memRepo{}
-	s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, &fakeModel{reply: goodReply}, noon, slog.New(slog.DiscardHandler))
+	s := prayers.NewSuggestions(repo, fakeCouples{ctxFor(ada, ben)}, &fakeModel{reply: goodReply}, bothAgreed, noon, slog.New(slog.DiscardHandler))
 	mux := routes(t, s, ada)
 
 	post := func(body string) (int, map[string]any, http.Header) {
@@ -310,3 +325,6 @@ func TestSuggestions_Postgres(t *testing.T) {
 		t.Error("a refunded one should be spendable again")
 	}
 }
+
+// bothAgreed is two people who have said yes to their words being sent.
+func bothAgreed(context.Context, uuid.UUID) (bool, error) { return true, nil }

@@ -70,7 +70,9 @@ func TestAllKindsIsComplete(t *testing.T) {
 	// 28: the birthday person's own greeting, birthday_today, and the
 	// partner's birthday_letter_reminder.
 	// 29: birthday_surprise, a timed note or moment opening.
-	if len(AllKinds) != 29 {
+	// 30: studio_release. Budgeted, unlike the birthday one: a month of chapters
+	// is a lot of interruptions, and each can be read without being announced.
+	if len(AllKinds) != 30 {
 		t.Errorf("AllKinds has %d kinds; if that is right, update this and say why", len(AllKinds))
 	}
 }

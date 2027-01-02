@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 )
 
 // What goes to the model, and what never does.
@@ -23,19 +23,18 @@ import (
 // Comes back: keys. Nothing the model writes is ever shown, so it cannot put
 // a word in either of their mouths. A key that was not given is ignored.
 
-// Model is a chat model that answers in JSON. groq.Client is one.
+// Model is a chat model that answers in JSON. ai.Writer is one.
 type Model interface {
-	JSON(ctx context.Context, messages []groq.Message, temperature float64) (string, error)
+	JSON(ctx context.Context, messages []ai.Message, temperature float64) (string, error)
 }
 
-// PickerModel is the model the picks are made with, or nil when no key and
-// model are configured. Without one the rules choose, so the book always
-// opens.
-func PickerModel(key, model string) Model {
-	if key != "" && model != "" {
-		return groq.New(key, model)
+// PickerModel is the model the picks are made with, or nil when nothing is set
+// up to. Without one the rules choose, so the book always opens.
+func PickerModel(w *ai.Writer) Model {
+	if w == nil {
+		return nil
 	}
-	return nil
+	return w
 }
 
 // How much of the year the model is shown, and how long it is waited for.
@@ -169,7 +168,7 @@ func ask(ctx context.Context, m Model, c Candidates) (Picks, error) {
 	defer cancel()
 
 	b := writeBrief(c)
-	reply, err := m.JSON(ctx, []groq.Message{
+	reply, err := m.JSON(ctx, []ai.Message{
 		{Role: "system", Content: pickerSystem},
 		{Role: "user", Content: b.text},
 	}, 0.4)

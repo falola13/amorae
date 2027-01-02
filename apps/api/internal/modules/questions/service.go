@@ -2,11 +2,13 @@ package questions
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"time"
 
 	"github.com/google/uuid"
 
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
 )
 
@@ -67,14 +69,15 @@ type Service struct {
 	poker   Poker
 	bank    []string
 	judge   Judge
+	allowed ai.Permission
 	log     *slog.Logger
 }
 
 // NewService takes judge nil when nothing is configured to read guesses,
 // which is the default and keeps every word the couple writes on this side
 // of the network.
-func NewService(repo Repository, couples Couples, now func() time.Time, poker Poker, judge Judge, log *slog.Logger) *Service {
-	return &Service{repo: repo, couples: couples, now: now, poker: poker, bank: bank, judge: judge, log: log}
+func NewService(repo Repository, couples Couples, now func() time.Time, poker Poker, judge Judge, allowed ai.Permission, log *slog.Logger) *Service {
+	return &Service{repo: repo, couples: couples, now: now, poker: poker, bank: bank, judge: judge, allowed: allowed, log: log}
 }
 
 func (s *Service) today(ctx context.Context, userID uuid.UUID) (coupleID uuid.UUID, day time.Time, err error) {
@@ -104,7 +107,13 @@ func (s *Service) Today(ctx context.Context, userID uuid.UUID) (Entry, error) {
 		return Entry{}, err
 	}
 	e := assemble(userID, day, question, answers)
-	e.CanJudge = s.judge != nil && len(waitingOnJudge(e)) > 0
+	if s.judge != nil && len(waitingOnJudge(e)) > 0 {
+		err := s.allowed.Check(ctx, coupleID)
+		if err != nil && !errors.Is(err, ai.ErrNotAgreed) {
+			s.log.Error("could not tell whether guesses may be read", "err", err)
+		}
+		e.CanJudge, e.JudgeNeedsYes = err == nil, errors.Is(err, ai.ErrNotAgreed)
+	}
 	if prev, ok := lastAsked[question]; ok {
 		earlier, err := s.repo.AnswersOn(ctx, coupleID, prev)
 		if err != nil {
@@ -206,7 +215,7 @@ func (s *Service) Judge(ctx context.Context, userID uuid.UUID) (Entry, error) {
 	if err != nil {
 		return Entry{}, err
 	}
-	if s.judge == nil {
+	if !e.CanJudge {
 		return e, nil
 	}
 	waiting := waitingOnJudge(e)

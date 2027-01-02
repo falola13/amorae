@@ -56,6 +56,7 @@ type entryDTO struct {
 	Previous       *previousDTO `json:"previous,omitempty"`
 	CanGuess       bool         `json:"can_guess"`
 	CanJudge       bool         `json:"can_judge"`
+	JudgeNeedsYes  bool         `json:"judge_needs_yes"`
 }
 
 // previousDTO is the last time today's question was asked and both answered.
@@ -92,6 +93,7 @@ func toEntryDTO(e Entry) entryDTO {
 		TheirsAnswered: e.TheirsAnswered,
 		CanGuess:       e.CanGuess,
 		CanJudge:       e.CanJudge,
+		JudgeNeedsYes:  e.JudgeNeedsYes,
 	}
 	if e.Previous != nil {
 		dto.Previous = &previousDTO{

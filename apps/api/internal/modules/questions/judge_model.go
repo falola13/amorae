@@ -6,20 +6,17 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 )
 
-// This is one of two places in Amorae where anything the couple wrote leaves
-// this machine (the other is challenge ideas, which sends challenge and goal
-// titles only), so it is worth being plain about what goes and what does not.
+// What goes to the model, and what never does.
 //
 // Goes: the question as asked, one answer, and the guess that was aiming at
 // it. Does not go: who wrote either of them, their names, their ids, the
 // couple, the date, or any other day's words. The model is handed three
 // pieces of text with no way to tell whose they are.
 //
-// Zero data retention is a setting on the Groq account, not on a request; see
-// package groq.
+// Nothing goes at all until both of them have agreed (Service.Judge).
 
 const (
 	// Short, because the note is one line under a verdict and a model given
@@ -52,16 +49,16 @@ words. Be warm and plain. Never say how well they know each other, never
 scold, never congratulate at length, never use a score or a percentage, and
 never invent anything neither of them wrote.`
 
-// Groq reads guesses with a model on Groq. It is only ever constructed when
-// a key and a model are both configured; everywhere else the judge is nil
-// and the game plays without a reading.
-type Groq struct {
-	client *groq.Client
+// Model is a chat model that answers in JSON. ai.Writer is one.
+type Model interface {
+	JSON(ctx context.Context, messages []ai.Message, temperature float64) (string, error)
 }
 
-func NewGroq(key, model string) *Groq {
-	return &Groq{client: groq.New(key, model)}
-}
+// Reader is the Judge that asks a model. Where there is none the judge is nil
+// and the game plays without a reading.
+type Reader struct{ model Model }
+
+func NewReader(m Model) *Reader { return &Reader{model: m} }
 
 // SaidReading is a reading as the model worded it, before anything is
 // believed about it. Exported so the rules that refuse a bad one can be
@@ -82,18 +79,18 @@ type readingsPayload struct {
 // Read asks the model for one reading per round. It returns an error rather
 // than guessing when anything is off; the service treats that as "no reading
 // today" and leaves the guesses unread, which is a state the UI already has.
-func (g *Groq) Read(ctx context.Context, rounds []Round) ([]Reading, error) {
+func (r *Reader) Read(ctx context.Context, rounds []Round) ([]Reading, error) {
 	if len(rounds) == 0 {
 		return nil, nil
 	}
 
 	var user strings.Builder
-	for i, r := range rounds {
+	for i, round := range rounds {
 		fmt.Fprintf(&user, "Round %d\nQuestion: %s\nTheir answer: %s\nThe guess: %s\n\n",
-			i+1, r.Question, r.Answer, r.Guess)
+			i+1, round.Question, round.Answer, round.Guess)
 	}
 
-	content, err := g.client.JSON(ctx, []groq.Message{
+	content, err := r.model.JSON(ctx, []ai.Message{
 		{Role: "system", Content: judgeSystem},
 		{Role: "user", Content: strings.TrimSpace(user.String())},
 	}, 0.3)

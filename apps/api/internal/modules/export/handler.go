@@ -12,6 +12,7 @@ import (
 
 	"github.com/falola13/amorae/apps/api/internal/modules/auth"
 	"github.com/falola13/amorae/apps/api/internal/modules/couples"
+	"github.com/falola13/amorae/apps/api/internal/modules/studio"
 	"github.com/falola13/amorae/apps/api/internal/modules/user"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
 	"github.com/falola13/amorae/apps/api/internal/platform/authctx"
@@ -31,15 +32,22 @@ type consents interface {
 	ListByUser(ctx context.Context, userID uuid.UUID) ([]auth.Consent, error)
 }
 
+// studioExporter answers with what this person made, and what had opened to
+// them while they were still together. Never what their partner has waiting.
+type studioExporter interface {
+	Export(ctx context.Context, userID uuid.UUID, now, endedSince time.Time) (studio.Export, error)
+}
+
 type Handler struct {
 	users    users
 	couples  couplesReader
 	consents consents
+	studio   studioExporter
 	now      func() time.Time
 }
 
-func NewHandler(users users, couples couplesReader, consents consents, now func() time.Time) *Handler {
-	return &Handler{users: users, couples: couples, consents: consents, now: now}
+func NewHandler(users users, couples couplesReader, consents consents, studio studioExporter, now func() time.Time) *Handler {
+	return &Handler{users: users, couples: couples, consents: consents, studio: studio, now: now}
 }
 
 func (h *Handler) RegisterRoutes(r *httpx.Router) {
@@ -77,7 +85,8 @@ type exportDTO struct {
 	Consents   []consentDTO `json:"consents"`
 	Couple     *coupleDTO   `json:"couple"`
 	// Couples this person used to be in, while the retention window is open; empty once purged.
-	EndedCouples []coupleDTO `json:"ended_couples"`
+	EndedCouples []coupleDTO   `json:"ended_couples"`
+	Studio       studio.Export `json:"studio"`
 }
 
 func (h *Handler) export(w http.ResponseWriter, r *http.Request) {
@@ -124,6 +133,12 @@ func (h *Handler) export(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out.EndedCouples = append(out.EndedCouples, *c)
+	}
+
+	out.Studio, err = h.studio.Export(ctx, userID, h.now(), h.now().Add(-couples.RetentionWindow))
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
 	}
 
 	w.Header().Set("Content-Disposition", `attachment; filename="amorae-export.json"`)

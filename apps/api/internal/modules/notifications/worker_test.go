@@ -172,6 +172,7 @@ type fakeRepo struct {
 	birthdays  []BirthdayCandidate
 	surprises  []SurpriseCandidate
 	notified   map[uuid.UUID]bool
+	studio     []StudioCandidate
 	written    []WrittenCandidate
 	challenges []ChallengeCandidate
 	bothMarked []BothMarkedCandidate
@@ -223,6 +224,32 @@ func (f *fakeRepo) MarkSurpriseNotified(_ context.Context, id uuid.UUID, _ time.
 		f.notified = map[uuid.UUID]bool{}
 	}
 	f.notified[id] = true
+	return nil
+}
+func (f *fakeRepo) StudioReleases(context.Context, time.Time) ([]StudioCandidate, error) {
+	var out []StudioCandidate
+	for _, c := range f.studio {
+		if !f.notified[c.ReleaseID] {
+			out = append(out, c)
+		}
+	}
+	return out, nil
+}
+func (f *fakeRepo) ClaimStudioReleases(_ context.Context, _ uuid.UUID, ids []uuid.UUID, _ time.Time) (bool, error) {
+	if f.notified == nil {
+		f.notified = map[uuid.UUID]bool{}
+	}
+	claimed := false
+	for _, id := range ids {
+		claimed = claimed || !f.notified[id]
+		f.notified[id] = true
+	}
+	return claimed, nil
+}
+func (f *fakeRepo) ReleaseStudioClaim(_ context.Context, _ uuid.UUID, ids []uuid.UUID, _ time.Time) error {
+	for _, id := range ids {
+		delete(f.notified, id)
+	}
 	return nil
 }
 func (f *fakeRepo) RecentlyWritten(context.Context, time.Time) ([]WrittenCandidate, error) {

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
 )
 
 // What goes to the model, and what never does.
@@ -23,10 +23,10 @@ import (
 // whether faith content is welcome. Never: answers, prayers, the journal,
 // notes, reflections, any number anyone logged, names, emails or ids.
 
-// Model is a chat model that answers in JSON. groq.Client is one; tests and
+// Model is a chat model that answers in JSON. ai.Writer is one; tests and
 // local development use others.
 type Model interface {
-	JSON(ctx context.Context, messages []groq.Message, temperature float64) (string, error)
+	JSON(ctx context.Context, messages []ai.Message, temperature float64) (string, error)
 }
 
 // PastChallenge is one line of the history an idea is chosen from.
@@ -117,7 +117,7 @@ const ideaAttempts = 2
 // or that fits says does not fit, trying once more with the refusal fed back.
 // Every failure comes back as ErrIdeasUnavailable wrapped round the cause,
 // for the caller to log.
-func writeIdea(ctx context.Context, m Model, messages []groq.Message, fits func(Idea) error) (Idea, error) {
+func writeIdea(ctx context.Context, m Model, messages []ai.Message, fits func(Idea) error) (Idea, error) {
 	var last error
 	for attempt := 0; attempt < ideaAttempts; attempt++ {
 		reply, err := m.JSON(ctx, messages, 0.9)
@@ -134,8 +134,8 @@ func writeIdea(ctx context.Context, m Model, messages []groq.Message, fits func(
 		}
 		last = err
 		messages = append(messages,
-			groq.Message{Role: "assistant", Content: reply},
-			groq.Message{Role: "user", Content: "That could not be used: " + err.Error() + " Reply again with the corrected JSON only."},
+			ai.Message{Role: "assistant", Content: reply},
+			ai.Message{Role: "user", Content: "That could not be used: " + err.Error() + " Reply again with the corrected JSON only."},
 		)
 	}
 	return Idea{}, unavailable(last)
@@ -181,8 +181,8 @@ func unavailable(cause error) error {
 	return &e
 }
 
-func ideaMessages(b Brief) []groq.Message {
-	return []groq.Message{
+func ideaMessages(b Brief) []ai.Message {
+	return []ai.Message{
 		{Role: "system", Content: ideaSystem},
 		{Role: "user", Content: userBrief(b)},
 	}
@@ -190,9 +190,9 @@ func ideaMessages(b Brief) []groq.Message {
 
 // tweakMessages asks for the same idea changed the way somebody asked. The
 // request is the couple's own words, but only ever about this idea.
-func tweakMessages(b Brief, current Idea, request string) []groq.Message {
+func tweakMessages(b Brief, current Idea, request string) []ai.Message {
 	was, _ := json.Marshal(current)
-	return []groq.Message{
+	return []ai.Message{
 		{Role: "system", Content: ideaSystem},
 		{Role: "user", Content: userBrief(b)},
 		{Role: "assistant", Content: string(was)},
@@ -223,7 +223,7 @@ var cannedIdeas = []Idea{
 func ptr[T any](v T) *T { return &v }
 
 // JSON answers in the shape the real model would.
-func (c *Canned) JSON(_ context.Context, messages []groq.Message, _ float64) (string, error) {
+func (c *Canned) JSON(_ context.Context, messages []ai.Message, _ float64) (string, error) {
 	// A tweak hands back the idea it was given: there is nothing local to
 	// reword it with, and the round trip is what is being tried.
 	if len(messages) >= 3 && messages[2].Role == "assistant" {
@@ -253,16 +253,15 @@ func (c *Canned) JSON(_ context.Context, messages []groq.Message, _ float64) (st
 	return string(out), nil
 }
 
-// IdeaModel is the model ideas are written with: Groq when a key and a model
-// are both configured; the canned list in development without them; and
-// nil — ideas unavailable — anywhere else, so production never shows a
-// pretend idea.
-func IdeaModel(key, model, appEnv string, log *slog.Logger) Model {
-	if key != "" && model != "" {
-		return groq.New(key, model)
+// IdeaModel is the model ideas are written with: the app's own writer when
+// there is one; the canned list in development without it; and nil, ideas
+// unavailable, anywhere else, so production never shows a pretend idea.
+func IdeaModel(w *ai.Writer, appEnv string, log *slog.Logger) Model {
+	if w != nil {
+		return w
 	}
 	if appEnv == "development" {
-		log.Info("no Groq key: challenge ideas come from a short built-in list")
+		log.Info("no AI provider: challenge ideas come from a short built-in list")
 		return NewCanned()
 	}
 	return nil

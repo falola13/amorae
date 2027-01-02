@@ -14,6 +14,7 @@ import (
 	"github.com/falola13/amorae/apps/api/internal/config"
 	"github.com/falola13/amorae/apps/api/internal/modules/anniversary"
 	"github.com/falola13/amorae/apps/api/internal/modules/appreciation"
+	"github.com/falola13/amorae/apps/api/internal/modules/assist"
 	"github.com/falola13/amorae/apps/api/internal/modules/auth"
 	"github.com/falola13/amorae/apps/api/internal/modules/birthday"
 	"github.com/falola13/amorae/apps/api/internal/modules/challenges"
@@ -29,10 +30,12 @@ import (
 	"github.com/falola13/amorae/apps/api/internal/modules/notifications"
 	"github.com/falola13/amorae/apps/api/internal/modules/prayers"
 	"github.com/falola13/amorae/apps/api/internal/modules/questions"
+	"github.com/falola13/amorae/apps/api/internal/modules/studio"
 	"github.com/falola13/amorae/apps/api/internal/modules/themes"
 	"github.com/falola13/amorae/apps/api/internal/modules/timeline"
 	"github.com/falola13/amorae/apps/api/internal/modules/user"
 	"github.com/falola13/amorae/apps/api/internal/modules/yearbook"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/database"
 	"github.com/falola13/amorae/apps/api/internal/platform/httpx"
 	"github.com/falola13/amorae/apps/api/internal/platform/idempotency"
@@ -101,6 +104,11 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	// Truncated to match Postgres's microsecond precision, so a timestamp
 	// returned on write equals the one returned on later reads.
 	now := func() time.Time { return time.Now().UTC().Truncate(time.Microsecond) }
+
+	// Everything that asks a model asks through this: it decides who answers,
+	// keeps to the free allowances, and keeps private words from any provider
+	// that learns from them.
+	aiService := NewAI(cfg, db, m, log)
 	userSvc := user.NewService(userRepo, userPictures, now)
 
 	// In-memory rate limits, per process (swap for a Redis-backed limiter behind
@@ -150,11 +158,13 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	challengesRepo := challenges.NewPostgresRepository(db)
 	challengesSvc := challenges.NewService(challengesRepo, togetherCouples, now, notificationsWorker)
 
-	// Challenge ideas: written by the same Groq account as the guess judge
-	// below, and asked for both on demand and now and then on the worker's
-	// pass (a chore, so the cron tick drives it too).
-	ideaModel := challenges.IdeaModel(cfg.GroqAPIKey, cfg.GroqModel, cfg.AppEnv, log)
-	ideas := challenges.NewIdeas(challengesRepo, togetherCouples, ideaModel, now, notificationsWorker, log, nil)
+	// What reads the words of both needs a yes from both.
+	sharedAI := assist.NewShared(togetherCouples, assist.NewPostgresSharedConsents(db), aiService.SentTo(ai.Structured), now)
+
+	// Challenge ideas: asked for both on demand and now and then on the
+	// worker's pass (a chore, so the cron tick drives it too).
+	ideaModel := challenges.IdeaModel(aiService.Writer(ai.Structured, ai.Private), cfg.AppEnv, log)
+	ideas := challenges.NewIdeas(challengesRepo, togetherCouples, ideaModel, sharedAI.Allowed, now, notificationsWorker, log, nil)
 	if ideaModel != nil {
 		notificationsWorker.AddChore(ideas)
 	}
@@ -183,12 +193,27 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	// The daily question: answered in private, sealed until both have, and
 	// with it the guess at what the other will say. The judge that reads
 	// those guesses is the one thing here that talks to a model, so it stays
-	// nil unless a key and a model were both configured.
+	// nil unless a provider is set up.
 	var judge questions.Judge
-	if cfg.GroqAPIKey != "" && cfg.GroqModel != "" {
-		judge = questions.NewGroq(cfg.GroqAPIKey, cfg.GroqModel)
+	if w := aiService.Writer(ai.Structured, ai.Private); w != nil {
+		judge = questions.NewReader(w)
 	}
-	questionsSvc := questions.NewService(questions.NewPostgresRepository(db), togetherCouples, now, notificationsWorker, judge, log)
+	questionsSvc := questions.NewService(questions.NewPostgresRepository(db), togetherCouples, now, notificationsWorker, judge, sharedAI.Allowed, log)
+
+	// Studio: what one partner makes for the other, opened when they chose. The
+	// reader gets a store of its own that can only see what is due.
+	studioRegistry, err := studio.NewRegistry()
+	if err != nil {
+		db.Close()
+		return nil, fmt.Errorf("building the studio registry: %w", err)
+	}
+	studioSpaces := studioCouples{couples: couplesSvc}
+	studioRepo := studio.NewPostgresRepository(db, studioRegistry)
+	studioPictures := StudioStorage(photoStore)
+	studioSvc := studio.NewService(studioRepo, studioSpaces, studioEvents{events: eventsSvc, couples: studioSpaces}, db,
+		studioRegistry, now, studio.Options{Editing: cfg.StudioEnabled, Storage: studioPictures, Metrics: m, Log: log})
+	studioReader := studio.NewReader(studio.NewPostgresReader(db, studioRegistry), studioSpaces, studioRegistry, now)
+	notificationsWorker.AddChore(studio.NewCleanup(studioRepo, studioPictures, m))
 
 	// Leaving a couple freezes it; this deletes it once the retention window
 	// for both partners to read/export has passed (FR-PAIR-008).
@@ -217,10 +242,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	userHandler := user.NewHandler(userSvc)
 	authHandler := auth.NewHandler(authSvc)
 	couplesHandler := couples.NewHandler(couplesSvc, userSvc)
-	exportHandler := export.NewHandler(userSvc, couplesSvc, consentRepo, now)
-	// Prayer suggestions share the Groq account with challenge ideas.
+	exportHandler := export.NewHandler(userSvc, couplesSvc, consentRepo, studio.NewExporter(db), now)
 	prayerSuggestions := prayers.NewSuggestions(prayersRepo, togetherCouples,
-		prayers.SuggestionModel(cfg.GroqAPIKey, cfg.GroqModel, cfg.AppEnv, log), now, log)
+		prayers.SuggestionModel(aiService.Writer(ai.Structured, ai.Private), cfg.AppEnv, log), sharedAI.Allowed, now, log)
 	prayersHandler := prayers.NewHandler(prayersSvc).WithSuggestions(prayerSuggestions)
 	notificationsHandler := notifications.NewHandler(notificationsSvc)
 
@@ -244,11 +268,16 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	// Our year: the calendar year in their own words. The model, when there is
 	// one, only chooses which of their lines to show; without it plain rules do.
 	yearbookHandler := yearbook.NewHandler(yearbook.NewService(yearbook.NewPostgresRepository(db), togetherCouples,
-		yearPictures, yearbook.PickerModel(cfg.GroqAPIKey, cfg.GroqModel), now, log))
+		yearPictures, yearbook.PickerModel(aiService.Writer(ai.Structured, ai.Private)), sharedAI.Allowed, now, log))
 	// A letter each for the new year, sealed until 1 January.
 	newYearHandler := newyear.NewHandler(newyear.NewService(newyear.NewPostgresRepository(db), togetherCouples, now, notificationsWorker))
 	// Our Season: the year's theme, and what the two of them write under it.
 	themesHandler := themes.NewHandler(themes.NewService(themes.NewPostgresRepository(db), togetherCouples, now))
+	studioHandler := studio.NewHandler(studioSvc, studioReader, now)
+	// Help with a surprise or a plan: one line to a filled-in form, a first
+	// draft of some words, a picture to go with them.
+	assistHandler := assist.NewHandler(assist.NewService(assistPeople{couples: couplesSvc, users: userSvc}, assist.NewPostgresAllowance(db),
+		assist.NewPostgresConsents(db), assistHelpers(cfg, aiService, log), assistOptions(studioRegistry), now, log), sharedAI)
 	questionsHandler := questions.NewHandler(questionsSvc)
 	timelineHandler := timeline.NewHandler(timelineSvc)
 
@@ -273,11 +302,9 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	//
 	// InvalidateOnWrite sits inside it: any successful change then makes the
 	// next cron tick run a worker pass rather than skip as "nothing due".
-	v1 := router.Version(httpx.V1).
-		WithAuthed(
-			middleware.Idempotent(idempotency.NewPostgresStore(db), time.Now, log),
-			notifications.InvalidateOnWrite(notificationsWorker),
-		)
+	idempotent := middleware.Idempotent(idempotency.NewPostgresStore(db), time.Now, log)
+	invalidate := notifications.InvalidateOnWrite(notificationsWorker)
+	v1 := router.Version(httpx.V1).WithAuthed(idempotent, invalidate)
 	userHandler.RegisterRoutes(v1)
 	authHandler.RegisterRoutes(v1.With(middleware.RateLimit(authRequests, "auth")))
 	couplesHandler.RegisterRoutes(
@@ -298,6 +325,14 @@ func New(ctx context.Context, cfg config.Config, log *slog.Logger) (*App, error)
 	yearbookHandler.RegisterRoutes(v1)
 	newYearHandler.RegisterRoutes(v1)
 	themesHandler.RegisterRoutes(v1)
+	// Studio's stored replies hold private drafts, so membership is checked
+	// before one can be replayed; an upload's signature is never stored at all.
+	studioHandler.RegisterRoutes(
+		router.Version(httpx.V1).WithAuthed(studioHandler.Member, idempotent, invalidate),
+		router.Version(httpx.V1).WithAuthed(studioHandler.Member, invalidate),
+	)
+	// Not idempotent: a stored reply would keep a copy of what was suggested.
+	assistHandler.RegisterRoutes(router.Version(httpx.V1))
 	questionsHandler.RegisterRoutes(v1)
 	timelineHandler.RegisterRoutes(v1)
 

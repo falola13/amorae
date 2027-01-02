@@ -16,6 +16,7 @@ type seen struct {
 	dates      []ImportantDateCandidate
 	birthdays  []BirthdayCandidate
 	surprises  []SurpriseCandidate
+	studio     []StudioCandidate
 	challenges []ChallengeCandidate
 	memories   []MemoryAnniversaryCandidate
 	// When each notification held back this pass (quiet hours, the daily cap)
@@ -89,6 +90,9 @@ func nextDueFrom(now time.Time, s seen) time.Time {
 
 	// A surprise is due the minute it opens.
 	for _, c := range s.surprises {
+		consider(c.OpensAt)
+	}
+	for _, c := range s.studio {
 		consider(c.OpensAt)
 	}
 

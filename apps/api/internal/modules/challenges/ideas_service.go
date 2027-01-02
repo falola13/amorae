@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 )
 
 // BriefFacts is what the repository knows that an idea is written from; the
@@ -60,10 +62,11 @@ type Ideas struct {
 	couples Couples
 	// nil when there is no model: ideas are then unavailable, and the
 	// schedule does nothing.
-	model Model
-	now   func() time.Time
-	poker Poker
-	log   *slog.Logger
+	model   Model
+	allowed ai.Permission
+	now     func() time.Time
+	poker   Poker
+	log     *slog.Logger
 
 	// rng is shared by requests and the worker's pass; a *rand.Rand is not
 	// safe to share without a lock.
@@ -71,11 +74,11 @@ type Ideas struct {
 	rng *rand.Rand
 }
 
-func NewIdeas(repo IdeasRepository, couples Couples, model Model, now func() time.Time, poker Poker, log *slog.Logger, rng *rand.Rand) *Ideas {
+func NewIdeas(repo IdeasRepository, couples Couples, model Model, allowed ai.Permission, now func() time.Time, poker Poker, log *slog.Logger, rng *rand.Rand) *Ideas {
 	if rng == nil {
 		rng = rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
 	}
-	return &Ideas{repo: repo, couples: couples, model: model, now: now, poker: poker, log: log, rng: rng}
+	return &Ideas{repo: repo, couples: couples, model: model, allowed: allowed, now: now, poker: poker, log: log, rng: rng}
 }
 
 func (i *Ideas) random(f func(r *rand.Rand)) {
@@ -109,6 +112,9 @@ func (i *Ideas) Ask(ctx context.Context, userID uuid.UUID) (Suggestion, error) {
 	}
 	if i.model == nil {
 		return Suggestion{}, ErrIdeasUnavailable
+	}
+	if err := i.allowed.Check(ctx, coupleID); err != nil {
+		return Suggestion{}, err
 	}
 	now := i.now()
 	asked, err := i.repo.AskedToday(ctx, coupleID, now)
@@ -181,6 +187,9 @@ func (i *Ideas) Tweak(ctx context.Context, userID, id uuid.UUID, request string)
 	}
 	if i.model == nil {
 		return Suggestion{}, ErrIdeasUnavailable
+	}
+	if err := i.allowed.Check(ctx, coupleID); err != nil {
+		return Suggestion{}, err
 	}
 	facts, err := i.repo.BriefFacts(ctx, coupleID, now)
 	if err != nil {
@@ -317,6 +326,13 @@ func (i *Ideas) runFor(ctx context.Context, c IdeaCouple, now time.Time) error {
 		// One is already waiting; another would only replace it.
 		i.random(func(r *rand.Rand) { next = RetryIdeaAt(now, zone, r) })
 	default:
+		if err := i.allowed.Check(ctx, c.ID); errors.Is(err, ai.ErrNotAgreed) {
+			// Look again before long, in case they have both said yes by then.
+			i.random(func(r *rand.Rand) { next = RetryIdeaAt(now, zone, r) })
+			break
+		} else if err != nil {
+			return err
+		}
 		if _, err := i.suggest(ctx, c.ID, SourceScheduled, now); err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()

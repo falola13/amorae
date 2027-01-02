@@ -12,10 +12,10 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/falola13/amorae/apps/api/internal/modules/yearbook"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
 	"github.com/falola13/amorae/apps/api/internal/platform/database"
 	"github.com/falola13/amorae/apps/api/internal/platform/database/dbtest"
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
 )
 
 type fixedCouple struct{ coupleID uuid.UUID }
@@ -36,7 +36,7 @@ type model struct {
 	asked []string
 }
 
-func (m *model) JSON(_ context.Context, messages []groq.Message, _ float64) (string, error) {
+func (m *model) JSON(_ context.Context, messages []ai.Message, _ float64) (string, error) {
 	m.asked = append(m.asked, messages[len(messages)-1].Content)
 	return m.reply, m.err
 }
@@ -141,7 +141,12 @@ func seed(t *testing.T, db *database.DB, coupleID, ada, ben uuid.UUID) seeded {
 }
 
 func newService(db *database.DB, coupleID uuid.UUID, m yearbook.Model, clock *time.Time) *yearbook.Service {
+	return newServiceIf(db, coupleID, m, clock, true)
+}
+
+func newServiceIf(db *database.DB, coupleID uuid.UUID, m yearbook.Model, clock *time.Time, agreed bool) *yearbook.Service {
 	return yearbook.NewService(yearbook.NewPostgresRepository(db), fixedCouple{coupleID}, album{}, m,
+		func(context.Context, uuid.UUID) (bool, error) { return agreed, nil },
 		func() time.Time { return *clock }, quiet())
 }
 
@@ -344,4 +349,23 @@ func TestService_AModelThatFailsStillOpensTheBook(t *testing.T) {
 	if len(m.asked) != 1 {
 		t.Errorf("a failing model was asked %d times in one day", len(m.asked))
 	}
+}
+
+func TestService_TheModelWaitsForBothToAgree(t *testing.T) {
+	db := dbtest.New(t)
+	coupleID, ada, ben := pair(t, db)
+	seed(t, db, coupleID, ada, ben)
+	clock := time.Date(2026, time.December, 30, 12, 0, 0, 0, time.UTC)
+	m := &refusingModel{t: t}
+	book, err := newServiceIf(db, coupleID, m, &clock, false).Get(context.Background(), ada, 2026)
+	if err != nil || len(book.Notes) == 0 {
+		t.Fatalf("the book should open by the rules: %+v, %v", book.Notes, err)
+	}
+}
+
+type refusingModel struct{ t *testing.T }
+
+func (m *refusingModel) JSON(context.Context, []ai.Message, float64) (string, error) {
+	m.t.Error("the model was sent their words without a yes from both")
+	return "{}", nil
 }

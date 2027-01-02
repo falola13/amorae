@@ -429,6 +429,8 @@ const (
 	KindBirthdayLetterReminder = "birthday_letter_reminder"
 	// A birthday note or moment their partner timed has just opened.
 	KindBirthdaySurprise = "birthday_surprise"
+	// Something their partner made in Studio has opened. Never says what.
+	KindStudioRelease = "studio_release"
 )
 
 // AllKinds is every kind there is. A kind missing from here is a kind no
@@ -443,6 +445,7 @@ var AllKinds = []string{
 	KindQuestionAnswered, KindChallengeIdea, KindChallengeProposed,
 	KindChallengeAccepted, KindChallengeDeclined,
 	KindBirthdayToday, KindBirthdayLetterReminder, KindBirthdaySurprise,
+	KindStudioRelease,
 }
 
 // OccursOn reports whether a date recurs on the given day (same month and

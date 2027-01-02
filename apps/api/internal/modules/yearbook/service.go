@@ -2,6 +2,7 @@ package yearbook
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"slices"
 	"time"
@@ -9,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/falola13/amorae/apps/api/internal/modules/anniversary"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 )
 
 // Repository is what this service needs of storage. Every range is from
@@ -47,13 +49,14 @@ type Service struct {
 	// nil when Cloudinary isn't configured.
 	pictures Pictures
 	// nil when no model is configured: the rules choose.
-	model Model
-	now   func() time.Time
-	log   *slog.Logger
+	model   Model
+	allowed ai.Permission
+	now     func() time.Time
+	log     *slog.Logger
 }
 
-func NewService(repo Repository, couples Couples, pictures Pictures, model Model, now func() time.Time, log *slog.Logger) *Service {
-	return &Service{repo: repo, couples: couples, pictures: pictures, model: model, now: now, log: log}
+func NewService(repo Repository, couples Couples, pictures Pictures, model Model, allowed ai.Permission, now func() time.Time, log *slog.Logger) *Service {
+	return &Service{repo: repo, couples: couples, pictures: pictures, model: model, allowed: allowed, now: now, log: log}
 }
 
 type home struct {
@@ -170,11 +173,20 @@ func (s *Service) Get(ctx context.Context, userID uuid.UUID, year int) (Book, er
 // otherwise chosen now and kept. Nothing in here can fail the book: a model
 // that is down or a pick that cannot be stored leaves the rules' choice.
 func (s *Service) picks(ctx context.Context, h home, year int, last time.Time, c Candidates) Picks {
+	model := s.model
+	if model != nil {
+		if err := s.allowed.Check(ctx, h.coupleID); err != nil {
+			if !errors.Is(err, ai.ErrNotAgreed) {
+				s.log.WarnContext(ctx, "could not tell whether the model may choose", "error", err)
+			}
+			model = nil
+		}
+	}
 	kept, err := s.repo.Kept(ctx, h.coupleID, year)
 	if err != nil {
 		s.log.WarnContext(ctx, "the year's picks could not be read", "error", err)
 	}
-	if kept != nil && kept.Fresh(h.today, last, s.model != nil) {
+	if kept != nil && kept.Fresh(h.today, last, model != nil) {
 		// Lines written since are let in by the rules; a line since deleted
 		// is passed over when the picks are read.
 		return Choose(c, kept.Picks)
@@ -182,8 +194,8 @@ func (s *Service) picks(ctx context.Context, h home, year int, last time.Time, c
 
 	var wanted Picks
 	source := SourceRules
-	if s.model != nil && !c.Empty() {
-		if wanted, err = ask(ctx, s.model, c); err != nil {
+	if model != nil && !c.Empty() {
+		if wanted, err = ask(ctx, model, c); err != nil {
 			s.log.WarnContext(ctx, "the model did not choose the year's lines", "error", err)
 			wanted = Picks{}
 		} else {

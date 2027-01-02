@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 )
 
 func on(year int, month time.Month, d int) time.Time {
@@ -210,4 +210,4 @@ func TestClip_CutsALongLineAndFlattensIt(t *testing.T) {
 	}
 }
 
-var _ Model = (*groq.Client)(nil)
+var _ Model = (*ai.Writer)(nil)

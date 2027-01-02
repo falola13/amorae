@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/falola13/amorae/apps/api/internal/modules/questions"
 	"github.com/falola13/amorae/apps/api/internal/platform/database/dbtest"
 )
@@ -50,7 +52,7 @@ func TestGuess_IsSealedAndCannotBeWrittenAfterTheReveal(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 11, 20, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, bothAgreed, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	t.Run("a guess may be written while theirs is sealed", func(t *testing.T) {
@@ -122,7 +124,7 @@ func TestGuess_PlayingIsOptional(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 11, 21, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, bothAgreed, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	// One plays, one does not. An empty guess is "I would rather just answer".
@@ -146,7 +148,7 @@ func TestGuess_Reading(t *testing.T) {
 	clock := time.Date(2026, 11, 22, 9, 0, 0, 0, time.UTC)
 	judge := &fakeJudge{}
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge, slog.New(slog.DiscardHandler))
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge, bothAgreed, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	app.answerGuessing(ada, adaAnswer, adaGuess)
@@ -214,7 +216,7 @@ func TestGuess_ReadingFailureIsNotTheCouplesProblem(t *testing.T) {
 	clock := time.Date(2026, 11, 23, 9, 0, 0, 0, time.UTC)
 	judge := &fakeJudge{fail: context.DeadlineExceeded}
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge, slog.New(slog.DiscardHandler))
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge, bothAgreed, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	app.answerGuessing(ada, adaAnswer, adaGuess)
@@ -239,7 +241,7 @@ func TestGuess_NoJudgeConfigured(t *testing.T) {
 	coupleID, ada, bo := pair(t, db)
 	clock := time.Date(2026, 11, 24, 9, 0, 0, 0, time.UTC)
 	svc := questions.NewService(questions.NewPostgresRepository(db),
-		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, slog.New(slog.DiscardHandler))
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, nil, bothAgreed, slog.New(slog.DiscardHandler))
 	app := newAPI(t, svc)
 
 	app.answerGuessing(ada, adaAnswer, adaGuess)
@@ -312,4 +314,34 @@ func TestParseReadings(t *testing.T) {
 			t.Errorf("a cut note does not say it was cut: %q", got[0].Note)
 		}
 	})
+}
+
+// bothAgreed is two people who have said yes to their words being sent.
+func bothAgreed(context.Context, uuid.UUID) (bool, error) { return true, nil }
+
+func TestGuess_ReadingWaitsForBothToAgree(t *testing.T) {
+	db := dbtest.New(t)
+	coupleID, ada, bo := pair(t, db)
+	clock := time.Date(2026, 11, 25, 9, 0, 0, 0, time.UTC)
+	judge, agreed := &fakeJudge{}, false
+	svc := questions.NewService(questions.NewPostgresRepository(db),
+		couplesOf{ada: coupleID, bo: coupleID}, func() time.Time { return clock }, nil, judge,
+		func(context.Context, uuid.UUID) (bool, error) { return agreed, nil }, slog.New(slog.DiscardHandler))
+	ctx := context.Background()
+	app := newAPI(t, svc)
+	app.answerGuessing(ada, adaAnswer, adaGuess)
+	if e, err := svc.Today(ctx, ada); err != nil || e.JudgeNeedsYes {
+		t.Errorf("asked for a yes with nothing to read: %+v %v", e, err)
+	}
+	app.answerGuessing(bo, boAnswer, boGuess)
+
+	e, err := svc.Judge(ctx, ada)
+	if err != nil || judge.calls != 0 || e.CanJudge || !e.JudgeNeedsYes || e.Theirs == nil {
+		t.Fatalf("without a yes: %+v, %v, %d calls", e, err, judge.calls)
+	}
+	agreed = true
+	e, err = svc.Judge(ctx, ada)
+	if err != nil || judge.calls != 1 || e.JudgeNeedsYes || e.Mine.Verdict == "" {
+		t.Errorf("after a yes from both: %+v, %v, %d calls", e, err, judge.calls)
+	}
 }

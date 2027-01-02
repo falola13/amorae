@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 )
 
 // SuggestionRepository is what suggestions need of storage.
@@ -21,13 +23,14 @@ type Suggestions struct {
 	repo    SuggestionRepository
 	couples Couples
 	// nil when there is no model: suggestions are then unavailable.
-	model Model
-	now   func() time.Time
-	log   *slog.Logger
+	model   Model
+	allowed ai.Permission
+	now     func() time.Time
+	log     *slog.Logger
 }
 
-func NewSuggestions(repo SuggestionRepository, couples Couples, model Model, now func() time.Time, log *slog.Logger) *Suggestions {
-	return &Suggestions{repo: repo, couples: couples, model: model, now: now, log: log}
+func NewSuggestions(repo SuggestionRepository, couples Couples, model Model, allowed ai.Permission, now func() time.Time, log *slog.Logger) *Suggestions {
+	return &Suggestions{repo: repo, couples: couples, model: model, allowed: allowed, now: now, log: log}
 }
 
 // Suggest writes a set of points for this couple and this week, shaped by
@@ -46,6 +49,9 @@ func (s *Suggestions) Suggest(ctx context.Context, userID uuid.UUID, request str
 	}
 	if s.model == nil {
 		return nil, ErrSuggestionsUnavailable
+	}
+	if err := s.allowed.Check(ctx, cc.CoupleID); err != nil {
+		return nil, err
 	}
 
 	now := s.now()

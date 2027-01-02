@@ -1,6 +1,7 @@
 package challenges_test
 
 import (
+	"context"
 	"encoding/json"
 	"log/slog"
 	"math/rand/v2"
@@ -26,7 +27,7 @@ func TestIdeas_Routes(t *testing.T) {
 	clk := &clock{t: time.Date(2026, 12, 18, 11, 0, 0, 0, time.UTC)}
 	repo := challenges.NewPostgresRepository(db)
 	svc := challenges.NewService(repo, fixedCouple{coupleID}, clk.now, noPoke{})
-	ideas := challenges.NewIdeas(repo, fixedCouple{coupleID}, &ideaModel{reply: togetherCount}, clk.now, noPoke{},
+	ideas := challenges.NewIdeas(repo, fixedCouple{coupleID}, &ideaModel{reply: togetherCount}, bothAgreed, clk.now, noPoke{},
 		slog.New(slog.DiscardHandler), rand.New(rand.NewPCG(3, 4)))
 
 	mux := http.NewServeMux()
@@ -107,3 +108,6 @@ func TestIdeas_Routes(t *testing.T) {
 		t.Errorf("dismiss a taken idea = %d %v", status, out)
 	}
 }
+
+// bothAgreed is two people who have said yes to their words being sent.
+func bothAgreed(context.Context, uuid.UUID) (bool, error) { return true, nil }

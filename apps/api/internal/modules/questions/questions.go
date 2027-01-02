@@ -71,6 +71,9 @@ type Entry struct {
 	// CanJudge says both answers are open, at least one guess is waiting on a
 	// reading, and there is a judge to give one.
 	CanJudge bool
+	// JudgeNeedsYes says it could be, once both of them agree to their words
+	// being sent.
+	JudgeNeedsYes bool
 }
 
 // ValidateGuess trims and bounds a guess. Unlike an answer it may be empty:

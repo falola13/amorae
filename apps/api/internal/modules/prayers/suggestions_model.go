@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 )
 
 // What goes to the model, and what never does.
@@ -23,10 +23,10 @@ import (
 // Never: the journal, question answers, reflections, notes, anyone's name or
 // email, or any id.
 
-// Model is a chat model that answers in JSON. groq.Client is one; tests and
+// Model is a chat model that answers in JSON. ai.Writer is one; tests and
 // local development use others.
 type Model interface {
-	JSON(ctx context.Context, messages []groq.Message, temperature float64) (string, error)
+	JSON(ctx context.Context, messages []ai.Message, temperature float64) (string, error)
 }
 
 // BriefRequest is one prayer request, from the asker's side.
@@ -143,7 +143,7 @@ const suggestionAttempts = 2
 // once more with the refusal fed back. Every failure is ErrSuggestionsFailed
 // wrapped round the cause, for the caller to log and never to show.
 func writePoints(ctx context.Context, m Model, b SuggestionBrief) ([]PointIdea, error) {
-	messages := []groq.Message{
+	messages := []ai.Message{
 		{Role: "system", Content: suggestionSystem},
 		{Role: "user", Content: suggestionBrief(b)},
 	}
@@ -160,8 +160,8 @@ func writePoints(ctx context.Context, m Model, b SuggestionBrief) ([]PointIdea, 
 		}
 		last = err
 		messages = append(messages,
-			groq.Message{Role: "assistant", Content: reply},
-			groq.Message{Role: "user", Content: "That could not be used: " + err.Error() + " Reply again with the corrected JSON only."},
+			ai.Message{Role: "assistant", Content: reply},
+			ai.Message{Role: "user", Content: "That could not be used: " + err.Error() + " Reply again with the corrected JSON only."},
 		)
 	}
 	return nil, suggestionsFailed(last)
@@ -202,7 +202,7 @@ var cannedPoints = []PointIdea{
 }
 
 // JSON answers in the shape the real model would.
-func (c *Canned) JSON(_ context.Context, _ []groq.Message, _ float64) (string, error) {
+func (c *Canned) JSON(_ context.Context, _ []ai.Message, _ float64) (string, error) {
 	pool := append([]PointIdea(nil), cannedPoints...)
 	rand.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
 	out, err := json.Marshal(map[string]any{"points": pool[:3+rand.IntN(2)]})
@@ -212,16 +212,16 @@ func (c *Canned) JSON(_ context.Context, _ []groq.Message, _ float64) (string, e
 	return string(out), nil
 }
 
-// SuggestionModel is the model prayer suggestions are written with: Groq when
-// a key and a model are both configured; the canned list in development
-// without them; and nil — suggestions unavailable — anywhere else, so
-// production never shows a pretend suggestion.
-func SuggestionModel(key, model, appEnv string, log *slog.Logger) Model {
-	if key != "" && model != "" {
-		return groq.New(key, model)
+// SuggestionModel is the model prayer suggestions are written with: the app's
+// own writer when there is one; the canned list in development without it; and
+// nil, suggestions unavailable, anywhere else, so production never shows a
+// pretend suggestion.
+func SuggestionModel(w *ai.Writer, appEnv string, log *slog.Logger) Model {
+	if w != nil {
+		return w
 	}
 	if appEnv == "development" {
-		log.Info("no Groq key: prayer suggestions come from a short built-in list")
+		log.Info("no AI provider: prayer suggestions come from a short built-in list")
 		return NewCanned()
 	}
 	return nil

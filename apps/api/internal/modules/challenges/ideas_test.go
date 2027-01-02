@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
 )
 
 func goodIdea() Idea {
@@ -234,11 +234,11 @@ func TestTargetCategory(t *testing.T) {
 type scriptedModel struct {
 	replies []string
 	err     error
-	calls   [][]groq.Message
+	calls   [][]ai.Message
 }
 
-func (m *scriptedModel) JSON(_ context.Context, messages []groq.Message, _ float64) (string, error) {
-	m.calls = append(m.calls, append([]groq.Message(nil), messages...))
+func (m *scriptedModel) JSON(_ context.Context, messages []ai.Message, _ float64) (string, error) {
+	m.calls = append(m.calls, append([]ai.Message(nil), messages...))
 	if m.err != nil {
 		return "", m.err
 	}

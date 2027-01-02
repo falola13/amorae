@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/apperr"
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
 )
 
 func goodPoints(n int) []PointIdea {
@@ -146,11 +146,11 @@ func TestSuggestionBrief(t *testing.T) {
 type scripted struct {
 	replies []string
 	err     error
-	sent    [][]groq.Message
+	sent    [][]ai.Message
 }
 
-func (s *scripted) JSON(_ context.Context, m []groq.Message, _ float64) (string, error) {
-	s.sent = append(s.sent, append([]groq.Message(nil), m...))
+func (s *scripted) JSON(_ context.Context, m []ai.Message, _ float64) (string, error) {
+	s.sent = append(s.sent, append([]ai.Message(nil), m...))
 	if s.err != nil {
 		return "", s.err
 	}
@@ -218,13 +218,13 @@ func TestCanned_AnswersAValidSet(t *testing.T) {
 }
 
 func TestSuggestionModel(t *testing.T) {
-	if SuggestionModel("", "", "production", nilLogger()) != nil {
-		t.Error("production without a key must have no model")
+	if SuggestionModel(nil, "production", nilLogger()) != nil {
+		t.Error("production without a provider must have no model")
 	}
-	if SuggestionModel("", "", "development", nilLogger()) == nil {
-		t.Error("development without a key should have the canned model")
+	if SuggestionModel(nil, "development", nilLogger()) == nil {
+		t.Error("development without a provider should have the canned model")
 	}
-	if SuggestionModel("k", "m", "production", nilLogger()) == nil {
-		t.Error("a key should give a model")
+	if SuggestionModel(&ai.Writer{}, "production", nilLogger()) == nil {
+		t.Error("a provider should give a model")
 	}
 }

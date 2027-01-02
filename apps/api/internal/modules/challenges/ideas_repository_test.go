@@ -11,17 +11,19 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/falola13/amorae/apps/api/internal/modules/challenges"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/database"
 	"github.com/falola13/amorae/apps/api/internal/platform/database/dbtest"
-	"github.com/falola13/amorae/apps/api/internal/platform/groq"
 )
 
 // ideaModel answers every request with the same idea.
 type ideaModel struct {
 	reply string
+	asks  int
 }
 
-func (m *ideaModel) JSON(context.Context, []groq.Message, float64) (string, error) {
+func (m *ideaModel) JSON(context.Context, []ai.Message, float64) (string, error) {
+	m.asks++
 	return m.reply, nil
 }
 
@@ -45,9 +47,10 @@ type ideasFixture struct {
 	poked    *pokes
 	coupleID uuid.UUID
 	a, b     uuid.UUID
+	agreed   bool
 }
 
-func newIdeas(t *testing.T, reply string) ideasFixture {
+func newIdeas(t *testing.T, reply string) *ideasFixture {
 	t.Helper()
 	db := dbtest.New(t)
 	coupleID, a, b := pair(t, db, "Africa/Lagos")
@@ -55,14 +58,56 @@ func newIdeas(t *testing.T, reply string) ideasFixture {
 	repo := challenges.NewPostgresRepository(db)
 	model := &ideaModel{reply: reply}
 	poked := &pokes{}
-	return ideasFixture{
+	f := &ideasFixture{
 		db:       db,
 		svc:      challenges.NewService(repo, fixedCouple{coupleID}, clk.now, poked),
-		ideas:    challenges.NewIdeas(repo, fixedCouple{coupleID}, model, clk.now, poked, slog.New(slog.DiscardHandler), rand.New(rand.NewPCG(1, 2))),
 		model:    model,
 		clk:      clk,
 		poked:    poked,
 		coupleID: coupleID, a: a, b: b,
+		agreed: true,
+	}
+	f.ideas = challenges.NewIdeas(repo, fixedCouple{coupleID}, model, f.permission, clk.now, poked, slog.New(slog.DiscardHandler), rand.New(rand.NewPCG(1, 2)))
+	return f
+}
+
+func (f *ideasFixture) permission(context.Context, uuid.UUID) (bool, error) { return f.agreed, nil }
+
+func TestIdeas_WaitForBothToAgree(t *testing.T) {
+	f := newIdeas(t, togetherCount)
+	ctx := context.Background()
+	idea, err := f.ideas.Ask(ctx, f.a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	asked := f.model.asks
+	f.agreed = false
+	if _, err := f.ideas.Ask(ctx, f.a); !errors.Is(err, ai.ErrNotAgreed) {
+		t.Errorf("asking: %v", err)
+	}
+	if _, err := f.ideas.Tweak(ctx, f.a, idea.ID, "shorter"); !errors.Is(err, ai.ErrNotAgreed) {
+		t.Errorf("changing: %v", err)
+	}
+	if err := f.ideas.Dismiss(ctx, f.a, idea.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.ideas.Dismiss(ctx, f.b, idea.ID); err != nil {
+		t.Fatal(err)
+	}
+	// The schedule too, however often it comes round.
+	now := f.clk.t
+	for range 20 {
+		next, err := f.ideas.Run(ctx, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !next.After(now) {
+			t.Fatalf("next look at %s is not after %s", next, now)
+		}
+		now = next
+	}
+	if f.model.asks != asked {
+		t.Errorf("the model was asked %d times without a yes from both", f.model.asks-asked)
 	}
 }
 
@@ -251,7 +296,7 @@ func TestIdeas_AskLimitAndReplace(t *testing.T) {
 	}
 }
 
-func cur(t *testing.T, f ideasFixture) challenges.Suggestion {
+func cur(t *testing.T, f *ideasFixture) challenges.Suggestion {
 	t.Helper()
 	s, ok, err := f.ideas.Current(context.Background(), f.a)
 	if err != nil || !ok {
@@ -358,7 +403,7 @@ func TestIdeas_RunSchedules(t *testing.T) {
 	}
 }
 
-func ideasFor(t *testing.T, f ideasFixture) int {
+func ideasFor(t *testing.T, f *ideasFixture) int {
 	t.Helper()
 	var n int
 	if err := f.db.Q(context.Background()).QueryRow(context.Background(),
@@ -368,7 +413,7 @@ func ideasFor(t *testing.T, f ideasFixture) int {
 	return n
 }
 
-func nextAt(t *testing.T, f ideasFixture) time.Time {
+func nextAt(t *testing.T, f *ideasFixture) time.Time {
 	t.Helper()
 	var at time.Time
 	if err := f.db.Q(context.Background()).QueryRow(context.Background(),

@@ -43,21 +43,27 @@ type Config struct {
 	CloudinaryAPIKey    string
 	CloudinaryAPISecret string
 
-	// Groq reads the guesses in the daily question's game: how close one
-	// partner came to what the other said. Both or neither — a key with no
-	// model named is a guess at a model name, and model names expire.
+	// The AI providers, every one of them optional and on a free plan. With
+	// none, the guess game plays without a reading, challenge ideas and prayer
+	// suggestions are unavailable (a short built-in list stands in during
+	// development), and the yearbook is picked by rule. What each feature
+	// sends is written at the top of its own model file; platform/ai decides
+	// who may be sent it, and docs/AI.md says how to set each one up.
 	//
-	// The same pair writes challenge ideas, from challenge and goal titles
-	// only (challenges.Brief); in development without them a short built-in
-	// list stands in, and in production ideas are simply unavailable.
-	//
-	// Leaving these empty is the safe default and costs only the reading:
-	// the game itself plays without them. Setting them sends the question,
-	// one answer and one guess to Groq (never names, ids or dates). Zero
-	// data retention is a setting on the Groq account under Data Controls,
-	// not something the request can ask for — turn it on there first.
-	GroqAPIKey string
-	GroqModel  string
+	// Zero data retention is a setting on the Groq account under Data
+	// Controls, not something a request can ask for: turn it on there first.
+	AI AI
+
+	// StudioEnabled opens Amorae Studio for making and scheduling. Off, which
+	// is the default, closes only that: anything already scheduled still
+	// opens, can still be read, and can still be cancelled.
+	StudioEnabled bool
+
+	// StudioAIEnabled lets somebody describe a surprise or a plan in one line
+	// and have the form filled in, and get help with words and pictures in
+	// Studio. Off by default and apart from the keys, so that nothing typed
+	// there is sent until somebody has decided it should be.
+	StudioAIEnabled bool
 
 	// MigrateOnStart applies pending migrations before serving. Off by
 	// default (the normal shape is a one-shot job before deploy); exists for
@@ -201,10 +207,9 @@ func Load() (Config, error) {
 			"CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET: set all three or none"))
 	}
 
-	groqKey := getEnv("GROQ_API_KEY", "")
-	groqModel := getEnv("GROQ_MODEL", "")
-	if (groqKey == "") != (groqModel == "") {
-		errs = append(errs, errors.New("GROQ_API_KEY and GROQ_MODEL: set both or neither"))
+	aiConfig, err := loadAI()
+	if err != nil {
+		errs = append(errs, err)
 	}
 
 	// Same length floor as the BFF secret — it's the only thing gating this endpoint.
@@ -229,8 +234,9 @@ func Load() (Config, error) {
 		CloudinaryCloudName: cloudName,
 		CloudinaryAPIKey:    cloudKey,
 		CloudinaryAPISecret: cloudSecret,
-		GroqAPIKey:          groqKey,
-		GroqModel:           groqModel,
+		AI:                  aiConfig,
+		StudioEnabled:       getEnv("STUDIO_ENABLED", "") == "true",
+		StudioAIEnabled:     getEnv("STUDIO_AI_ENABLED", "") == "true",
 		HTTPAddr:            httpAddr(),
 		DatabaseURL:         databaseURL,
 		DBMaxConns:          dbMaxConns,

@@ -20,11 +20,17 @@ import (
 
 	"github.com/joho/godotenv"
 
+	"github.com/falola13/amorae/apps/api/internal/app"
 	"github.com/falola13/amorae/apps/api/internal/config"
+	"github.com/falola13/amorae/apps/api/internal/modules/assist"
 	"github.com/falola13/amorae/apps/api/internal/modules/challenges"
 	"github.com/falola13/amorae/apps/api/internal/modules/notifications"
+	"github.com/falola13/amorae/apps/api/internal/modules/studio"
+	"github.com/falola13/amorae/apps/api/internal/platform/ai"
 	"github.com/falola13/amorae/apps/api/internal/platform/database"
 	"github.com/falola13/amorae/apps/api/internal/platform/logger"
+	"github.com/falola13/amorae/apps/api/internal/platform/metrics"
+	"github.com/falola13/amorae/apps/api/internal/platform/photos"
 	"github.com/falola13/amorae/apps/api/internal/platform/push"
 )
 
@@ -74,13 +80,25 @@ func run() error {
 		log.Warn("no VAPID keys: notifications will be logged, not sent")
 	}
 
+	m := metrics.New()
 	now := func() time.Time { return time.Now().UTC().Truncate(time.Microsecond) }
 	worker := notifications.NewWorker(notifications.NewPostgresRepository(db), sender, now, log)
 	// The same challenge-idea schedule the API's cron tick runs. Only Run is
 	// ever called here, which needs neither a couple lookup nor a poker.
-	if model := challenges.IdeaModel(cfg.GroqAPIKey, cfg.GroqModel, cfg.AppEnv, log); model != nil {
-		worker.AddChore(challenges.NewIdeas(challenges.NewPostgresRepository(db), nil, model, now, nil, log, nil))
+	aiService := app.NewAI(cfg, db, m, log)
+	if model := challenges.IdeaModel(aiService.Writer(ai.Structured, ai.Private), cfg.AppEnv, log); model != nil {
+		// Only ever asked about a couple, so it needs no way to look one up.
+		allowed := assist.NewShared(nil, assist.NewPostgresSharedConsents(db), aiService.SentTo(ai.Structured), now).Allowed
+		worker.AddChore(challenges.NewIdeas(challenges.NewPostgresRepository(db), nil, model, allowed, now, nil, log, nil))
 	}
+
+	// Studio photographs nothing shows any more, as the API's cron tick does it.
+	studioRegistry, err := studio.NewRegistry()
+	if err != nil {
+		return fmt.Errorf("building the studio registry: %w", err)
+	}
+	worker.AddChore(studio.NewCleanup(studio.NewPostgresRepository(db, studioRegistry),
+		app.StudioStorage(photos.New(cfg.CloudinaryCloudName, cfg.CloudinaryAPIKey, cfg.CloudinaryAPISecret)), m))
 
 	log.Info("worker started", "tick", tick)
 	ticker := time.NewTicker(tick)

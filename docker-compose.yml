@@ -76,10 +76,22 @@ services:
       CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
       CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
       CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
-      # Both or neither. Empty means the guess game plays without a reading,
-      # which is a state it is built for rather than a degraded one.
+      # AI providers, all optional: see docs/AI.md. With none, everything that
+      # would have used one still works by hand.
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      AI_PROVIDERS: ${AI_PROVIDERS:-}
+      # Making things in Studio. Off unless this is "true".
+      STUDIO_ENABLED: ${STUDIO_ENABLED:-}
+      # Help with words, pictures and forms from those providers. Off unless "true".
+      STUDIO_AI_ENABLED: ${STUDIO_AI_ENABLED:-}
     ports:
       - "127.0.0.1:8088:8088"
     depends_on:

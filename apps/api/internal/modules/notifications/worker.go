@@ -674,6 +674,9 @@ type WorkerRepository interface {
 	Birthdays(ctx context.Context, now time.Time) ([]BirthdayCandidate, error)
 	Surprises(ctx context.Context, now time.Time) ([]SurpriseCandidate, error)
 	MarkSurpriseNotified(ctx context.Context, id uuid.UUID, at time.Time) error
+	StudioReleases(ctx context.Context, now time.Time) ([]StudioCandidate, error)
+	ClaimStudioReleases(ctx context.Context, recipientID uuid.UUID, ids []uuid.UUID, at time.Time) (bool, error)
+	ReleaseStudioClaim(ctx context.Context, recipientID uuid.UUID, ids []uuid.UUID, at time.Time) error
 	RecentlyWritten(ctx context.Context, since time.Time) ([]WrittenCandidate, error)
 	LiveChallenges(ctx context.Context) ([]ChallengeCandidate, error)
 	BothMarkedDays(ctx context.Context, since time.Time) ([]BothMarkedCandidate, error)
@@ -971,6 +974,11 @@ func (w *Worker) pass(ctx context.Context, now time.Time, looked *seen) (int, er
 
 	// First, and outside the budget: these open at a minute somebody chose.
 	surprised, err := w.sendSurprises(ctx, now, looked)
+	if err != nil {
+		return surprised, err
+	}
+	opened, err := w.sendStudio(ctx, now, looked)
+	surprised += opened
 	if err != nil {
 		return surprised, err
 	}
