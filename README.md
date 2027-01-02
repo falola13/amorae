@@ -1,48 +1,54 @@
 # Amorae
 
-A monorepo template for a Next.js front end on a Go API, built so the first
-feature and the fiftieth follow the same rules.
+An app for two people: a question to answer each day, prayers, plans, goals,
+and a shared story of what you have done together. It installs on a phone from
+the browser.
 
-- **`apps/api`**: Go 1.26 modular monolith. Stdlib router, pgx, goose migrations,
-  structured logs, Prometheus metrics, graceful shutdown.
-- **`apps/web`**: Next.js 16 App Router as a backend-for-frontend. React Query over
-  an axios client (through a same-origin `/api/v1` route handler), Zustand for
-  client state, React Hook Form + Zod for forms, Server Actions for auth, an
-  httpOnly session cookie, Tailwind 4. The full Amorae product UI, built from the
-  design canvas.
-- **Working vertical slice**: register → log in → view and edit profile → log out,
-  with the auth, validation, error-handling and transaction patterns every later
-  feature reuses.
-- **Installable PWA**: manifest, full icon set, iOS splash screens for every
-  current iPhone and iPad, and a service worker with an offline page that
-  never caches personal data. See the brand guide in [`docs/BRAND.md`](docs/BRAND.md).
+- **`apps/web`**: Next.js 16, React 19, Tailwind 4. The browser only ever talks
+  to this app, which passes requests on to the API and keeps the session in an
+  httpOnly cookie. Installable, with offline support that keeps personal data
+  out of the service worker's cache.
+- **`apps/api`**: Go 1.26, one modular monolith on Postgres. Standard library
+  router, pgx, goose migrations, structured logs, Prometheus metrics.
+- **`apps/api/cmd/worker`**: decides which reminders are due and sends them.
+- **`apps/jobs/question-writer`**: once a month, suggests new daily questions as
+  a pull request. A person reads them before they go in.
 
-What to build next, and the gaps to close first, is
-[`docs/ROADMAP.md`](docs/ROADMAP.md). What Amorae must do, and how well, is
-specified in [`docs/requirements/`](docs/requirements/README.md): product requirements,
-functional and non-functional requirements, the design specification, and the
-register of decisions and open questions.
+## What's in it
 
-Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before adding code. It covers
-the dependency rule, how SOLID maps onto the files, and the scaling path. The
-HTTP contract is in [`docs/API.md`](docs/API.md), and the decisions behind it
-are in [`docs/adr/`](docs/adr).
+| Part | What it does |
+| --- | --- |
+| Home | Today's question, what's coming up, and what is waiting for you |
+| Daily question | Each answers in private. Neither sees the other's answer before giving their own, and you can guess what they said |
+| Prayers | Shared prayer points, requests for each other, and a quiet screen to pray through them |
+| Together | Plans and dates, goals, challenges, appreciation notes, anniversaries and birthdays |
+| Our story | Memories, the journal, milestones, a timeline of it all, and a book of each year |
+| Our season | A theme for the year, with its scripture and prayer points |
+| New Year letters | Written in December, sealed until 1 January |
+| Accounts | Pairing by invite code, password reset, signed-in devices, download or delete your data |
 
-## What works today
+### Studio (on `feat/studio`, not released yet)
 
-The Go API has auth, users and couple pairing; the prayer and Together
-modules are still to come. The web app talks only to the real API, so a
-screen whose endpoint doesn't exist yet says "Not available yet" where its
-content would go, and the rest of the screen keeps working. Build a module in
-Go and its screens come to life with no front-end flag to flip.
+Make something for your partner and choose when it opens:
 
-**Amorae Studio** lets one of you design something for the other (a countdown,
-a letter, a whole birthday) and schedule it to open in chapters. It is off until
-the API runs with `STUDIO_ENABLED=true`. Why it is built the way it is:
-[`docs/adr/0005-studio.md`](docs/adr/0005-studio.md).
+- **Surprises**: a card, letters and photos that open in chapters on the days
+  you pick. Your partner can't see it before then.
+- **Design a card**: three finished layouts to choose from, with words you can edit.
+- **Create an image**: artwork to go in a card.
+- **Flyers**: a headline, the day, the time, the place and who to answer, saved
+  as an image you can send to anyone.
 
-**AI** is optional, uses free plans only, and is off for anything private until
-each person agrees. Providers and settings: [`docs/AI.md`](docs/AI.md).
+Studio is off until the API runs with `STUDIO_ENABLED=true`. How to turn it on
+safely is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#turning-studio-on), and why
+it is built this way is in [`docs/adr/0005-studio.md`](docs/adr/0005-studio.md).
+
+### Help from AI
+
+Optional, and the app works without it. It uses free plans only, never switches
+to a paid one, and sends nothing until the person using it agrees. Anything that
+reads what you have both written needs a yes from both of you. Designing a card
+and creating an image also need `STUDIO_AI_ENABLED=true`. Providers, limits and
+what is sent: [`docs/AI.md`](docs/AI.md).
 
 ## Quick start (everything in Docker)
 
@@ -77,6 +83,7 @@ Root `package.json` scripts work the same on Windows, macOS and Linux:
 | `npm run db` | Start only Postgres |
 | `npm run migrate` / `migrate:down` / `migrate:status` | goose, over the embedded migrations |
 | `npm run dev:api` / `dev:web` / `dev:worker` | Run an app natively |
+| `npm run test:web` | Web tests |
 | `npm run test:api` | Go tests. Repository tests run only when `AMORAE_TEST_DATABASE_URL` is set |
 | `npm run check` | vet + test + lint + typecheck + build: what CI runs, minus Docker |
 | `npm run lock:web` | Regenerate `apps/web/package-lock.json` **on Linux**, in Docker |
@@ -90,7 +97,7 @@ Three things have to be true, and locally none of them is by default.
 
 1. **Something has to be polling.** `dev:api` and `dev:web` do not start the
    worker; run `npm run dev:worker` beside them, or `npm run up`, which does.
-   Nothing is queued in advance — the worker decides what is due on each tick,
+   Nothing is queued in advance: the worker decides what is due on each tick,
    so with no worker running there is nothing to arrive late, there is nothing
    at all.
 2. **A browser has to have subscribed.** The service worker is registered in
@@ -100,7 +107,7 @@ Three things have to be true, and locally none of them is by default.
    the switches are set. Use `npm run up`, or `npm --prefix apps/web run build
    && npm --prefix apps/web start`.
 3. **VAPID keys have to be set.** Without them the worker still decides
-   everything and logs what it would have sent — useful, and silent on the
+   everything and logs what it would have sent, which is useful, and silent on the
    device.
 
 None of this is about localhost. localhost is a secure origin, so service
@@ -113,31 +120,43 @@ of `@tailwindcss/oxide-wasm32-wasi`'s bundled dependencies. `npm install`
 never notices; `npm ci` does, so CI fails on Linux while everything looks
 fine locally. The script generates the lock where CI installs it.
 
-To run the database-backed tests locally (with `npm run db` up):
+To run the database-backed tests locally (with `npm run db` up), give them a
+database of their own, so they don't write into the one you use the app with:
 
 ```bash
-AMORAE_TEST_DATABASE_URL="postgres://amorae:amorae@localhost:5434/amorae?sslmode=disable" npm run test:api
+docker compose exec db createdb -U amorae amorae_test
+```
+
+```bash
+AMORAE_TEST_DATABASE_URL="postgres://amorae:amorae@localhost:5434/amorae_test?sslmode=disable" npm run test:api
 ```
 
 ```powershell
-$env:AMORAE_TEST_DATABASE_URL = "postgres://amorae:amorae@localhost:5434/amorae?sslmode=disable"; npm run test:api
+$env:AMORAE_TEST_DATABASE_URL = "postgres://amorae:amorae@localhost:5434/amorae_test?sslmode=disable"; npm run test:api
 ```
 
 ## Layout
 
 ```
 apps/
-  api/        Go API: cmd/, internal/{app,config,platform,modules}, migrations/
+  api/        Go API and worker: cmd/, internal/{app,config,platform,modules}, migrations/
   web/        Next.js: src/{app,features,lib,components}
+  jobs/       question-writer, run by GitHub Actions
 docs/
-  ROADMAP.md        where the product is, the gaps, and the order of work
-  requirements/     what and how well: PRD, SRS, NFRs, design spec, decisions
-  ARCHITECTURE.md   how and why
-  API.md            HTTP contract
-  adr/              architecture decision records
-docker-compose.yml  db → migrate (one-shot) → api → web
-.github/workflows/  CI: gofmt, vet, race tests against real Postgres, lint, typecheck, build, images
+docker-compose.yml  db, migrate (one-shot), api, worker, web
+.github/workflows/  CI, the nightly encrypted backup, the hourly tick, the question writer
 ```
+
+| Read | For |
+| --- | --- |
+| [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How it fits together. Start here before adding code |
+| [`API.md`](docs/API.md) | The HTTP contract |
+| [`adr/`](docs/adr) | The decisions, and why |
+| [`AI.md`](docs/AI.md) | AI providers, limits and privacy |
+| [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Hosting it for nothing, backups, turning Studio on |
+| [`BRAND.md`](docs/BRAND.md) | Colours, type and icons |
+| [`requirements/`](docs/requirements/README.md) | What it must do, and how well |
+| [`ROADMAP.md`](docs/ROADMAP.md) | The original order of work, from September 2026 |
 
 ## Configuration
 
@@ -152,7 +171,7 @@ Each app documents its variables in its own `.env.example`:
 
 ## Before production
 
-The template leaves some decisions to you on purpose. See
+Some decisions are left to whoever hosts it. See
 *Deliberately not included* in the architecture doc. At minimum:
 
 - Set the same random `BFF_SECRET` (`openssl rand -hex 32`) on the API and the
