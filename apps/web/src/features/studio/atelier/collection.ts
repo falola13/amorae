@@ -25,6 +25,9 @@ export const OWN_PICTURE: Partial<Record<Design, string>> = {
   candle: "the candle",
 };
 
+/** The same for a closing page, where a photo takes the whole of the artwork's place. */
+export const LAST_PICTURE: typeof OWN_PICTURE = { ...OWN_PICTURE, ribbon: "the ribbon" };
+
 const SCALE = { small: 0.88, standard: 1, large: 1.18 };
 
 export function artStyle(key: Design, look: Look): Style {
@@ -61,7 +64,8 @@ function framing({ focal, crop, fit }: PhotoRef): ArtPhoto["css"] {
 /**
  * A block as a page of the collection, or nothing when it is a kind the
  * collection has no page for. How it was edited never decides that: a front
- * page keeps its artwork whatever colours, size or spacing are picked.
+ * page keeps its artwork whatever colours, size or spacing are picked, and
+ * while its words are being rewritten.
  */
 export function artScene(
   look: Look,
@@ -69,7 +73,7 @@ export function artScene(
   findPhoto: (id: string) => ReaderAsset | undefined = () => undefined,
 ): ArtScene | undefined {
   if (!block || block.kind === "unreadable" || block.version !== 1) return;
-  if (block.kind === "hero" && block.props.title.trim()) {
+  if (block.kind === "hero") {
     const ref = block.props.photo;
     const asset = ref && findPhoto(ref.asset_id);
     return {

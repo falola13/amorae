@@ -292,6 +292,7 @@ const Final = ({ p, set, at }: Form<"final">) => (
     />
     <DraftWords kind="note" value={p.message} onChange={(message) => set({ ...p, message })} />
     <PhotoField value={p.photo} at={at} onChange={(photo, t) => set({ ...p, photo }, t)} />
+    <InPlaceOf last theme={useEditing().doc.theme} has={p.photo !== undefined} />
   </>
 );
 

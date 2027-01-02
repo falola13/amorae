@@ -82,6 +82,13 @@ describe("Our Little Universe keeps its stars", () => {
     expect(drawn?.photo).toBeUndefined();
   });
 
+  it("stays while the headline is being rewritten", () => {
+    const d = c.updateBlock(base, hero.id, {
+      props: { ...hero.props, title: "" },
+    } as Partial<Block>);
+    expect(front(d)).toMatchObject({ kind: "cover", title: "" });
+  });
+
   it.each([
     ["a plain photo", {}],
     ["a zoomed photo", { crop: { x: 0.25, y: 0.25, width: 0.5, height: 0.5 } }],

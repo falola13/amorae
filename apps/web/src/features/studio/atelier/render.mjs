@@ -21,6 +21,8 @@ export function artwork(h, style, scene, asset, animated = false) {
   const medallion = () =>
     img({ print: "post", tide: "tidal", bloom: "sprig", orbit: "orbits" }[key] + ".svg", "mark");
   const title = () => {
+    // Still to be written, or a picture that says it all.
+    if (!scene.title.trim()) return "";
     const lines = scene.title.split("\n");
     return h(
       "h2",
@@ -30,6 +32,7 @@ export function artwork(h, style, scene, asset, animated = false) {
   };
   // Every line as wide as the page, so short words come out enormous.
   const poster = () =>
+    scene.title.trim() &&
     h(
       "h2",
       { className: "at-title", dir: "auto" },

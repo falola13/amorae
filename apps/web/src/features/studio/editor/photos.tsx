@@ -11,7 +11,7 @@ import { MakePicture } from "@/features/assist/make-picture";
 import { readableMessage } from "@/lib/query/client";
 import { useOnline } from "@/lib/query/offline";
 import { notify } from "@/lib/store/toast";
-import { atelierKey, OWN_PICTURE } from "../atelier/collection";
+import { atelierKey, LAST_PICTURE, OWN_PICTURE } from "../atelier/collection";
 import { photosOf, type PhotoRef } from "../blocks/content";
 import { useRemoveAsset } from "../hooks";
 import { addPhoto, PhotoProblem, rememberAsset } from "../media/upload";
@@ -52,10 +52,10 @@ function Thumb({ id, className }: { id: string; className?: string }) {
   );
 }
 
-/** What a photo on the front is put in place of, said before it happens. */
-export function InPlaceOf({ theme, has }: { theme: Theme; has: boolean }) {
+/** What a photo on the front, or the last page, is put in place of, said before it happens. */
+export function InPlaceOf({ theme, has, last }: { theme: Theme; has: boolean; last?: boolean }) {
   const key = atelierKey(theme.template_id, theme.template_version);
-  const own = key && OWN_PICTURE[key];
+  const own = key && (last ? LAST_PICTURE : OWN_PICTURE)[key];
   if (!own) return null;
   return (
     <Note>
