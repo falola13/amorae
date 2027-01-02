@@ -31,9 +31,10 @@ import { Prints, useArrived } from "./prints";
  * partner's birthday it turns the app's stock to linen; on my own, the first
  * time the day is opened on this device, it plays the opening. On the rare
  * day the anniversary falls on a birthday, the anniversary has the day: its
- * colours win (useOccasionTheme) and only its opening plays.
+ * colours win (useOccasionTheme) and only its opening plays. `quiet` keeps
+ * the colours without the opening, when something else has the screen.
  */
-export function BirthdayOccasion() {
+export function BirthdayOccasion({ quiet }: { quiet: boolean }) {
   const birthdays = useBirthday();
   const surprises = useBirthdaySurprises();
   const anniversary = useAnniversary();
@@ -47,7 +48,7 @@ export function BirthdayOccasion() {
   // splash until the couple has loaded, so localStorage is there to read.
   const [closed, setClosed] = useState<string | null>(null);
   const mine = b?.mine;
-  if (whose !== "mine" || !mine || isTheDay(anniversary.data)) return null;
+  if (quiet || whose !== "mine" || !mine || isTheDay(anniversary.data)) return null;
   const key = `${mine.person_id}.${mine.on}`;
   if (closed === key || openingSeen(mine.person_id, mine.on)) return null;
   const forMe = surprises.data?.for_me;

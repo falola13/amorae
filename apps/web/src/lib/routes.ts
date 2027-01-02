@@ -61,8 +61,8 @@ export const routes = {
   events: "/together/events",
   event: (id: string) => `/together/events/${seg(id)}`,
   // `on` prefills the date, so adding from a tapped calendar day lands on that day.
-  eventNew: (opts: { edit?: string; on?: string } = {}) =>
-    `/together/events/new${q({ edit: opts.edit, on: opts.on })}`,
+  eventNew: (opts: { edit?: string; on?: string; idea?: number } = {}) =>
+    `/together/events/new${q({ edit: opts.edit, on: opts.on, idea: opts.idea?.toString() })}`,
   goals: "/together/goals",
   goal: (id: string) => `/together/goals/${seg(id)}`,
   goalNew: "/together/goals/new",
@@ -90,6 +90,27 @@ export const routes = {
   challengeNew: "/together/challenges/new",
   challenge: (id: string) => `/together/challenges/${seg(id)}`,
   challengeEdit: (id: string) => `/together/challenges/${seg(id)}/edit`,
+
+  // Studio: experiences made for each other.
+  studio: "/together/studio",
+  // `event` and `occasion` are where the idea came from; both are only a start.
+  studioNew: (opts: { event?: string; occasion?: string; idea?: number } = {}) =>
+    `/together/studio/new${q({ event: opts.event, occasion: opts.occasion, idea: opts.idea?.toString() })}`,
+  studioEdit: (id: string, opts: { review?: boolean } = {}) =>
+    `/together/studio/${seg(id)}/edit${q({ review: opts.review ? "1" : undefined })}`,
+  /** Step by step. `step` is where to begin; without one it carries on. */
+  studioMake: (id: string, opts: { step?: string } = {}) =>
+    `/together/studio/${seg(id)}/make${q({ step: opts.step })}`,
+  studioPreview: (id: string, opts: { chapter?: string } = {}) =>
+    `/together/studio/${seg(id)}/preview${q({ chapter: opts.chapter })}`,
+  studioReceivedAll: "/together/studio/received",
+  // The worker's notifications link here (notifications/studio.go).
+  studioReceived: (id: string) => `/together/studio/received/${seg(id)}`,
+  /** Straight into the newest chapter, for someone who has just said "open it". */
+  studioOpen: (id: string) => `/together/studio/received/${seg(id)}?open=1`,
+  studioFlyer: "/together/studio/flyer",
+  studioArchive: "/together/studio/archive",
+  studioDesigns: "/together/studio/designs",
 
   // Settings
   settings: "/settings",

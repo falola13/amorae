@@ -1,0 +1,1322 @@
+/* The frame owns the aspect ratio. No app shell selectors or external resources. */
+.at-sheet,
+.at-sheet * {
+  box-sizing: border-box;
+}
+.at-sheet {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 9/13;
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+  font-family: var(--font-manrope), sans-serif;
+  color: #fff7e6;
+  line-height: 1.25;
+  background: #211710;
+  --body: var(--font-newsreader), Georgia, serif;
+  --size: 21cqw;
+  --leading: 0.94;
+  --track: -0.04em;
+  --ink: #302021;
+}
+.at-sheet h2,
+.at-sheet p {
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.at-sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.at-sheet .at-photo,
+.at-sheet .at-texture {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+}
+.at-sheet .at-texture {
+  z-index: 4;
+  opacity: 0.28;
+  mix-blend-mode: overlay;
+}
+.at-sheet .at-mark {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+.at-sheet .at-kicker {
+  position: absolute;
+  left: 9%;
+  width: 82%;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  font:
+    700 3.15cqw/1.42 var(--font-manrope),
+    sans-serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.at-sheet .at-heading,
+.at-sheet .at-ending {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.at-sheet .at-title,
+.at-sheet .at-end {
+  font-family: var(--face);
+  font-size: calc(var(--size) * var(--at-scale, 1));
+  font-weight: var(--weight, 400);
+  line-height: var(--leading);
+  letter-spacing: var(--track);
+  white-space: pre-line;
+  text-wrap: balance;
+  flex: none;
+  width: 100%;
+  padding: 0.09em 0;
+  overflow-wrap: anywhere;
+}
+.at-sheet .at-title span {
+  display: block;
+  min-height: 0.5em;
+  white-space: nowrap;
+}
+.at-sheet .at-title.at-wrap span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.at-sheet .at-title span + span {
+  font-style: var(--em, normal);
+}
+.at-type-cormorant {
+  --face: var(--font-occasion), Georgia, serif;
+  --weight: 500;
+  --em: italic;
+}
+.at-type-caveat {
+  --face: var(--font-atelier-caveat), cursive;
+  --leading: 1.01;
+}
+.at-type-newsreader {
+  --face: var(--font-newsreader), serif;
+  --em: italic;
+  --weight: 360;
+}
+.at-type-fraunces {
+  --face: var(--font-fraunces), Georgia, serif;
+  --leading: 1.06;
+}
+.at-type-bebas {
+  --face: var(--font-atelier-bebas), Impact, sans-serif;
+  --track: -0.012em;
+  --leading: 0.85;
+}
+.at-type-manrope {
+  --face: var(--font-manrope), Arial, sans-serif;
+  --weight: 720;
+  --leading: 1.08;
+  --track: -0.067em;
+}
+.at-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.at-sheet .at-border {
+  position: absolute;
+  inset: 4% 5.6%;
+  border: 1px solid #f1d89a96;
+  pointer-events: none;
+}
+.at-bloom {
+  background: #201611;
+  color: #fff4d9;
+  --size: 24cqw;
+}
+.at-bloom .at-photo {
+  height: 86%;
+  object-position: 50% 27%;
+}
+.at-bloom::before {
+  background: linear-gradient(
+    180deg,
+    #100c08c9 0%,
+    #29140004 25%,
+    #100c0800 38%,
+    #10080596 55%,
+    #190e0b 85%
+  );
+}
+.at-bloom .at-kicker {
+  top: 8.3%;
+  color: #ffecbe;
+  text-shadow: 0 1px 6px #1c1107;
+}
+.at-bloom .at-heading {
+  inset: 44% 8% 11%;
+  text-shadow: 0 0.4cqw 2cqw #150b05;
+}
+.at-bloom .at-title span + span {
+  color: #f7dca8;
+  margin-top: -0.12em;
+}
+.at-bloom .at-heading .at-mark {
+  display: none;
+}
+.at-bloom.at-cover .at-border::after {
+  content: "";
+  position: absolute;
+  width: 14%;
+  aspect-ratio: 120/70;
+  bottom: 3.2%;
+  left: 43%;
+  background: center / contain no-repeat url("/studio/atelier/v1/art/sprig.svg");
+}
+.at-print {
+  background: #f3eada;
+  color: #203650;
+  --size: 17.5cqw;
+}
+.at-print .at-texture {
+  mix-blend-mode: multiply;
+  opacity: 0.69;
+}
+.at-print .at-postal {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 25%;
+  text-align: left;
+}
+.at-print .at-kicker {
+  top: 32%;
+  width: 55%;
+  left: 7%;
+  color: #a1382e;
+  border-top: 1px solid #af5848;
+  border-bottom: 1px solid #af5848;
+  letter-spacing: 0.15em;
+  padding: 1.6cqw 0;
+}
+.at-print .at-stamp {
+  position: absolute;
+  right: 7%;
+  top: 15%;
+  width: 19%;
+  height: 66%;
+  rotate: 6deg;
+  padding: 1.2cqw;
+  filter: drop-shadow(0 0.4cqw 0.22cqw #63493135);
+  background: #fffaf0;
+  outline: 1.2cqw dotted #fffaf0;
+  outline-offset: -0.35cqw;
+}
+.at-print .at-stampImage {
+  filter: sepia(0.35) contrast(0.93);
+}
+.at-print .at-stamp .at-mark {
+  width: 225%;
+  height: auto;
+  top: 33%;
+  left: -120%;
+  rotate: -17deg;
+  opacity: 0.96;
+  mix-blend-mode: multiply;
+  max-width: none;
+}
+.at-print .at-printPhoto,
+.at-print .at-souvenir {
+  position: absolute;
+  inset: 24% 7.8% 32%;
+  rotate: -4deg;
+  background: #fffbf3;
+  box-shadow:
+    0 1.4cqw 3cqw #3b291f38,
+    0 0.27cqw 0.34cqw #362e1e29;
+}
+.at-print .at-printPhoto .at-photo,
+.at-print .at-souvenir .at-photo {
+  inset: 5.5% 4%;
+  width: 92%;
+  height: 89%;
+  z-index: 0;
+  object-position: 50% 67%;
+}
+.at-print .at-heading {
+  inset: 69% 5% 6%;
+  rotate: -3deg;
+}
+.at-print .at-airmail {
+  position: absolute;
+  bottom: 1.3%;
+  height: 1.4%;
+  left: 1.8%;
+  right: 1.8%;
+  background: repeating-linear-gradient(
+    -55deg,
+    #b14230 0 4.2%,
+    transparent 4.2% 6.2%,
+    #2f4b67 6.2% 10.4%,
+    transparent 10.4% 12.4%
+  );
+  opacity: 0.85;
+}
+.at-tide {
+  --size: 30cqw;
+  background: #004952;
+  color: #fff3d0;
+  --body: var(--font-manrope), Arial, sans-serif;
+  --ink: #003d41;
+}
+.at-tide .at-photo {
+  object-position: 42% center;
+}
+.at-tide::before {
+  background: linear-gradient(160deg, #062d32bd, #063b415c 48%, #003a3708 63%, #25170799);
+}
+.at-tide .at-heading {
+  inset: 6% 6% 40% 7%;
+  text-align: left;
+  justify-content: flex-start;
+}
+.at-tide .at-title {
+  padding: 0.05em 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-shadow: 0 1px 8px #06333740;
+}
+.at-tide .at-coast {
+  position: absolute;
+  bottom: 5.1%;
+  left: 7%;
+  right: 7%;
+  display: flex;
+  align-items: center;
+  gap: 6%;
+}
+.at-tide .at-coast .at-mark {
+  position: relative;
+  width: 17%;
+  flex-shrink: 0;
+}
+.at-tide .at-kicker {
+  position: static;
+  width: 77%;
+  color: #fff7df;
+  font-weight: 780;
+  text-align: right;
+  text-shadow: 0 1px 4px #342515;
+}
+.at-tide .at-coast:after {
+  content: "";
+  height: 1px;
+  position: absolute;
+  top: -2.8cqw;
+  background: currentColor;
+  width: 100%;
+  opacity: 0.78;
+}
+.at-orbit {
+  --size: 18.4cqw;
+  background: #101122;
+  color: #fff5e5;
+  --ink: #222743;
+}
+.at-orbit .at-photo {
+  opacity: 0.7;
+  object-position: 54% center;
+}
+.at-orbit::before {
+  background: radial-gradient(
+    ellipse at center,
+    #101227f2 9%,
+    #11132baf 34%,
+    #090e2957 57%,
+    #0b102885
+  );
+}
+.at-orbit .at-mark {
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.at-orbit .at-heading {
+  inset: 32% 6% 31%;
+}
+.at-orbit .at-kicker {
+  top: 7%;
+  color: #ffe0af;
+  font-size: 3cqw;
+  letter-spacing: 0.26em;
+}
+.at-orbit .at-title span + span {
+  color: #f7d599;
+}
+.at-bloom.at-own::before,
+.at-tide.at-own::before {
+  background: linear-gradient(#140f0aa6, transparent 29%, #140f0adb 73%, #140f0a 86%);
+}
+.at-tide.at-own::before {
+  background: linear-gradient(#041c22ce, #03252e5e 48%, transparent 65%, #041c22cb);
+}
+.at-sheet.at-letter {
+  background: #fff7e9;
+  color: var(--ink);
+}
+.at-sheet.at-letter::before,
+.at-sheet.at-final.at-print::before {
+  display: none;
+}
+.at-sheet.at-letter .at-texture {
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+}
+.at-sheet .at-letterScroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scrollbar-color: #98867166 transparent;
+  outline-offset: -4px;
+}
+.at-sheet .at-paper {
+  padding: 9cqw 8.3cqw;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.at-sheet .at-paper p {
+  font: 400 calc(max(1rem, 5.3cqw) * var(--at-scale, 1)) / 1.43 var(--body);
+  letter-spacing: 0;
+  margin-top: 1em;
+}
+.at-sheet .at-greeting {
+  font: var(--weight, 400) 10.5cqw/1.08 var(--face);
+  letter-spacing: var(--track);
+}
+.at-sheet .at-paper .at-mark {
+  position: static;
+  width: 18%;
+  height: auto;
+  margin: 0 auto 6cqw;
+  filter: brightness(0.6) saturate(1.25);
+}
+.at-sheet .at-panorama {
+  width: 100%;
+  height: 29cqw;
+  object-position: 50% 60%;
+  margin-bottom: 7cqw;
+}
+.at-print.at-letter {
+  background: #f6efde;
+}
+.at-print.at-letter .at-greeting {
+  color: #233c64;
+}
+.at-tide.at-letter {
+  background: #f1f7f4;
+}
+.at-tide.at-letter .at-paper p {
+  font-size: calc(max(1rem, 4.75cqw) * var(--at-scale, 1));
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+}
+.at-tide.at-letter .at-panorama {
+  margin: -9cqw -8.3cqw 6cqw;
+  width: 100cqw;
+  object-position: 50% 48%;
+  height: 35cqw;
+}
+.at-orbit.at-letter {
+  background: #13162b;
+  color: #f9f3e9;
+}
+.at-orbit .at-star {
+  text-align: center;
+  font: 400 10cqw/1 Georgia;
+  color: #f1ce92;
+  margin: 0 0 7cqw;
+}
+.at-orbit .at-greeting {
+  color: #f8d699;
+}
+.at-sheet .at-ending {
+  inset: 24% 10% 23%;
+}
+.at-sheet .at-end {
+  font: 400 9.5cqw/1.1 var(--body);
+  letter-spacing: -0.025em;
+}
+.at-print .at-end {
+  font:
+    400 10cqw/1.05 var(--font-atelier-caveat),
+    cursive;
+}
+.at-bloom.at-final .at-photo {
+  height: 58%;
+}
+.at-bloom.at-final::before {
+  background: linear-gradient(transparent 2%, #1c100ab3 31%, #1c100a 57%);
+}
+.at-bloom.at-final .at-ending {
+  inset: 36% 11% 13%;
+}
+.at-bloom.at-final .at-mark {
+  width: 15%;
+  bottom: 7%;
+  left: 42.5%;
+}
+.at-print.at-final .at-souvenir {
+  inset: 9% 11% 50%;
+  rotate: 3deg;
+}
+.at-print.at-final .at-mark {
+  top: 40%;
+  right: 3%;
+  width: 36%;
+  rotate: -13deg;
+}
+.at-print.at-final .at-ending {
+  inset: 55% 8% 6%;
+}
+.at-tide.at-final .at-end {
+  font-size: 8.6cqw;
+  font-weight: 630;
+  letter-spacing: -0.04em;
+}
+.at-tide.at-final::before {
+  background: #002e39a1;
+}
+.at-tide.at-final .at-mark {
+  top: 13%;
+  left: 40%;
+  width: 20%;
+}
+.at-orbit.at-final .at-ending {
+  inset: 31% 10%;
+}
+.at-orbit.at-final .at-end {
+  font-style: italic;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-live .at-title,
+  .at-live .at-paper,
+  .at-live .at-ending {
+    animation: at-ink 0.62s ease-out both;
+  }
+  .at-live.at-print .at-printPhoto,
+  .at-live.at-print .at-souvenir {
+    animation: at-place 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+  .at-live.at-tide .at-photo {
+    animation: at-wash 4s ease-out both;
+  }
+  .at-live.at-orbit .at-mark {
+    animation: at-orbit 2s cubic-bezier(0.25, 0.85, 0.4, 1) both;
+  }
+  .at-live.at-bloom .at-photo {
+    animation: at-ink 1.15s ease-out both;
+  }
+}
+@keyframes at-ink {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@keyframes at-place {
+  from {
+    opacity: 0;
+    transform: translateY(-10%) rotate(7deg);
+  }
+}
+@keyframes at-wash {
+  from {
+    transform: scale(1.09);
+  }
+}
+@keyframes at-orbit {
+  from {
+    opacity: 0.1;
+    transform: rotate(-16deg);
+  }
+}
+
+.at-frame {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+/* As a page rather than a thumbnail: edge to edge, and as tall as its holder
+   when that is taller than the drawing. */
+.at-full .at-frame {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  width: min(100cqw, 34rem);
+}
+.at-full .at-frame > div {
+  display: grid;
+}
+.at-full .at-sheet {
+  aspect-ratio: auto;
+  min-height: min(calc(100cqw * 13 / 9), 49.1rem);
+}
+.at-credit {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: #131628;
+  color: #fcf3de;
+  font:
+    0.75rem/1.4 system-ui,
+    sans-serif;
+}
+.at-sheet.at-reading-manrope {
+  --body: var(--font-manrope), system-ui, sans-serif;
+}
+.at-sheet .at-paper p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.at-sheet .at-heading:focus-visible,
+.at-sheet .at-ending:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.at-sheet.at-own .at-kicker {
+  background: #161522;
+  color: #fff4da;
+}
+/* Any photo may be behind these words, a white one too, so it is dimmed
+   rather than hidden behind a block of colour. */
+.at-sheet.at-own .at-heading {
+  color: #fff4da;
+  text-shadow: 0 0 5cqw #0b0910;
+}
+.at-bloom.at-own > .at-photo,
+.at-tide.at-own > .at-photo,
+.at-orbit.at-own > .at-photo {
+  filter: brightness(0.66);
+}
+/* The stars need a deep night behind them. A photo of theirs has to be seen. */
+.at-orbit.at-own > .at-photo {
+  opacity: 1;
+}
+.at-orbit.at-own::before {
+  background: radial-gradient(ellipse at center, #101227b0 9%, #11132b66 40%, #0b102833);
+}
+.at-print.at-own .at-heading,
+.at-party.at-own .at-heading,
+.at-ribbon.at-own .at-heading {
+  text-shadow: none;
+}
+.at-print.at-own .at-kicker,
+.at-print.at-own .at-heading {
+  background: #f5ebd8;
+  color: #192f46;
+}
+.at-sheet .at-greeting:empty,
+.at-sheet .at-kicker:empty {
+  display: none;
+}
+/* Under a small sample there is room for one line. */
+.at-credit.at-short {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.at-credit button {
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+.at-credit button,
+.at-credit a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* Your photo: nothing but the picture, and words big enough to sit on it. */
+.at-snap {
+  --size: 17cqw;
+  background: #14161a;
+  color: #fff;
+  text-align: left;
+}
+.at-snap::before {
+  background: linear-gradient(transparent 42%, #0b0d10c7 82%, #0b0d10e0);
+}
+.at-snap .at-heading {
+  inset: 42% 7% 12%;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+.at-snap .at-kicker {
+  top: auto;
+  bottom: 5.5%;
+  left: 7%;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 4.2cqw;
+  font-weight: 600;
+}
+.at-sheet.at-snap.at-own .at-heading,
+.at-sheet.at-snap.at-own .at-kicker {
+  background: none;
+  color: #fff;
+}
+.at-snap .at-texture,
+.at-party .at-texture {
+  display: none;
+}
+.at-snap.at-letter {
+  background: #fff;
+  --ink: #14161a;
+}
+.at-snap.at-letter .at-greeting {
+  font-size: 13cqw;
+  border-bottom: 0.8cqw solid #14161a;
+  padding-bottom: 5cqw;
+}
+.at-snap.at-final::before {
+  display: none;
+}
+.at-snap .at-ending {
+  inset: 12% 7%;
+  align-items: flex-start;
+}
+.at-snap .at-end {
+  font:
+    720 15cqw/1.04 var(--font-manrope),
+    Arial,
+    sans-serif;
+  letter-spacing: -0.06em;
+}
+
+/* Party: two flat colours and letters that fill the page. */
+.at-party {
+  --size: 37cqw;
+  background: var(--s-paper, #ffc933);
+  color: var(--s-ink, #2b1038);
+  text-align: left;
+}
+.at-party .at-heading {
+  inset: 4% 5% 14%;
+  align-items: flex-start;
+  justify-content: center;
+}
+.at-party .at-title {
+  text-transform: uppercase;
+}
+.at-party .at-title span {
+  font-size: calc(1em * min(1.5, var(--wide, 6.9) / var(--n, 8)));
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.at-party.at-type-manrope,
+.at-party.at-type-fraunces,
+.at-party.at-type-newsreader {
+  --wide: 4.3;
+}
+.at-party.at-type-cormorant {
+  --wide: 4.8;
+}
+.at-party .at-title span:nth-child(even) {
+  color: var(--s-accent, #a80f2c);
+}
+.at-party .at-band {
+  position: absolute;
+  inset: 70% 0 0;
+  background: var(--s-accent, #a80f2c);
+}
+.at-party .at-band .at-photo {
+  z-index: 0;
+}
+.at-party.at-own .at-heading {
+  inset: 4% 5% 50%;
+  background: none;
+  color: inherit;
+}
+.at-party.at-own .at-band {
+  inset: 51% 0 0;
+}
+.at-party .at-sticker {
+  position: absolute;
+  left: 5%;
+  bottom: 5%;
+  rotate: -4deg;
+  max-width: 88%;
+  padding: 2.4cqw 4cqw;
+  border-radius: 99cqw;
+  background: var(--s-ink, #2b1038);
+  color: var(--s-paper, #ffc933);
+}
+.at-party .at-sticker:has(:empty) {
+  display: none;
+}
+.at-sheet.at-party .at-kicker {
+  position: static;
+  width: auto;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 4.8cqw;
+  font-weight: 750;
+  background: none;
+  color: inherit;
+}
+.at-party.at-letter {
+  background: var(--s-paper, #ffc933);
+  color: var(--s-ink, #2b1038);
+}
+.at-party.at-letter .at-greeting {
+  font-size: 23cqw;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+.at-party.at-letter .at-paper p {
+  font-weight: 560;
+}
+.at-party.at-final {
+  background: var(--s-ink, #2b1038);
+  color: var(--s-paper, #ffc933);
+}
+.at-party .at-ending {
+  inset: 6% 6%;
+  align-items: flex-start;
+}
+.at-party .at-end {
+  font:
+    400 27cqw/0.88 var(--font-atelier-bebas),
+    Impact,
+    sans-serif;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* Ribbon and roses: daylight, pale linen, plum ink. */
+.at-ribbon {
+  --size: 18.5cqw;
+  background: #e9e4da;
+  color: #4d1c3a;
+  --ink: #4d1c3a;
+  text-align: left;
+}
+.at-ribbon > .at-photo {
+  object-position: 50% 0;
+}
+.at-ribbon .at-texture {
+  display: none;
+}
+.at-ribbon .at-heading {
+  inset: 57% 8% 13%;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+.at-ribbon .at-kicker {
+  top: auto;
+  bottom: 6.5%;
+  left: 8%;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 4.2cqw;
+  font-weight: 600;
+}
+.at-ribbon .at-keepsake {
+  position: absolute;
+  inset: 6% 10% 40%;
+  rotate: -2.5deg;
+  background: #fffdf8;
+  box-shadow: 0 1.6cqw 4cqw #3b291f45;
+}
+.at-ribbon .at-keepsake .at-photo {
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  z-index: 0;
+}
+.at-sheet.at-ribbon.at-own .at-heading,
+.at-sheet.at-ribbon.at-own .at-kicker {
+  background: none;
+  color: #4d1c3a;
+}
+.at-ribbon.at-own .at-heading {
+  inset: 62% 8% 12%;
+}
+.at-ribbon.at-letter {
+  background: #f6f2ea;
+}
+.at-ribbon.at-letter .at-paper {
+  border-left: 3cqw solid #6b2448;
+  min-height: 100%;
+}
+.at-ribbon .at-ending {
+  inset: 56% 8% 7%;
+  align-items: flex-start;
+}
+.at-ribbon .at-end {
+  font:
+    400 13cqw/1.08 var(--font-fraunces),
+    Georgia,
+    serif;
+}
+
+/* By candlelight: one flame, and the dark around it. */
+.at-candle {
+  --size: 21cqw;
+  background: #120d0a;
+  color: #f8e3bd;
+}
+.at-candle .at-photo {
+  object-position: 50% 40%;
+}
+.at-candle::before {
+  background: linear-gradient(transparent 48%, #0e0907d9 76%, #0e0907);
+}
+.at-candle .at-kicker {
+  top: 6%;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 4.4cqw;
+  font-weight: 500;
+}
+.at-candle .at-heading {
+  inset: 62% 7% 5%;
+}
+.at-candle.at-own .at-kicker {
+  top: auto;
+  bottom: 4%;
+}
+.at-sheet.at-candle.at-own .at-heading,
+.at-sheet.at-candle.at-own .at-kicker {
+  background: none;
+  color: #f8e3bd;
+}
+.at-candle.at-own .at-heading {
+  inset: 58% 7% 10%;
+}
+.at-candle.at-letter {
+  background: #17100c;
+  color: #f8ecd8;
+}
+.at-candle.at-letter .at-greeting {
+  color: #f3c987;
+}
+.at-candle.at-letter .at-panorama {
+  margin: -9cqw -8.3cqw 7cqw;
+  width: 100cqw;
+  height: 46cqw;
+  object-position: 50% 26%;
+}
+.at-candle .at-ending {
+  inset: 58% 9% 6%;
+}
+.at-candle .at-end {
+  font:
+    italic 500 13cqw/1.05 var(--font-occasion),
+    Georgia,
+    serif;
+}
+.at-party .at-title.at-wrap span {
+  white-space: normal;
+}
+
+/* Made for you: one page arranged eight ways. A pane holds the pattern or their
+   photo, a plate holds the words, and the words are only ever on the plate. */
+.at-made {
+  --size: 17cqw;
+  --figure: color-mix(in srgb, var(--s-accent, #a33b20) 84%, var(--s-paper, #fff3d6));
+  background: var(--s-paper, #fff3d6);
+  color: var(--s-ink, #2b1810);
+}
+.at-made.at-size-calm {
+  --size: 12.5cqw;
+}
+.at-made.at-size-huge {
+  --size: 24cqw;
+}
+.at-made.at-type-bebas,
+.at-made.at-type-caveat {
+  --size: 22cqw;
+}
+.at-made.at-type-bebas.at-size-calm,
+.at-made.at-type-caveat.at-size-calm {
+  --size: 16cqw;
+}
+.at-made.at-type-bebas.at-size-huge,
+.at-made.at-type-caveat.at-size-huge {
+  --size: 32cqw;
+}
+.at-made.at-strength-bold {
+  --figure: var(--s-paper, #fff3d6);
+}
+/* Here the plate lies on the pattern, and has to stand clear of it. */
+.at-made.at-strength-bold:is(.at-layout-band, .at-layout-label, .at-layout-circle) {
+  --figure: color-mix(in srgb, var(--s-accent, #a33b20) 52%, #fff);
+}
+.at-made .at-texture {
+  display: none;
+}
+.at-made .at-pane {
+  position: absolute;
+  overflow: hidden;
+  background-color: var(--s-accent, #a33b20);
+}
+.at-made .at-pane .at-photo {
+  z-index: 0;
+}
+.at-made .at-plate {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  background: var(--s-paper, #fff3d6);
+}
+.at-sheet.at-made .at-heading {
+  position: static;
+  flex: 1;
+  min-height: 0;
+  background: none;
+  color: inherit;
+  text-shadow: none;
+}
+.at-sheet.at-made .at-kicker {
+  position: static;
+  flex: none;
+  width: 100%;
+  background: none;
+  color: var(--s-muted, #6b4a3a);
+  font-size: 4.3cqw;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.at-made .at-title span + span {
+  color: var(--s-accent, #a33b20);
+}
+.at-made.at-case-upper .at-title,
+.at-made.at-case-upper .at-greeting,
+.at-made.at-case-upper .at-end {
+  text-transform: uppercase;
+}
+
+/* Hard edges throughout: these are printed shapes, not shading. */
+.at-made.at-pattern-stripes .at-pane {
+  background-image: repeating-linear-gradient(90deg, var(--figure) 0 6cqw, transparent 0 12cqw);
+}
+.at-made.at-pattern-dots .at-pane {
+  background-image: radial-gradient(circle, var(--figure) 2.6cqw, transparent 2.75cqw);
+  background-size: 10cqw 10cqw;
+}
+.at-made.at-pattern-checks .at-pane {
+  background-image: repeating-conic-gradient(var(--figure) 0 25%, transparent 0 50%);
+  background-size: 20cqw 20cqw;
+}
+.at-made.at-pattern-rays .at-pane {
+  background-image: repeating-conic-gradient(
+    from -90deg at 50% 100%,
+    var(--figure) 0 7.5deg,
+    transparent 0 15deg
+  );
+}
+.at-made.at-pattern-scallops .at-pane {
+  background-image:
+    radial-gradient(circle at 50% 0, var(--figure) 7.1cqw, transparent 7.2cqw),
+    radial-gradient(circle at 50% 0, var(--figure) 7.1cqw, transparent 7.2cqw);
+  background-position:
+    0 0,
+    8cqw 8cqw;
+  background-size: 16cqw 16cqw;
+}
+.at-made.at-pattern-grid .at-pane {
+  background-image:
+    repeating-linear-gradient(0deg, var(--figure) 0 0.9cqw, transparent 0 10cqw),
+    repeating-linear-gradient(90deg, var(--figure) 0 0.9cqw, transparent 0 10cqw);
+}
+.at-made.at-pattern-confetti .at-pane {
+  background-image:
+    radial-gradient(ellipse 2.6cqw 1.2cqw at 6cqw 7cqw, var(--figure) 97%, transparent),
+    radial-gradient(ellipse 1.2cqw 2.6cqw at 25cqw 4cqw, var(--s-paper, #fff3d6) 97%, transparent),
+    radial-gradient(circle 1.5cqw at 16cqw 17cqw, var(--figure) 97%, transparent),
+    radial-gradient(ellipse 2.4cqw 1.1cqw at 30cqw 23cqw, var(--figure) 97%, transparent),
+    radial-gradient(ellipse 1.1cqw 2.4cqw at 7cqw 27cqw, var(--s-paper, #fff3d6) 97%, transparent);
+  background-size: 34cqw 32cqw;
+}
+
+/* Poster */
+.at-made.at-layout-poster .at-plate {
+  inset: 0 0 13%;
+  padding: 7cqw 6cqw 4cqw;
+  text-align: left;
+}
+.at-made.at-layout-poster .at-pane {
+  inset: 87% 0 0;
+}
+.at-made.at-layout-poster.at-own .at-plate {
+  inset: 0 0 46%;
+}
+.at-made.at-layout-poster.at-own .at-pane {
+  inset: 54% 0 0;
+}
+.at-made.at-layout-poster {
+  --size: 34cqw;
+}
+.at-made.at-layout-poster.at-size-calm {
+  --size: 25cqw;
+}
+.at-made.at-layout-poster .at-title span {
+  font-size: calc(1em * min(1.5, var(--wide, 4.1) / var(--n, 8)));
+  line-height: 0.95;
+}
+.at-made.at-layout-poster .at-title span + span {
+  color: inherit;
+}
+.at-made.at-layout-poster .at-title span:nth-of-type(even) {
+  color: var(--s-accent, #a33b20);
+}
+.at-made.at-layout-poster.at-type-bebas {
+  --size: 37cqw;
+  --wide: 6.9;
+}
+.at-made.at-layout-poster.at-type-bebas .at-title span {
+  line-height: 0.86;
+}
+.at-made.at-layout-poster.at-type-cormorant,
+.at-made.at-layout-poster.at-type-caveat {
+  --wide: 5;
+}
+.at-made.at-layout-poster.at-case-upper:not(.at-type-bebas) {
+  --wide: 3.3;
+}
+/* Split */
+.at-made.at-layout-split .at-pane {
+  inset: 0 0 50%;
+}
+.at-made.at-layout-split .at-plate {
+  inset: 50% 0 0;
+  padding: 7cqw 8cqw 8cqw;
+  text-align: left;
+}
+/* Window */
+.at-made.at-layout-window .at-pane {
+  inset: 7% 15% 42%;
+  border-radius: 50cqw 50cqw 0 0;
+}
+.at-made.at-layout-window .at-plate {
+  inset: 60% 0 0;
+  padding: 2cqw 8cqw 8cqw;
+}
+/* Band */
+.at-made.at-layout-band .at-pane,
+.at-made.at-layout-label .at-pane,
+.at-made.at-layout-circle .at-pane {
+  inset: 0;
+}
+.at-made.at-layout-band .at-plate {
+  inset: 29% 0;
+  padding: 7cqw 7cqw 6cqw;
+}
+/* Label */
+.at-made.at-layout-label .at-plate {
+  inset: 21% 10%;
+  padding: 10cqw 7cqw 9cqw;
+  border-radius: 5cqw;
+}
+/* Corner */
+.at-made.at-layout-corner .at-pane {
+  top: -17cqw;
+  right: -24cqw;
+  width: 96cqw;
+  height: 96cqw;
+  border-radius: 50%;
+}
+.at-made.at-layout-corner .at-plate {
+  inset: 57% 0 0;
+  padding: 2cqw 8cqw 8cqw;
+  text-align: left;
+}
+/* Side */
+.at-made.at-layout-side .at-pane {
+  inset: 0 74% 0 0;
+}
+.at-made.at-layout-side .at-plate {
+  inset: 0 0 0 26%;
+  padding: 10cqw 6cqw 8cqw 8cqw;
+  text-align: left;
+}
+/* Circle */
+.at-made.at-layout-circle .at-plate {
+  top: 50%;
+  left: 5cqw;
+  width: 90cqw;
+  height: 90cqw;
+  translate: 0 -50%;
+  padding: 19cqw 13cqw 14cqw;
+  border-radius: 50%;
+}
+.at-made:is(.at-layout-poster, .at-layout-split, .at-layout-corner, .at-layout-side) .at-heading {
+  align-items: flex-start;
+}
+
+.at-made:is(.at-layout-label, .at-layout-circle).at-tilt-left .at-plate {
+  rotate: -4deg;
+}
+.at-made:is(.at-layout-label, .at-layout-circle).at-tilt-right .at-plate {
+  rotate: 4deg;
+}
+.at-made:not(.at-layout-label, .at-layout-circle).at-tilt-left .at-title {
+  rotate: -3deg;
+}
+.at-made:not(.at-layout-label, .at-layout-circle).at-tilt-right .at-title {
+  rotate: 3deg;
+}
+.at-made {
+  --edge: 0;
+}
+.at-made.at-edge-line {
+  --edge: 0.6cqw;
+}
+.at-made.at-edge-thick {
+  --edge: 1.8cqw;
+}
+.at-made:is(.at-edge-line, .at-edge-thick):is(.at-layout-band, .at-layout-label, .at-layout-circle)
+  .at-plate {
+  outline: var(--edge) solid var(--s-accent, #a33b20);
+  outline-offset: -3.6cqw;
+}
+.at-made:is(.at-edge-line, .at-edge-thick):is(.at-layout-window, .at-layout-corner) .at-pane {
+  outline: var(--edge) solid var(--s-accent, #a33b20);
+  outline-offset: 1.8cqw;
+}
+.at-made:is(.at-edge-line, .at-edge-thick):is(.at-layout-split, .at-layout-side, .at-layout-poster)
+  .at-pane {
+  outline: var(--edge) solid var(--s-ink, #2b1810);
+}
+
+/* Inside it: the same paper, with the pattern as a heading and a close. */
+.at-made.at-letter {
+  background: var(--s-paper, #fff3d6);
+  color: var(--s-ink, #2b1810);
+}
+.at-made.at-letter .at-pane {
+  position: relative;
+  height: 20cqw;
+  width: 100cqw;
+  margin: -9cqw -8.3cqw 9cqw;
+  outline: 0;
+}
+.at-made.at-final {
+  background: var(--s-accent, #a33b20);
+  color: var(--s-paper, #fff3d6);
+}
+.at-made.at-final .at-pane {
+  inset: 80% 0 0;
+  border-radius: 0;
+  width: auto;
+  height: auto;
+  outline: 0;
+  border-top: 1.2cqw solid var(--s-paper, #fff3d6);
+}
+.at-made .at-ending {
+  inset: 8% 8% 24%;
+}
+.at-made .at-end {
+  font-family: var(--face);
+  font-weight: var(--weight, 400);
+  font-size: 13cqw;
+  line-height: 1.05;
+}
+.at-made.at-type-bebas .at-end,
+.at-made.at-type-caveat .at-end {
+  font-size: 19cqw;
+  line-height: 0.95;
+}
+
+/* A flyer: the cover, and under it when and where. One picture, 9 by 16. */
+.at-flyer {
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  height: 640px;
+  overflow: hidden;
+  background: #131628;
+}
+.at-flyer .at-frame {
+  position: relative;
+  width: 100%;
+  flex: none;
+}
+.at-flyer .at-frame:first-child {
+  flex: 1 1 0;
+  min-height: 300px;
+}
+.at-flyer .at-frame:first-child > div {
+  height: 100%;
+}
+.at-flyer .at-sheet {
+  aspect-ratio: auto;
+  height: 100%;
+}
+.at-flyer .at-credit {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 0 5px;
+  background: none;
+  text-align: center;
+  font-size: 7px;
+}
+.at-flyer .at-credit a {
+  text-decoration: none;
+}
+.at-sheet.at-details .at-paper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.9cqw;
+  min-height: 0;
+  padding: 6.5cqw 7cqw 7.5cqw;
+}
+.at-sheet.at-details .at-greeting {
+  margin: 0 0 0.6cqw;
+  padding: 0;
+  border: 0;
+  font-size: 11cqw;
+  line-height: 1;
+  text-wrap: balance;
+}
+.at-sheet.at-details:is(.at-type-bebas, .at-type-caveat) .at-greeting {
+  font-size: 14cqw;
+}
+.at-sheet.at-details .at-paper p {
+  margin: 0;
+  font:
+    600 4.7cqw/1.35 var(--font-manrope),
+    sans-serif;
+}
+.at-sheet.at-details .at-paper .at-time {
+  font-size: 6.2cqw;
+  font-weight: 750;
+}
+.at-sheet.at-details .at-paper .at-reply {
+  margin-top: 1.4cqw;
+  padding-top: 3cqw;
+  border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  font-size: 4.2cqw;
+}
+.at-sheet.at-details:is(.at-bloom, .at-orbit, .at-candle) .at-paper {
+  text-align: center;
+}

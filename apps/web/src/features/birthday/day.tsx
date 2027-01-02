@@ -69,6 +69,7 @@ export function MineDay({
   preview = false,
   onHome = false,
   actions,
+  first,
 }: {
   day: BirthdayDay;
   couple: Couple;
@@ -76,6 +77,8 @@ export function MineDay({
   onHome?: boolean;
   /** Home's two icons, which sit on the photograph. */
   actions?: ReactNode;
+  /** What comes straight after the greeting, before the letter. */
+  first?: ReactNode;
 }) {
   const memories = useMemories();
   const surprises = useBirthdaySurprises();
@@ -127,6 +130,7 @@ export function MineDay({
         actions={actions}
       />
       {preview ? <PreviewNote day={day} /> : null}
+      {first}
 
       {day.letter && from ? (
         <BirthdaySection id="letter">

@@ -11,10 +11,9 @@ import { SplashView } from "@/components/layout/splash-view";
 import { TabBar } from "@/components/layout/tab-bar";
 import { ErrorState } from "@/components/ui/kit";
 import { AddMenu } from "@/features/add/add-menu";
-import { Occasion } from "@/features/anniversary/occasion";
-import { BirthdayOccasion } from "@/features/birthday/occasion";
 import { SeasonTheme } from "@/features/season/components";
 import { useCouple } from "@/features/couple/hooks";
+import { Openings } from "@/features/studio/openings";
 import { isApiError } from "@/lib/api/errors";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api/http";
 import { clearSignedInState, persistOfflineChanges } from "@/lib/query/persist";
@@ -34,6 +33,10 @@ const ACCOUNT_ROUTES: string[] = [
   routes.settingsPastSpace,
 ];
 
+// Studio's maker, its flyers, its editor, its preview and the reader each fill the screen.
+const STUDIO_FULL_SCREEN =
+  /^\/together\/studio\/(new|flyer|received\/[^/]+|[^/]+\/(edit|make|preview))\/?$/;
+
 // Real auth check (proxy.ts only checks for a cookie): GET /couples/me. 401 →
 // login, couple_not_found → pairing, other failures before load → retry screen.
 export function AppShell({ children }: { children: ReactNode }) {
@@ -41,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const qc = useQueryClient();
-  const focused = path.startsWith(routes.prayerMode());
+  const focused = path.startsWith(routes.prayerMode()) || STUDIO_FULL_SCREEN.test(path);
   const outlivesCouple = ACCOUNT_ROUTES.includes(path);
 
   // React Query handles reconnect/refetch itself (lib/query/client.ts); this
@@ -118,8 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
           <TabBar />
           <AddMenu />
-          <Occasion />
-          <BirthdayOccasion />
+          <Openings />
           <SeasonTheme />
         </Screen>
       </div>

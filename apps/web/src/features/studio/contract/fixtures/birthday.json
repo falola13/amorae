@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "title": "Thirty days",
+  "occasion": "birthday",
+  "event_date": "2027-06-15",
+  "timezone": "Africa/Lagos",
+  "countdown_days": 30,
+  "final_local_time": "00:00",
+  "discovery": {
+    "mode": "countdown",
+    "teaser_title": "Something is coming"
+  },
+  "theme": {
+    "template_id": "memory-book",
+    "template_version": 1,
+    "palette_id": "warm-paper",
+    "heading_font": "newsreader",
+    "body_font": "newsreader",
+    "motion": "page-turn",
+    "intensity": "subtle"
+  },
+  "blocks": [
+    {
+      "id": "00000000-0000-4000-8000-bb0000000001",
+      "kind": "letter",
+      "version": 1,
+      "variant": "paper",
+      "props": {
+        "heading": "Note 1",
+        "paragraphs": ["A few words for today."]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-bb0000000002",
+      "kind": "memory",
+      "version": 1,
+      "variant": "photo-card",
+      "props": {
+        "title": "The first trip",
+        "body": "We missed the bus and walked."
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-bb0000000003",
+      "kind": "reasons",
+      "version": 1,
+      "variant": "cards",
+      "props": {
+        "items": ["Your patience."]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-bb0000000004",
+      "kind": "letter",
+      "version": 1,
+      "variant": "paper",
+      "props": {
+        "heading": "Note 4",
+        "paragraphs": ["A few words for today."]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-bb0000000005",
+      "kind": "memory",
+      "version": 1,
+      "variant": "photo-card",
+      "props": {
+        "title": "The first trip",
+        "body": "We missed the bus and walked."
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-bb0000000006",
+      "kind": "letter",
+      "version": 1,
+      "variant": "paper",
+      "props": {
+        "heading": "Note 6",
+        "paragraphs": ["A few words for today."]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-bb0000000007",
+      "kind": "final",
+      "version": 1,
+      "variant": "grand",
+      "props": {
+        "message": "Happy birthday."
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "00000000-0000-4000-8000-aa0000000001",
+      "label": "Day 1",
+      "local_date": "2027-05-16",
+      "local_time": "08:00",
+      "block_ids": ["00000000-0000-4000-8000-bb0000000001"],
+      "notify": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-aa0000000002",
+      "label": "Day 2",
+      "local_date": "2027-05-25",
+      "local_time": "08:00",
+      "block_ids": ["00000000-0000-4000-8000-bb0000000002"],
+      "notify": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-aa0000000003",
+      "label": "Day 3",
+      "local_date": "2027-06-01",
+      "local_time": "08:00",
+      "block_ids": ["00000000-0000-4000-8000-bb0000000003"],
+      "notify": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-aa0000000004",
+      "label": "Day 4",
+      "local_date": "2027-06-08",
+      "local_time": "08:00",
+      "block_ids": ["00000000-0000-4000-8000-bb0000000004"],
+      "notify": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-aa0000000005",
+      "label": "Day 5",
+      "local_date": "2027-06-12",
+      "local_time": "08:00",
+      "block_ids": ["00000000-0000-4000-8000-bb0000000005"],
+      "notify": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-aa0000000006",
+      "label": "Day 6",
+      "local_date": "2027-06-14",
+      "local_time": "20:00",
+      "block_ids": ["00000000-0000-4000-8000-bb0000000006"],
+      "notify": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-aa0000000007",
+      "label": "Day 7",
+      "local_date": "2027-06-15",
+      "local_time": "00:00",
+      "block_ids": ["00000000-0000-4000-8000-bb0000000007"],
+      "notify": true
+    }
+  ]
+}

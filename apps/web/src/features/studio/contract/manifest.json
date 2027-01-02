@@ -1,0 +1,986 @@
+{
+  "registry_version": 1,
+  "schema_version": 1,
+  "presentation_version": 1,
+  "templates": [
+    {
+      "id": "editorial",
+      "version": 1,
+      "title": "Editorial",
+      "description": "A magazine opening: cream paper, large serif, photographs given room.",
+      "theme": {
+        "template_id": "editorial",
+        "template_version": 1,
+        "palette_id": "cream-ink",
+        "heading_font": "cormorant",
+        "body_font": "newsreader",
+        "motion": "fade",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "large",
+          "spacing": "airy",
+          "width": "wide",
+          "align": "start",
+          "frame": "none",
+          "decoration_id": "hairline"
+        }
+      },
+      "variants": {
+        "hero": "split",
+        "letter": "editorial",
+        "gallery": "grid",
+        "countdown": "editorial",
+        "memory": "feature",
+        "reasons": "list",
+        "scripture": "reading",
+        "timeline": "chronological",
+        "envelope": "seal",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "memory-book",
+      "version": 1,
+      "title": "Memory book",
+      "description": "Warm paper, prints with captions in the margin, a letter tucked inside.",
+      "theme": {
+        "template_id": "memory-book",
+        "template_version": 1,
+        "palette_id": "warm-paper",
+        "heading_font": "newsreader",
+        "body_font": "newsreader",
+        "motion": "page-turn",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "standard",
+          "spacing": "regular",
+          "width": "reading",
+          "align": "center",
+          "frame": "print",
+          "decoration_id": "mounts"
+        }
+      },
+      "variants": {
+        "hero": "cover",
+        "letter": "paper",
+        "gallery": "stack",
+        "countdown": "minimal",
+        "memory": "photo-card",
+        "reasons": "cards",
+        "scripture": "card",
+        "timeline": "chapters",
+        "envelope": "seal",
+        "gift": "seal",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "cinema",
+      "version": 1,
+      "title": "Cinema",
+      "description": "Dark room, one picture at a time, titles the size of the screen.",
+      "theme": {
+        "template_id": "cinema",
+        "template_version": 1,
+        "palette_id": "night-gold",
+        "heading_font": "cormorant",
+        "body_font": "manrope",
+        "motion": "cinematic-zoom",
+        "intensity": "expressive",
+        "appearance": {
+          "scale": "large",
+          "spacing": "airy",
+          "width": "full",
+          "align": "center",
+          "frame": "film",
+          "decoration_id": "letterbox"
+        }
+      },
+      "variants": {
+        "hero": "cover",
+        "letter": "envelope",
+        "gallery": "film-strip",
+        "countdown": "editorial",
+        "memory": "feature",
+        "reasons": "sequential",
+        "scripture": "reading",
+        "timeline": "chapters",
+        "envelope": "seal",
+        "gift": "tap",
+        "final": "grand",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "minimalist",
+      "version": 1,
+      "title": "Minimalist",
+      "description": "White space, plain type, one photograph and nothing moving.",
+      "theme": {
+        "template_id": "minimalist",
+        "template_version": 1,
+        "palette_id": "quiet-mono",
+        "heading_font": "manrope",
+        "body_font": "manrope",
+        "motion": "none",
+        "intensity": "none",
+        "appearance": {
+          "scale": "standard",
+          "spacing": "airy",
+          "width": "reading",
+          "align": "start",
+          "frame": "none",
+          "decoration_id": "none"
+        }
+      },
+      "variants": {
+        "hero": "type-first",
+        "letter": "editorial",
+        "gallery": "single",
+        "countdown": "minimal",
+        "memory": "feature",
+        "reasons": "list",
+        "scripture": "reading",
+        "timeline": "chronological",
+        "envelope": "tap",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "botanical",
+      "version": 1,
+      "title": "Botanical",
+      "description": "Sage and linen, fine rules, soft arrivals.",
+      "theme": {
+        "template_id": "botanical",
+        "template_version": 1,
+        "palette_id": "sage-linen",
+        "heading_font": "cormorant",
+        "body_font": "newsreader",
+        "motion": "fade",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "standard",
+          "spacing": "airy",
+          "width": "reading",
+          "align": "center",
+          "frame": "print",
+          "decoration_id": "linen"
+        }
+      },
+      "variants": {
+        "hero": "split",
+        "letter": "paper",
+        "gallery": "carousel",
+        "countdown": "minimal",
+        "memory": "photo-card",
+        "reasons": "list",
+        "scripture": "card",
+        "timeline": "chronological",
+        "envelope": "tap",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "creative",
+      "version": 1,
+      "title": "Creative",
+      "description": "Blocks of colour, bold type, pictures that arrive one after another.",
+      "theme": {
+        "template_id": "creative",
+        "template_version": 1,
+        "palette_id": "bold-clay",
+        "heading_font": "manrope",
+        "body_font": "manrope",
+        "motion": "stagger",
+        "intensity": "expressive",
+        "appearance": {
+          "scale": "large",
+          "spacing": "compact",
+          "width": "wide",
+          "align": "start",
+          "frame": "none",
+          "decoration_id": "blocks"
+        }
+      },
+      "variants": {
+        "hero": "type-first",
+        "letter": "editorial",
+        "gallery": "grid",
+        "countdown": "editorial",
+        "memory": "photo-card",
+        "reasons": "cards",
+        "scripture": "card",
+        "timeline": "chapters",
+        "envelope": "tap",
+        "gift": "tap",
+        "final": "grand",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-bloom",
+      "version": 1,
+      "title": "In Full Bloom",
+      "description": "A botanical cover inspired by a birthday blessing.",
+      "theme": {
+        "template_id": "atelier-bloom",
+        "template_version": 1,
+        "palette_id": "sage-linen",
+        "heading_font": "cormorant",
+        "body_font": "newsreader",
+        "motion": "fade",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "standard",
+          "spacing": "airy",
+          "width": "reading",
+          "align": "center",
+          "frame": "print",
+          "decoration_id": "linen"
+        }
+      },
+      "variants": {
+        "hero": "split",
+        "letter": "paper",
+        "gallery": "carousel",
+        "countdown": "minimal",
+        "memory": "photo-card",
+        "reasons": "list",
+        "scripture": "card",
+        "timeline": "chronological",
+        "envelope": "tap",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-print",
+      "version": 1,
+      "title": "Postmarked",
+      "description": "A Paris postcard for someone you miss.",
+      "theme": {
+        "template_id": "atelier-print",
+        "template_version": 1,
+        "palette_id": "warm-paper",
+        "heading_font": "caveat",
+        "body_font": "newsreader",
+        "motion": "page-turn",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "standard",
+          "spacing": "regular",
+          "width": "reading",
+          "align": "center",
+          "frame": "print",
+          "decoration_id": "mounts"
+        }
+      },
+      "variants": {
+        "hero": "cover",
+        "letter": "paper",
+        "gallery": "stack",
+        "countdown": "minimal",
+        "memory": "photo-card",
+        "reasons": "cards",
+        "scripture": "card",
+        "timeline": "chapters",
+        "envelope": "seal",
+        "gift": "seal",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-tide",
+      "version": 1,
+      "title": "Slow Sundays",
+      "description": "A shoreline cover for days you want to keep.",
+      "theme": {
+        "template_id": "atelier-tide",
+        "template_version": 1,
+        "palette_id": "night-gold",
+        "heading_font": "bebas",
+        "body_font": "manrope",
+        "motion": "cinematic-zoom",
+        "intensity": "expressive",
+        "appearance": {
+          "scale": "large",
+          "spacing": "airy",
+          "width": "full",
+          "align": "center",
+          "frame": "film",
+          "decoration_id": "letterbox"
+        }
+      },
+      "variants": {
+        "hero": "cover",
+        "letter": "envelope",
+        "gallery": "film-strip",
+        "countdown": "editorial",
+        "memory": "feature",
+        "reasons": "sequential",
+        "scripture": "reading",
+        "timeline": "chapters",
+        "envelope": "seal",
+        "gift": "tap",
+        "final": "grand",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-orbit",
+      "version": 1,
+      "title": "Our Little Universe",
+      "description": "A field of stars for an everyday love letter.",
+      "theme": {
+        "template_id": "atelier-orbit",
+        "template_version": 1,
+        "palette_id": "cream-ink",
+        "heading_font": "newsreader",
+        "body_font": "newsreader",
+        "motion": "stagger",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "large",
+          "spacing": "airy",
+          "width": "wide",
+          "align": "start",
+          "frame": "none",
+          "decoration_id": "hairline"
+        }
+      },
+      "variants": {
+        "hero": "split",
+        "letter": "editorial",
+        "gallery": "grid",
+        "countdown": "editorial",
+        "memory": "feature",
+        "reasons": "list",
+        "scripture": "reading",
+        "timeline": "chronological",
+        "envelope": "seal",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-snap",
+      "version": 1,
+      "title": "Your photo",
+      "description": "Your own picture, edge to edge, with your words on it.",
+      "theme": {
+        "template_id": "atelier-snap",
+        "template_version": 1,
+        "palette_id": "quiet-mono",
+        "heading_font": "manrope",
+        "body_font": "manrope",
+        "motion": "cinematic-zoom",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "standard",
+          "spacing": "regular",
+          "width": "reading",
+          "align": "start",
+          "frame": "none",
+          "decoration_id": "none"
+        }
+      },
+      "variants": {
+        "hero": "cover",
+        "letter": "editorial",
+        "gallery": "stack",
+        "countdown": "minimal",
+        "memory": "feature",
+        "reasons": "list",
+        "scripture": "reading",
+        "timeline": "chronological",
+        "envelope": "seal",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-party",
+      "version": 1,
+      "title": "Party",
+      "description": "Loud colours and huge letters.",
+      "theme": {
+        "template_id": "atelier-party",
+        "template_version": 1,
+        "palette_id": "sunshine",
+        "heading_font": "bebas",
+        "body_font": "manrope",
+        "motion": "stagger",
+        "intensity": "expressive",
+        "appearance": {
+          "scale": "large",
+          "spacing": "compact",
+          "width": "wide",
+          "align": "start",
+          "frame": "none",
+          "decoration_id": "none"
+        }
+      },
+      "variants": {
+        "hero": "type-first",
+        "letter": "editorial",
+        "gallery": "grid",
+        "countdown": "editorial",
+        "memory": "photo-card",
+        "reasons": "cards",
+        "scripture": "card",
+        "timeline": "chapters",
+        "envelope": "tap",
+        "gift": "tap",
+        "final": "grand",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-ribbon",
+      "version": 1,
+      "title": "Ribbon and roses",
+      "description": "A wrapped gift on pale linen, in daylight.",
+      "theme": {
+        "template_id": "atelier-ribbon",
+        "template_version": 1,
+        "palette_id": "cream-ink",
+        "heading_font": "fraunces",
+        "body_font": "newsreader",
+        "motion": "fade",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "standard",
+          "spacing": "airy",
+          "width": "reading",
+          "align": "center",
+          "frame": "print",
+          "decoration_id": "none"
+        }
+      },
+      "variants": {
+        "hero": "split",
+        "letter": "paper",
+        "gallery": "stack",
+        "countdown": "minimal",
+        "memory": "photo-card",
+        "reasons": "list",
+        "scripture": "card",
+        "timeline": "chronological",
+        "envelope": "seal",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-candle",
+      "version": 1,
+      "title": "By candlelight",
+      "description": "One candle in a dark room.",
+      "theme": {
+        "template_id": "atelier-candle",
+        "template_version": 1,
+        "palette_id": "night-gold",
+        "heading_font": "cormorant",
+        "body_font": "newsreader",
+        "motion": "fade",
+        "intensity": "subtle",
+        "appearance": {
+          "scale": "large",
+          "spacing": "airy",
+          "width": "reading",
+          "align": "center",
+          "frame": "none",
+          "decoration_id": "none"
+        }
+      },
+      "variants": {
+        "hero": "cover",
+        "letter": "paper",
+        "gallery": "carousel",
+        "countdown": "editorial",
+        "memory": "feature",
+        "reasons": "sequential",
+        "scripture": "reading",
+        "timeline": "chapters",
+        "envelope": "seal",
+        "gift": "tap",
+        "final": "quiet",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    },
+    {
+      "id": "atelier-made",
+      "version": 1,
+      "title": "Made for you",
+      "description": "Designed from your own words.",
+      "theme": {
+        "template_id": "atelier-made",
+        "template_version": 1,
+        "palette_id": "sunshine",
+        "heading_font": "fraunces",
+        "body_font": "manrope",
+        "motion": "stagger",
+        "intensity": "expressive",
+        "appearance": {
+          "scale": "large",
+          "spacing": "compact",
+          "width": "wide",
+          "align": "start",
+          "frame": "none",
+          "decoration_id": "none"
+        }
+      },
+      "variants": {
+        "hero": "type-first",
+        "letter": "editorial",
+        "gallery": "grid",
+        "countdown": "editorial",
+        "memory": "photo-card",
+        "reasons": "cards",
+        "scripture": "card",
+        "timeline": "chapters",
+        "envelope": "tap",
+        "gift": "tap",
+        "final": "grand",
+        "quiz": "cards",
+        "scratch": "panel"
+      }
+    }
+  ],
+  "palettes": [
+    {
+      "id": "cream-ink",
+      "title": "Cream and ink",
+      "colors": {
+        "paper": "#f7f1e6",
+        "ink": "#2a1f1a",
+        "muted": "#6b5a4e",
+        "accent": "#6b2346"
+      }
+    },
+    {
+      "id": "warm-paper",
+      "title": "Warm paper",
+      "colors": {
+        "paper": "#f3e9d8",
+        "ink": "#3a2c22",
+        "muted": "#6b5847",
+        "accent": "#8a4528"
+      }
+    },
+    {
+      "id": "night-gold",
+      "title": "Night and gold",
+      "colors": {
+        "paper": "#14100e",
+        "ink": "#f5ead8",
+        "muted": "#b9a792",
+        "accent": "#e0b169"
+      }
+    },
+    {
+      "id": "quiet-mono",
+      "title": "Quiet mono",
+      "colors": {
+        "paper": "#ffffff",
+        "ink": "#161616",
+        "muted": "#5f5f5f",
+        "accent": "#161616"
+      }
+    },
+    {
+      "id": "sage-linen",
+      "title": "Sage and linen",
+      "colors": {
+        "paper": "#eef0e6",
+        "ink": "#26332a",
+        "muted": "#566455",
+        "accent": "#456349"
+      }
+    },
+    {
+      "id": "bold-clay",
+      "title": "Bold clay",
+      "colors": {
+        "paper": "#fbe9dc",
+        "ink": "#231a3a",
+        "muted": "#5c5170",
+        "accent": "#a83a1b"
+      }
+    },
+    {
+      "id": "warm-earth",
+      "title": "Warm earth",
+      "colors": {
+        "paper": "#efe2d0",
+        "ink": "#33241a",
+        "muted": "#6a5443",
+        "accent": "#8b4520"
+      }
+    },
+    {
+      "id": "deep-plum",
+      "title": "Deep plum",
+      "colors": {
+        "paper": "#2c1421",
+        "ink": "#f7e9ee",
+        "muted": "#c9a9b6",
+        "accent": "#f0a58f"
+      }
+    },
+    {
+      "id": "sea-mist",
+      "title": "Sea mist",
+      "colors": {
+        "paper": "#e9f0f1",
+        "ink": "#1c2f36",
+        "muted": "#4e636a",
+        "accent": "#1f6172"
+      }
+    },
+    {
+      "id": "sunshine",
+      "title": "Sunshine",
+      "colors": {
+        "paper": "#ffc933",
+        "ink": "#2b1038",
+        "muted": "#5a3a5c",
+        "accent": "#a80f2c"
+      }
+    },
+    {
+      "id": "bubblegum",
+      "title": "Bubblegum",
+      "colors": {
+        "paper": "#ffb3cf",
+        "ink": "#3d0a2a",
+        "muted": "#6e2f52",
+        "accent": "#94102f"
+      }
+    },
+    {
+      "id": "poolside",
+      "title": "Poolside",
+      "colors": {
+        "paper": "#1f4fd8",
+        "ink": "#ffffff",
+        "muted": "#dbe5ff",
+        "accent": "#ffd84a"
+      }
+    },
+    {
+      "id": "garden-party",
+      "title": "Garden party",
+      "colors": {
+        "paper": "#0f5c44",
+        "ink": "#fff4df",
+        "muted": "#d3e5d6",
+        "accent": "#ffb0c4"
+      }
+    }
+  ],
+  "heading_fonts": ["cormorant", "newsreader", "manrope", "caveat", "bebas", "fraunces"],
+  "body_fonts": ["newsreader", "manrope"],
+  "motions": [
+    "none",
+    "fade",
+    "slide",
+    "stagger",
+    "page-turn",
+    "typewriter",
+    "cinematic-zoom",
+    "stack",
+    "seal",
+    "parallax"
+  ],
+  "intensities": ["none", "subtle", "expressive"],
+  "scales": ["small", "standard", "large"],
+  "spacings": ["compact", "regular", "airy"],
+  "widths": ["reading", "wide", "full"],
+  "aligns": ["start", "center", "end"],
+  "frames": ["none", "print", "film"],
+  "decorations": ["none", "hairline", "mounts", "letterbox", "linen", "blocks"],
+  "layouts": ["stack", "split", "grid", "full-bleed", "sequence"],
+  "blocks": [
+    {
+      "kind": "hero",
+      "version": 1,
+      "title": "Opening",
+      "variants": ["cover", "split", "type-first"],
+      "reading": false
+    },
+    {
+      "kind": "letter",
+      "version": 1,
+      "title": "Letter",
+      "variants": ["paper", "editorial", "envelope"],
+      "reading": true
+    },
+    {
+      "kind": "gallery",
+      "version": 1,
+      "title": "Photos",
+      "variants": ["grid", "stack", "film-strip", "carousel", "single"],
+      "reading": false
+    },
+    {
+      "kind": "countdown",
+      "version": 1,
+      "title": "Countdown",
+      "variants": ["minimal", "editorial"],
+      "reading": false
+    },
+    {
+      "kind": "memory",
+      "version": 1,
+      "title": "Memory",
+      "variants": ["feature", "photo-card"],
+      "reading": true
+    },
+    {
+      "kind": "reasons",
+      "version": 1,
+      "title": "Reasons",
+      "variants": ["sequential", "list", "cards"],
+      "reading": true
+    },
+    {
+      "kind": "scripture",
+      "version": 1,
+      "title": "Scripture",
+      "variants": ["reading", "card"],
+      "reading": true
+    },
+    {
+      "kind": "timeline",
+      "version": 1,
+      "title": "Timeline",
+      "variants": ["chronological", "chapters"],
+      "reading": true
+    },
+    {
+      "kind": "envelope",
+      "version": 1,
+      "title": "Envelope",
+      "variants": ["tap", "seal"],
+      "reading": true
+    },
+    {
+      "kind": "gift",
+      "version": 1,
+      "title": "Gift",
+      "variants": ["tap", "seal"],
+      "reading": true
+    },
+    {
+      "kind": "final",
+      "version": 1,
+      "title": "Last words",
+      "variants": ["quiet", "grand"],
+      "reading": true
+    },
+    {
+      "kind": "quiz",
+      "version": 1,
+      "title": "Quiz",
+      "variants": ["cards"],
+      "reading": true
+    },
+    {
+      "kind": "scratch",
+      "version": 1,
+      "title": "Scratch card",
+      "variants": ["panel"],
+      "reading": true
+    }
+  ],
+  "reactions": ["love", "joy", "tears", "thankful", "wow"],
+  "limits": {
+    "blocks": 100,
+    "releases": 90,
+    "countdown_days": 365,
+    "planning_days": 730,
+    "images": 30,
+    "gallery_images": 10,
+    "pending_images": 5,
+    "image_bytes": 10485760,
+    "user_image_bytes": 104857600,
+    "document_bytes": 131072,
+    "title": 100,
+    "occasion_label": 80,
+    "caption": 500,
+    "letter": 10000,
+    "reason": 1000,
+    "reasons": 30,
+    "timeline_items": 30,
+    "quiz_questions": 10,
+    "quiz_choices": 5,
+    "checkpoints": 10,
+    "active_drafts": 10,
+    "design_name": 80,
+    "design_slots": 40,
+    "motion_ms": 1200,
+    "dwell_min_ms": 3000,
+    "dwell_max_ms": 30000
+  },
+  "openings": ["none", "card", "letter", "gift", "candle", "print"],
+  "card": {
+    "layout": [
+      {
+        "id": "poster",
+        "about": "the words stacked and filling the whole card, a strip of pattern at the foot"
+      },
+      {
+        "id": "split",
+        "about": "pattern on the top half, words on the bottom half, set left"
+      },
+      {
+        "id": "window",
+        "about": "an arched window of pattern or picture, words centred under it"
+      },
+      {
+        "id": "band",
+        "about": "pattern everywhere, a solid band across the middle for the words"
+      },
+      {
+        "id": "label",
+        "about": "pattern everywhere, a small solid label in the middle like a jam jar"
+      },
+      {
+        "id": "corner",
+        "about": "a huge circle of pattern off one corner, words low on the left"
+      },
+      {
+        "id": "side",
+        "about": "a tall strip of pattern down the left edge, words beside it"
+      },
+      {
+        "id": "circle",
+        "about": "pattern everywhere, a big solid circle in the middle for the words"
+      }
+    ],
+    "pattern": [
+      {
+        "id": "plain",
+        "about": "one solid colour"
+      },
+      {
+        "id": "stripes",
+        "about": "upright stripes, like a deckchair or a sweet shop"
+      },
+      {
+        "id": "dots",
+        "about": "even round dots"
+      },
+      {
+        "id": "checks",
+        "about": "a picnic cloth"
+      },
+      {
+        "id": "rays",
+        "about": "beams fanning up from the foot, like a sunrise"
+      },
+      {
+        "id": "scallops",
+        "about": "rows of fish scales or waves"
+      },
+      {
+        "id": "grid",
+        "about": "thin crossing lines, like graph paper or tiles"
+      },
+      {
+        "id": "confetti",
+        "about": "small scattered pieces"
+      }
+    ],
+    "strength": [
+      {
+        "id": "soft",
+        "about": "the pattern is close to the colour behind it"
+      },
+      {
+        "id": "bold",
+        "about": "the pattern stands out"
+      }
+    ],
+    "case": [
+      {
+        "id": "as-is",
+        "about": "ordinary capitals"
+      },
+      {
+        "id": "upper",
+        "about": "all capitals"
+      }
+    ],
+    "size": [
+      {
+        "id": "calm",
+        "about": "modest words with room around them"
+      },
+      {
+        "id": "big",
+        "about": "large words"
+      },
+      {
+        "id": "huge",
+        "about": "as large as will fit"
+      }
+    ],
+    "tilt": [
+      {
+        "id": "none",
+        "about": "straight"
+      },
+      {
+        "id": "left",
+        "about": "tipped a little to the left"
+      },
+      {
+        "id": "right",
+        "about": "tipped a little to the right"
+      }
+    ],
+    "edge": [
+      {
+        "id": "none",
+        "about": "no border"
+      },
+      {
+        "id": "line",
+        "about": "one thin line inside the edge"
+      },
+      {
+        "id": "thick",
+        "about": "one heavy line inside the edge"
+      }
+    ]
+  }
+}

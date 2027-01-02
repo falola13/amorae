@@ -154,6 +154,8 @@ export interface QuestionEntry {
   can_guess: boolean;
   /** Both answers are open, a guess is unread, and there is a judge to read it. */
   can_judge: boolean;
+  /** It could be read, once you have both agreed to your words being sent. */
+  judge_needs_yes: boolean;
 }
 
 export interface QuestionPrevious {

@@ -39,6 +39,7 @@ const question = (over: Partial<QuestionEntry> = {}): QuestionEntry => ({
   theirs_answered: false,
   can_guess: true,
   can_judge: false,
+  judge_needs_yes: false,
   ...over,
 });
 const week = (over: Partial<PrayerWeek> = {}): PrayerWeek => ({

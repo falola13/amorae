@@ -4,7 +4,8 @@ import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persist
 import type { QueryClient } from "@tanstack/react-query";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 
-import { DRAFT_PREFIX } from "@/lib/drafts";
+import { ANNOUNCED_PREFIX, DRAFT_PREFIX } from "@/lib/drafts";
+import { useIdea } from "@/lib/store/idea";
 import { isResumable } from "./mutations";
 
 // Changes made offline survive the app being closed. Saves ONLY paused,
@@ -58,6 +59,7 @@ export function persistOfflineChanges(qc: QueryClient, userId: string): () => vo
  */
 export function clearSignedInState(qc: QueryClient) {
   qc.clear();
+  useIdea.getState().clear();
   stopActive?.();
   removeSavedChanges();
   setTimeout(removeSavedChanges, SAVE_THROTTLE_MS * 2);
@@ -68,7 +70,8 @@ function removeSavedChanges() {
   if (!storage) return;
   for (const key of Object.keys(storage)) {
     // Half-written prayers and entries are as private as sent ones.
-    if (key.startsWith(KEY_PREFIX) || key.startsWith(DRAFT_PREFIX)) storage.removeItem(key);
+    if ([KEY_PREFIX, DRAFT_PREFIX, ANNOUNCED_PREFIX].some((p) => key.startsWith(p)))
+      storage.removeItem(key);
   }
 }
 

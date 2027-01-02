@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "title": "Dinner, and one thing before it",
+  "occasion": "valentine",
+  "event_date": "2027-02-14",
+  "timezone": "Africa/Lagos",
+  "countdown_days": 7,
+  "final_local_time": "19:00",
+  "discovery": { "mode": "first_release" },
+  "theme": {
+    "template_id": "editorial",
+    "template_version": 1,
+    "palette_id": "cream-ink",
+    "heading_font": "cormorant",
+    "body_font": "newsreader",
+    "motion": "fade",
+    "intensity": "subtle"
+  },
+  "blocks": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000b1",
+      "kind": "letter",
+      "version": 1,
+      "variant": "paper",
+      "props": {
+        "heading": "A week to go",
+        "paragraphs": ["I booked the table by the window.", "Wear the blue one."]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000b2",
+      "kind": "hero",
+      "version": 1,
+      "variant": "type-first",
+      "props": { "title": "Tonight" }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000b3",
+      "kind": "reasons",
+      "version": 1,
+      "variant": "list",
+      "props": {
+        "items": ["You laugh before the joke is finished.", "You always save me the window seat."]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000b4",
+      "kind": "final",
+      "version": 1,
+      "variant": "quiet",
+      "props": { "message": "Happy Valentine’s Day." }
+    }
+  ],
+  "releases": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000a1",
+      "label": "A note first",
+      "local_date": "2027-02-07",
+      "local_time": "08:00",
+      "block_ids": ["00000000-0000-4000-8000-0000000000b1"],
+      "notify": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a2",
+      "label": "At dinner",
+      "local_date": "2027-02-14",
+      "local_time": "19:00",
+      "notify": true,
+      "block_ids": [
+        "00000000-0000-4000-8000-0000000000b2",
+        "00000000-0000-4000-8000-0000000000b3",
+        "00000000-0000-4000-8000-0000000000b4"
+      ],
+      "scenes": [
+        {
+          "id": "00000000-0000-4000-8000-0000000000c1",
+          "block_ids": ["00000000-0000-4000-8000-0000000000b2"],
+          "layout": "full-bleed",
+          "advance": "timed",
+          "dwell_ms": 5000,
+          "appearance": { "palette_id": "night-gold" }
+        },
+        {
+          "id": "00000000-0000-4000-8000-0000000000c2",
+          "block_ids": ["00000000-0000-4000-8000-0000000000b3"],
+          "layout": "stack",
+          "advance": "manual"
+        },
+        {
+          "id": "00000000-0000-4000-8000-0000000000c3",
+          "block_ids": ["00000000-0000-4000-8000-0000000000b4"],
+          "layout": "stack",
+          "advance": "manual"
+        }
+      ]
+    }
+  ]
+}

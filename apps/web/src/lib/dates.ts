@@ -77,6 +77,10 @@ export const time12 = (t?: string) => {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 };
 
+/** A moment, as the clock on this phone will say it. */
+export const clockTime = (at: Date) =>
+  time12(`${at.getHours()}:${String(at.getMinutes()).padStart(2, "0")}`);
+
 /** "Tonight" only for an actual evening time; no time given falls back to "Today". */
 export const partOfDay = (startTime?: string) => {
   if (!startTime) return "Today";

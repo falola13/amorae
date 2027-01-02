@@ -1,0 +1,472 @@
+/* How a Studio design is drawn. Everything reads the variables `Look` sets
+   (view.tsx), so a palette or a face never needs a rule of its own. Sizes
+   answer to the container, not the window: the same scene is drawn on a phone,
+   in the editor's canvas and across a desktop. */
+
+.look {
+  color: var(--s-ink);
+  font-family: var(--s-body);
+  font-size: calc(17px * var(--s-scale));
+  line-height: 1.6;
+  text-align: var(--s-align);
+  overflow-wrap: break-word;
+}
+.page {
+  background-color: var(--s-paper);
+  container-type: inline-size;
+}
+.page[data-decoration="linen"] {
+  background-image: var(--grain);
+}
+
+/* --- the scene --- */
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  padding: calc(28px * var(--s-air)) 24px;
+}
+.scene[data-decoration="hairline"]::before,
+.scene[data-decoration="hairline"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--s-accent) 40%, transparent);
+}
+.scene[data-decoration="hairline"]::before {
+  top: 16px;
+}
+.scene[data-decoration="hairline"]::after {
+  bottom: 16px;
+}
+/* A photograph that fills the screen leaves no room for a rule above it. */
+.scene:has(> .blocks[data-layout="full-bleed"])::before {
+  display: none;
+}
+.scene[data-decoration="letterbox"] {
+  border-block: clamp(20px, 7cqw, 56px) solid #0b0908;
+}
+.scene[data-decoration="blocks"] {
+  border-inline-start: clamp(10px, 3cqw, 28px) solid var(--s-accent);
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: calc(32px * var(--s-air));
+  width: 100%;
+  margin-inline: auto;
+  max-width: var(--s-width);
+}
+.blocks > * {
+  min-width: 0;
+}
+@container (min-width: 640px) {
+  .blocks[data-layout="split"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    max-width: max(var(--s-width), 960px);
+  }
+  .blocks[data-layout="grid"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    align-items: start;
+    max-width: max(var(--s-width), 960px);
+  }
+}
+.scene:has(> .blocks[data-layout="full-bleed"]) {
+  padding: 0;
+}
+.blocks[data-layout="full-bleed"] {
+  flex: 1;
+  max-width: none;
+  justify-content: center;
+}
+.blocks[data-layout="full-bleed"] > :not([data-kind="hero"]) {
+  width: 100%;
+  max-width: var(--s-width);
+  margin-inline: auto;
+  padding: 24px;
+}
+.blocks[data-layout="full-bleed"] > [data-kind="hero"] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.blocks[data-layout="full-bleed"] .heroWords {
+  padding: 8px 24px 36px;
+}
+.blocks[data-layout="full-bleed"] [data-kind="hero"] figcaption {
+  padding-inline: 24px;
+}
+
+/* A block with colours of its own sits on its own paper. */
+.card {
+  background-color: var(--s-paper);
+  padding: 24px;
+  border-radius: 20px;
+}
+
+/* --- words --- */
+
+.head {
+  font-family: var(--s-head);
+  font-variant-numeric: lining-nums;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.title {
+  font-size: calc(clamp(34px, 11cqw, 72px) * var(--s-scale));
+}
+.big {
+  font-size: calc(clamp(44px, 16cqw, 112px) * var(--s-scale));
+  line-height: 1;
+}
+.heading {
+  font-size: calc(clamp(24px, 7cqw, 34px) * var(--s-scale));
+}
+.note {
+  font-size: 0.86em;
+  color: var(--s-muted);
+}
+.label {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--s-accent);
+}
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  white-space: pre-line;
+}
+.quote {
+  font-family: var(--s-head);
+  font-size: calc(clamp(21px, 6cqw, 28px) * var(--s-scale));
+  line-height: 1.4;
+  white-space: pre-line;
+}
+.rule {
+  border-top: 1px solid color-mix(in srgb, var(--s-ink) 18%, transparent);
+}
+.sheet {
+  border: 1px solid color-mix(in srgb, var(--s-ink) 14%, transparent);
+  background-color: color-mix(in srgb, var(--s-paper) 88%, white);
+  color: var(--s-sheet-ink);
+  border-radius: 6px;
+  padding: clamp(20px, 7cqw, 44px);
+}
+
+/* --- things to press --- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  background-color: var(--s-accent);
+  color: var(--s-paper);
+}
+.quiet {
+  background-color: transparent;
+  color: var(--s-ink);
+  border: 1px solid color-mix(in srgb, var(--s-ink) 30%, transparent);
+}
+.bare {
+  background-color: transparent;
+  color: var(--s-ink);
+  padding: 0 12px;
+}
+.icon {
+  width: 48px;
+  padding: 0;
+}
+.button:disabled {
+  opacity: 0.45;
+}
+.button:focus-visible,
+.choice:focus-visible {
+  outline: 2px solid var(--s-ink);
+  outline-offset: 2px;
+}
+/* Those in the bar would be cut off by what scrolls beneath it. */
+.bare:focus-visible {
+  outline-offset: -3px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  text-align: start;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--s-ink) 26%, transparent);
+}
+.choice[data-state="right"] {
+  border: 2px solid var(--s-accent);
+  font-weight: 600;
+}
+.choice[data-state="wrong"] {
+  color: var(--s-muted);
+  text-decoration: line-through;
+}
+
+/* --- photographs --- */
+
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  background-color: color-mix(in srgb, var(--s-ink) 8%, var(--s-paper));
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--s-ink);
+}
+.figure[data-frame="print"] {
+  padding: 10px 10px 14px;
+  background-color: #fffdf9;
+  color: #24201f;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+.figure[data-frame="print"] .note {
+  color: #5a514d;
+}
+.figure[data-frame="film"] {
+  padding: 14px 0;
+  background-color: #0b0908;
+}
+.figure[data-frame="film"] .note {
+  color: #e9e2da;
+  padding-inline: 12px;
+}
+/* Corner mounts, as an album has. */
+[data-decoration="mounts"] .figure::before,
+[data-decoration="mounts"] .figure::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  background-color: var(--s-accent);
+}
+.figure {
+  position: relative;
+}
+[data-decoration="mounts"] .figure::before {
+  top: -4px;
+  left: -4px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+[data-decoration="mounts"] .figure::after {
+  right: -4px;
+  bottom: -4px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  margin-inline: -24px;
+  padding-inline: 24px;
+  scroll-padding-inline: 24px;
+}
+.strip > * {
+  flex: 0 0 min(78%, 420px);
+  scroll-snap-align: start;
+}
+.pile {
+  display: grid;
+}
+.pile > * {
+  grid-area: 1 / 1;
+}
+
+/* --- opened by hand --- */
+
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.fold[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.fold > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* --- motion: how a block arrives --- */
+
+.move {
+  animation: var(--s-dur) cubic-bezier(0.2, 0.7, 0.2, 1) var(--s-delay) both;
+}
+.move[data-motion="fade"],
+.move[data-motion="typewriter"],
+.move[data-motion="parallax"] {
+  animation-name: fade;
+}
+.move[data-motion="slide"],
+.move[data-motion="stagger"] {
+  animation-name: slide;
+}
+.move[data-motion="page-turn"] {
+  animation-name: turn;
+  transform-origin: left center;
+}
+.move[data-motion="cinematic-zoom"] {
+  animation-name: fade;
+}
+.move[data-motion="cinematic-zoom"] .photo img {
+  animation: zoom 9s ease-out both;
+}
+.move[data-motion="stack"] {
+  animation-name: drop;
+}
+.move[data-motion="seal"] {
+  animation-name: press;
+}
+@supports (animation-timeline: view()) {
+  .move[data-motion="parallax"] .photo img {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+}
+.word {
+  animation: fade 0.25s linear var(--w) both;
+}
+/* Their phone's own setting wins over anything a design asks for. */
+@media (prefers-reduced-motion: reduce) {
+  .move,
+  .move .photo img,
+  .word {
+    animation: none;
+  }
+  .fold {
+    transition: none;
+  }
+}
+.still .move,
+.still .move .photo img,
+.still .word {
+  animation: none;
+}
+.still .fold {
+  transition: none;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(var(--s-far));
+  }
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) rotateY(var(--s-turn)) translateX(-12px);
+  }
+}
+@keyframes zoom {
+  from {
+    transform: scale(1.1);
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--s-far) * -1)) rotate(-2deg);
+  }
+}
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.12) translateY(-4%);
+  }
+  to {
+    transform: scale(1.12) translateY(4%);
+  }
+}
+
+/* --- the full screen --- */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background-color: var(--s-paper);
+  color: var(--s-ink);
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}
+.ticks {
+  display: flex;
+  gap: 4px;
+  padding-inline: 20px;
+}
+.ticks > * {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--s-ink) 20%, transparent);
+  overflow: hidden;
+}
+.ticks > [data-done="true"] {
+  background-color: var(--s-accent);
+}

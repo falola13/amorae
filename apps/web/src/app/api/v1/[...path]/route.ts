@@ -11,6 +11,9 @@ import { env } from "@/lib/env";
 export const preferredRegion = "fra1";
 
 const TIMEOUT_MS = 10_000;
+// A draft or a picture is made while they wait; the API gives up on one sooner.
+const ASSIST_TIMEOUT_MS = 29_000;
+export const maxDuration = 30;
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
@@ -49,7 +52,9 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
       headers,
       body: SAFE_METHODS.has(request.method) ? undefined : await request.text(),
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(
+        path.startsWith("assist") && request.method === "POST" ? ASSIST_TIMEOUT_MS : TIMEOUT_MS,
+      ),
     });
   } catch {
     return NextResponse.json(errorBody("network_error", NETWORK_ERROR_MESSAGE), { status: 502 });

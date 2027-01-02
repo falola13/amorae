@@ -4,6 +4,13 @@
 // best-effort: a draft that can't be kept is the old behaviour, not an error.
 
 export const DRAFT_PREFIX = "amorae:draft:";
+/** Studio surprises this phone has announced, by ID. Goes at sign-out too. */
+export const ANNOUNCED_PREFIX = "amorae:announced:";
+
+/** Cards this person has closed for good on this phone. Goes at sign-out too. */
+const CLOSED = "closed:";
+export const isClosed = (card: string) => readDraft<boolean>(CLOSED + card) === true;
+export const closeCard = (card: string) => writeDraft(CLOSED + card, true);
 
 export function readDraft<T>(key: string): T | null {
   try {

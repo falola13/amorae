@@ -60,3 +60,10 @@ export function useKeyboardInset() {
     };
   }, []);
 }
+
+/** A page that fills the screen, and only what the keyboard leaves of it. */
+export const FILLS_SCREEN = {
+  height: "calc(100dvh - var(--kb, 0px) - var(--kb-top, 0px))",
+  marginTop: "var(--kb-top, 0px)",
+  paddingTop: "var(--safe-top)",
+} as const;

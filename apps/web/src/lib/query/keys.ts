@@ -55,4 +55,20 @@ export const keys = {
   years: ["years"] as const,
   /** One year's book, under the years prefix. */
   year: (year: number) => ["years", year] as const,
+  /**
+   * Studio. What someone makes and what they are sent are kept apart, each
+   * under whose it is (features/studio/hooks.ts adds the reader's ID).
+   */
+  studio: ["studio"] as const,
+  assist: ["assist"] as const,
+  assistPictures: ["assist-pictures"] as const,
+  assistDesigns: ["assist-designs"] as const,
+  assistShared: ["assist-shared"] as const,
+  studioStatus: ["studio", "status"] as const,
+  studioOwn: ["studio", "own"] as const,
+  studioAssets: ["studio", "assets"] as const,
+  studioVersions: ["studio", "versions"] as const,
+  studioEntries: ["studio", "entries"] as const,
+  studioDesigns: ["studio", "designs"] as const,
+  studioReceived: ["studio", "received"] as const,
 };

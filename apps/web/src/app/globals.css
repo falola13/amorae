@@ -856,6 +856,11 @@
     right: 50%;
     translate: 50% 0;
   }
+  /* Sized by what holds it rather than by the window. */
+  .occasion-boxed .occasion-film > * {
+    inset: 0 auto 0 50%;
+    translate: -50% 0;
+  }
 }
 /* The birthday's prints, in the light. Motes drift across the table, a few
    lift from under each print as it lands, the light crosses the

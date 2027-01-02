@@ -27,6 +27,10 @@ const NAMES: Record<string, string> = {
   "/together/milestones": "Important dates",
   "/together/our-day": "Our anniversary",
   "/together/questions": "Past questions",
+  "/together/studio": "Studio",
+  "/together/studio/archive": "Kept in Studio",
+  "/together/studio/designs": "Your designs",
+  "/together/studio/received": "For you",
 };
 
 /**

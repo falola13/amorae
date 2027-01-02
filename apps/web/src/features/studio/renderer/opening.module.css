@@ -1,0 +1,132 @@
+/* The dark table everything opens on, in either theme, like the birthday's
+   own films. It fills whatever holds it: the whole screen for them, a box in
+   the maker. */
+.opening {
+  position: absolute;
+  inset: -1px;
+  z-index: 10;
+  overflow: hidden;
+  container-type: size;
+  background: #1f1c18;
+  color: #fbf7f0;
+  transition: opacity 0.4s ease-out;
+}
+.opening[data-leaving="true"] {
+  opacity: 0;
+}
+.room {
+  position: absolute;
+  inset: 0 0 17cqh;
+  display: grid;
+  place-items: center;
+  perspective: 1500px;
+}
+
+/* A folded card: its front swings on the left edge, and the page is under it. */
+.card {
+  position: relative;
+  width: min(74cqw, 48cqh);
+  aspect-ratio: 9/13;
+  transform-style: preserve-3d;
+  transition: transform 1.5s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.page,
+.cover,
+.face,
+.back {
+  position: absolute;
+  inset: 0;
+}
+.page {
+  overflow: hidden;
+  background: #fff9ef;
+  box-shadow: 0 24px 50px -14px #000000a8;
+}
+.cover {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.5s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.face,
+.back {
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.back {
+  transform: rotateY(180deg);
+  background: #f3ebdd;
+}
+.opening[data-playing="true"] .cover {
+  transform: rotateY(-158deg);
+}
+.opening[data-playing="true"] .card {
+  transform: translateX(16%) scale(1.12);
+}
+
+/* A print coming up out of the dark. */
+.print {
+  width: min(70cqw, 44cqh);
+  padding: 3.5cqw 3.5cqw 14cqw;
+  background: #fffdf8;
+  box-shadow: 0 24px 50px -14px #000000a8;
+  rotate: -2.5deg;
+}
+.picture {
+  background: #2b2723;
+}
+.picture > * {
+  opacity: 0;
+}
+.opening[data-playing="true"] .picture > * {
+  animation: develop 3.3s ease-in forwards;
+}
+@keyframes develop {
+  0% {
+    opacity: 0;
+    filter: sepia(1) brightness(0.35) blur(6px);
+  }
+  55% {
+    opacity: 0.8;
+    filter: sepia(0.8) brightness(0.8) blur(2px);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.tap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 20px calc(var(--safe-bottom, 0px) + 5cqh);
+}
+.ask {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  text-align: center;
+}
+.from {
+  font-size: 16px;
+  color: #e6dccd;
+}
+.open {
+  border-radius: 99px;
+  background: #fbf7f0;
+  padding: 14px 24px;
+  font-size: 17px;
+  font-weight: 650;
+  color: #5b2a4a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cover,
+  .opening {
+    transition: none;
+  }
+}
