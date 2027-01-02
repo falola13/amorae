@@ -81,12 +81,9 @@ func BirthdayPublicID(coupleID, photoID uuid.UUID) string {
 // and hashing, because that is exactly the sort of detail that is wrong in a
 // way nothing fails loudly about.
 func (s *Store) Ticket(publicID string, at time.Time) (Ticket, error) {
-	if s == nil {
-		return Ticket{}, ErrNotConfigured
-	}
 	// Signed: everything that will be sent except file, cloud_name,
 	// resource_type and api_key, which Cloudinary never signs.
-	signed := map[string]string{
+	return s.sign(map[string]string{
 		"public_id": publicID,
 		"timestamp": strconv.FormatInt(at.Unix(), 10),
 		// Not readable from a guessed URL; delivery needs the signature that
@@ -97,8 +94,13 @@ func (s *Store) Ticket(publicID string, at time.Time) (Ticket, error) {
 		"overwrite":       "true",
 		"invalidate":      "true",
 		"unique_filename": "false",
-	}
+	})
+}
 
+func (s *Store) sign(signed map[string]string) (Ticket, error) {
+	if s == nil {
+		return Ticket{}, ErrNotConfigured
+	}
 	params := url.Values{}
 	for k, v := range signed {
 		params.Set(k, v)

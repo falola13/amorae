@@ -50,6 +50,10 @@ func Error(w http.ResponseWriter, r *http.Request, err error) {
 		// Whole seconds, rounded up so a client never retries too early.
 		seconds := int(math.Ceil(appErr.RetryAfter.Seconds()))
 		w.Header().Set("Retry-After", strconv.Itoa(max(seconds, 1)))
+	case apperr.KindTooLarge:
+		status, code, message = http.StatusRequestEntityTooLarge, appErr.Code, appErr.Message
+	case apperr.KindUnavailable:
+		status, code, message = http.StatusServiceUnavailable, appErr.Code, appErr.Message
 	default:
 		// KindInternal: log the real cause; the response below stays generic.
 		logger.FromContext(r.Context()).Error("internal error", "code", appErr.Code, "cause", appErr.Err)

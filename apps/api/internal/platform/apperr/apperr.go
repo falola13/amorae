@@ -23,6 +23,8 @@ const (
 	KindNotFound
 	KindConflict
 	KindRateLimited
+	KindTooLarge
+	KindUnavailable
 )
 
 // Error is the application's error type. Code is machine-readable, Message
@@ -101,6 +103,17 @@ func RateLimited(retryAfter time.Duration) *Error {
 		Message:    "Too many attempts. Please wait a moment and try again.",
 		RetryAfter: retryAfter,
 	}
+}
+
+// TooLarge refuses something over a size limit the caller can do something about.
+func TooLarge(code, message string) *Error {
+	return &Error{Kind: KindTooLarge, Code: code, Message: message}
+}
+
+// Unavailable means a service this depends on can't be used right now, or was
+// never set up. Trying again later may work; changing the request won't help.
+func Unavailable(code, message string) *Error {
+	return &Error{Kind: KindUnavailable, Code: code, Message: message}
 }
 
 // Internal wraps an unexpected error. The wrapped error is never shown to a

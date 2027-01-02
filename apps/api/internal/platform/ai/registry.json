@@ -1,0 +1,110 @@
+{
+  "checked": "2027-01-01",
+  "routes": {
+    "creative": ["ollama", "gemini", "openrouter", "mistral", "cloudflare", "groq"],
+    "chat": ["ollama", "groq", "gemini", "cloudflare"],
+    "reasoning": ["ollama", "gemini", "openrouter", "groq", "cloudflare"],
+    "structured": ["ollama", "gemini", "groq", "mistral", "cloudflare"],
+    "draw_image": ["cloudflare"],
+    "see_image": ["gemini", "cloudflare"],
+    "transcribe": ["groq", "cloudflare"],
+    "speak": ["cloudflare", "groq"],
+    "embed": ["cloudflare", "gemini"]
+  },
+  "providers": {
+    "groq": {
+      "title": "Groq",
+      "kind": "openai",
+      "base_url": "https://api.groq.com/openai/v1",
+      "free": true,
+      "learns": false,
+      "on_by_default": true,
+      "limits": { "minute_requests": 10, "day_requests": 100 },
+      "models": [
+        { "id": "openai/gpt-oss-120b", "does": ["creative", "chat", "reasoning", "structured"] },
+        { "id": "whisper-large-v3-turbo", "does": ["transcribe"] },
+        { "id": "canopylabs/orpheus-v1-english", "does": ["speak"], "voice": "hannah", "max_text": 200 }
+      ]
+    },
+    "cloudflare": {
+      "title": "Cloudflare",
+      "kind": "cloudflare",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{account}/ai",
+      "free": true,
+      "learns": false,
+      "on_by_default": true,
+      "limits": { "minute_requests": 60, "day_units": 9000 },
+      "models": [
+        {
+          "id": "@cf/google/gemma-4-26b-a4b-it",
+          "does": ["creative", "chat", "reasoning", "structured", "see_image"],
+          "units": { "per_1k_in": 9.1, "per_1k_out": 27.3 }
+        },
+        {
+          "id": "@cf/black-forest-labs/flux-1-schnell",
+          "does": ["draw_image"],
+          "units": { "per_request": 180 },
+          "max_text": 2048
+        },
+        {
+          "id": "@cf/openai/whisper-large-v3-turbo",
+          "does": ["transcribe"],
+          "units": { "per_minute": 47 }
+        },
+        {
+          "id": "@cf/deepgram/aura-1",
+          "does": ["speak"],
+          "units": { "per_1k_chars": 1364 },
+          "voice": "asteria",
+          "max_text": 1800
+        },
+        { "id": "@cf/baai/bge-m3", "does": ["embed"], "units": { "per_1k_in": 1.1 } }
+      ]
+    },
+    "gemini": {
+      "title": "Google Gemini",
+      "kind": "gemini",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "free": true,
+      "learns": true,
+      "on_by_default": false,
+      "limits": { "minute_requests": 5, "day_requests": 50 },
+      "models": [
+        { "id": "gemini-3.5-flash-lite", "does": ["creative", "chat", "reasoning", "structured", "see_image"] },
+        { "id": "gemini-embedding-001", "does": ["embed"] }
+      ]
+    },
+    "openrouter": {
+      "title": "OpenRouter",
+      "kind": "openrouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "free": true,
+      "learns": false,
+      "on_by_default": true,
+      "limits": { "minute_requests": 15, "day_requests": 45 },
+      "models": [
+        { "id": "google/gemma-4-31b-it:free", "does": ["creative", "reasoning", "structured"] }
+      ]
+    },
+    "mistral": {
+      "title": "Mistral",
+      "kind": "openai",
+      "base_url": "https://api.mistral.ai/v1",
+      "free": false,
+      "learns": true,
+      "on_by_default": false,
+      "limits": {},
+      "models": [{ "id": "mistral-small-latest", "does": ["creative", "structured"] }]
+    },
+    "ollama": {
+      "title": "a computer of your own",
+      "kind": "openai",
+      "base_url": "",
+      "free": true,
+      "learns": false,
+      "on_by_default": true,
+      "limits": {},
+      "models": [{ "id": "", "does": ["creative", "chat", "reasoning", "structured"] }]
+    }
+  }
+}
