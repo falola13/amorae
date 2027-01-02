@@ -6,6 +6,7 @@ import { Button, Field, Para, Sheet, Skeleton } from "@/components/ui/kit";
 import { QueryState } from "@/components/ui/query-state";
 import { MakePicture } from "@/features/assist/make-picture";
 import { clearDraft, readDraft, writeDraft } from "@/lib/drafts";
+import { dropFile, keepFile, keptFile } from "@/lib/kept-files";
 import { useGoBack } from "@/lib/hooks/use-go-back";
 import { FILLS_SCREEN } from "@/lib/hooks/use-keyboard-inset";
 import { routes } from "@/lib/routes";
@@ -95,6 +96,9 @@ function Maker() {
   const [part, setPart] = useState<"details" | "look">("details");
   const [open, setOpen] = useState<"design" | "image" | null>(null);
   const [photo, setPhoto] = useState<string>();
+  // Until what was kept has been looked for, the flyer may be missing its photo.
+  const [looking, setLooking] = useState(true);
+  const [unkept, setUnkept] = useState(false);
   const [last, setLast] = useState<MadeLook | null>(null);
   const [asked, setAsked] = useState(false);
   const [working, setWorking] = useState(false);
@@ -103,6 +107,16 @@ function Maker() {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => writeDraft(KEPT, flyer), [flyer]);
+  useEffect(() => {
+    let here = true;
+    void keptFile(KEPT).then((kept) => {
+      if (!here) return;
+      // One chosen while this was looking is the one they want.
+      if (kept) setPhoto((now) => now ?? URL.createObjectURL(kept));
+      setLooking(false);
+    });
+    return () => void (here = false);
+  }, []);
   // Each picture is let go of when another takes its place.
   useEffect(() => () => void (photo && URL.revokeObjectURL(photo)), [photo]);
   useEffect(() => () => void (done && URL.revokeObjectURL(done.url)), [done]);
@@ -113,16 +127,23 @@ function Maker() {
 
   const use = async (file: File) => {
     try {
-      setPhoto(URL.createObjectURL(await redraw(file)));
+      const picture = await redraw(file);
+      setPhoto(URL.createObjectURL(picture));
       setOpen(null);
+      setUnkept(!(await keepFile(KEPT, picture)));
     } catch (e) {
       notify(e instanceof PhotoProblem ? e.message : "That photo didn’t open. Try another one.");
     }
   };
+  const takeOff = () => {
+    setPhoto(undefined);
+    setUnkept(false);
+    void dropFile(KEPT);
+  };
   const finish = async () => {
     setAsked(true);
     if (missing) return setPart("details");
-    if (!art.current || working) return;
+    if (!art.current || working || looking) return;
     setWorking(true);
     try {
       const blob = await pictureOf(art.current);
@@ -147,7 +168,7 @@ function Maker() {
       <main className="flex min-h-0 flex-1 flex-col">
         <StepBody
           view={part}
-          next={working ? "Getting it ready" : "Get the image"}
+          next={working ? "Getting it ready" : "Preview and download"}
           onNext={() => void finish()}
           live={
             <Phone className={LIVE} tall={640} label="Your flyer">
@@ -229,8 +250,8 @@ function Maker() {
                 onChange={(reply) => set({ reply })}
               />
               <Note>
-                Your words stay on this phone. Anyone you send the image to can read everything on
-                it.
+                Your words and photo stay on this phone until you start again or sign out. Anyone
+                you send the image to can read everything on it.
               </Note>
               <div>
                 <Small
@@ -238,7 +259,7 @@ function Maker() {
                   onClick={() => {
                     clearDraft(KEPT);
                     setFlyer(flyerFrom(null));
-                    setPhoto(undefined);
+                    takeOff();
                     setLast(null);
                     setAsked(false);
                   }}
@@ -249,7 +270,11 @@ function Maker() {
             </>
           ) : (
             <>
-              <MakeActions onDesign={() => setOpen("design")} onImage={() => setOpen("image")} />
+              <MakeActions
+                what="flyer"
+                onDesign={() => setOpen("design")}
+                onImage={() => setOpen("image")}
+              />
               <PartyColours
                 theme={flyer.theme}
                 onPick={(palette_id) => set({ theme: { ...flyer.theme, palette_id } })}
@@ -269,11 +294,17 @@ function Maker() {
                   {photo ? "Change the photo" : "Use a photo from your phone"}
                 </Small>
                 {photo && (
-                  <Small icon="trash" onClick={() => setPhoto(undefined)}>
+                  <Small icon="trash" onClick={takeOff}>
                     Take the photo off
                   </Small>
                 )}
               </div>
+              {photo && unkept && (
+                <Note tone="amber">
+                  This phone couldn’t keep your photo. Leaving or reloading will take it off, so
+                  download the flyer before you go.
+                </Note>
+              )}
               <InPlaceOf theme={flyer.theme} has={photo !== undefined} />
               <input
                 ref={input}
@@ -299,6 +330,7 @@ function Maker() {
       </main>
       {open === "design" && (
         <DesignSheet
+          what="flyer"
           occasion="custom"
           eyebrow={flyer.line}
           photo={artPhoto}
@@ -335,7 +367,7 @@ function Finished({ file, url, onClose }: { file: File; url: string; onClose: ()
       await navigator.share({ files: [file] });
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError"))
-        notify("Sharing didn’t open. Save the image instead.");
+        notify("Sharing didn’t open. Download it instead.");
     }
   };
   const save = () => {
@@ -355,7 +387,7 @@ function Finished({ file, url, onClose }: { file: File; url: string; onClose: ()
       <div className="flex flex-col gap-1 pb-2">
         {canShare && <Button onClick={() => void share()}>Share it</Button>}
         <Button variant={canShare ? "secondary" : undefined} onClick={save}>
-          Save the image
+          Download it
         </Button>
         <Button variant="text" onClick={onClose}>
           Keep editing

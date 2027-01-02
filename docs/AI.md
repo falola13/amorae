@@ -14,7 +14,7 @@ Why it is built this way: [ADR 0006](adr/0006-ai-providers.md).
 | --- | --- | --- |
 | "Type it and we’ll set it up", in the + menu | The line, today's date and the lists of occasions and looks | The person typing |
 | Help me start, in Studio's words | A few notes, the kind of text and the tone | The person typing |
-| Design a card, on a card’s front | The occasion, a few notes and, when changing one, the design so far. Never the card’s own words | The person typing |
+| Design a card, on a card’s front, and Design this flyer | The occasion, a few notes and, when changing one, the design so far. Never the card’s own words | The person typing |
 | Create an image, in Studio's photos | One line about the scene, and a style | The person typing |
 | Reading a guess in "guess my answer" | The question, one answer, one guess | Both |
 | Ideas for challenges | Past challenges, ideas let go and shared goals, by title, and any change asked for | Both |

@@ -15,13 +15,21 @@ import { bebas, caveat, FACES, newsreader } from "../renderer/fonts";
 import { lookOf } from "../renderer/look";
 import { lookStyle } from "../renderer/view";
 import type { Theme } from "../schemas";
-import { MadeCover } from "./design-sheet";
+import { DESIGN, MadeCover } from "./design-sheet";
 import { looksFor } from "./guide";
 
 // How something is made to look, for a surprise's front and for a flyer alike.
 
 /** The two things that can be made for them, side by side, so neither is taken for the other. */
-export function MakeActions({ onDesign, onImage }: { onDesign: () => void; onImage?: () => void }) {
+export function MakeActions({
+  what = "card",
+  onDesign,
+  onImage,
+}: {
+  what?: "card" | "flyer";
+  onDesign: () => void;
+  onImage?: () => void;
+}) {
   const status = useAssist().data;
   const agreed = status?.agreed ?? false;
   const designs = useDesignsLeft(agreed && !!status?.words).data;
@@ -30,7 +38,7 @@ export function MakeActions({ onDesign, onImage }: { onDesign: () => void; onIma
     [];
   if (status?.words)
     both.push({
-      name: "Design a card",
+      name: DESIGN[what],
       about: "A finished layout. You can edit its words.",
       icon: "pencil",
       left: designs && leftLine(designs),

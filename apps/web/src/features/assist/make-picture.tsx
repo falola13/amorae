@@ -98,11 +98,10 @@ export function MakePicture({
         <Button variant="text" disabled={busy} onClick={exhausted ? onBack : ask.reset}>
           {exhausted ? "Back" : "Edit description or style"}
         </Button>
-        {!exhausted && (
-          <p className="-mt-2 m-0 text-center text-support text-stone">
-            Going back to edit is free. Creating it again uses a request.
-          </p>
-        )}
+        <p className="-mt-2 m-0 text-center text-support text-stone">
+          It’s only kept once you use it.
+          {!exhausted && " Going back to edit is free. Creating it again uses a request."}
+        </p>
         {left}
       </div>
     );

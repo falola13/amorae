@@ -5,6 +5,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
 
 import { ANNOUNCED_PREFIX, DRAFT_PREFIX } from "@/lib/drafts";
+import { dropAllFiles } from "@/lib/kept-files";
 import { useIdea } from "@/lib/store/idea";
 import { isResumable } from "./mutations";
 
@@ -66,6 +67,7 @@ export function clearSignedInState(qc: QueryClient) {
 }
 
 function removeSavedChanges() {
+  void dropAllFiles();
   const storage = localStorageOrNull();
   if (!storage) return;
   for (const key of Object.keys(storage)) {

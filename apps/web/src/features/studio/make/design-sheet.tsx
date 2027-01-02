@@ -37,6 +37,9 @@ const CHANGES: { id: DesignChange; label: string }[] = [
   { id: "grown-up", label: "More elegant" },
 ];
 
+/** Called the same on the button and on the sheet it opens. */
+export const DESIGN = { card: "Design a card", flyer: "Design this flyer" };
+
 export const themeOfMade = (made: MadeLook): Theme => ({
   ...(template(MADE)!.theme as Theme),
   heading_font: made.font,
@@ -70,6 +73,7 @@ export function MadeCover({
 
 /** Words in, three finished cards out, to take or to push further. */
 export function DesignSheet({
+  what = "card",
   occasion,
   wordsFor,
   eyebrow,
@@ -77,6 +81,7 @@ export function DesignSheet({
   onUse,
   onClose,
 }: {
+  what?: keyof typeof DESIGN;
   occasion: string;
   /** What the front would say in a design: theirs once they've written any. */
   wordsFor: (d: CardDesign) => string;
@@ -131,7 +136,7 @@ export function DesignSheet({
       open
       onClose={onClose}
       labelledBy={titleId}
-      title={shown ? "Which one feels right?" : "Design a card"}
+      title={shown ? "Which one feels right?" : DESIGN[what]}
     >
       {!status ? null : !status.agreed ? (
         <AssistNotice status={status} instead={{ label: "Back to the looks", onPick: onClose }} />
@@ -208,7 +213,7 @@ export function DesignSheet({
           <Area
             label="What should it feel like?"
             placeholder="Favourite colour is yellow, and they love the sea"
-            hint="Colours, places, things they love. One request gives you three cards to choose from."
+            hint="Colours, places, things they love. One request gives you three designs to choose from."
             rows={3}
             value={notes}
             max={300}
@@ -234,7 +239,7 @@ export function DesignSheet({
             {ask.isPending
               ? "Designing. This takes a few seconds"
               : online
-                ? "Design three cards"
+                ? `Design three ${what}s`
                 : "Needs a connection"}
           </Button>
           <AssistReminder status={status} />
