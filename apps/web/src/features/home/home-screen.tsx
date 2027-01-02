@@ -21,6 +21,8 @@ import { NewYearNight } from "@/features/newyear/night";
 import { ThemeHomeCard } from "@/features/themes/cards";
 import { YearHomeCard } from "@/features/year/cards";
 import { NoteHomeCard } from "@/features/birthday/surprises";
+import { SharedCard } from "@/features/assist/shared";
+import { StudioHomeCard } from "@/features/studio/entry-points";
 import { useCouple } from "@/features/couple/hooks";
 import { nudgesToday } from "@/features/notifications/derive";
 import { useInbox } from "@/features/notifications/hooks";
@@ -303,6 +305,7 @@ export function HomeScreen() {
             timezone={coupleData.timezone}
           />
         ) : null}
+        <StudioHomeCard />
         <JustHadHomeCard day={alone ? null : mine} />
         {/* The year, in its last week and just after: theirs to open. */}
         {alone ? null : <YearHomeCard todayIso={todayIso} coupleId={coupleData.id} />}
@@ -330,6 +333,7 @@ export function HomeScreen() {
         {alone ? null : <ThemeHomeCard partner={partner.split(" ")[0]} todayIso={coupleToday} />}
         {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
         {alone ? null : <HomeIdea partner={partner} />}
+        {alone ? null : <SharedCard />}
 
         {/* Thought of you, and thinking of them, together under the masthead. */}
         {coupleData.partner ? (

@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Alert } from "@/components/ui/kit";
+import { SharedNotice, needsBoth } from "@/features/assist/shared";
 import { useCouple } from "@/features/couple/hooks";
 import { readableMessage } from "@/lib/query/client";
 import { keys } from "@/lib/query/keys";
@@ -20,11 +21,13 @@ export function IdeaEntry() {
   const ask = useAskForIdea();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
   const partner = couple.data?.partner?.display_name.split(" ")[0] ?? "them";
   const waiting = current.data ?? null;
 
   const go = () => {
     setError(null);
+    setAsking(false);
     if (waiting) {
       setOpen(true);
       return;
@@ -34,7 +37,7 @@ export function IdeaEntry() {
         qc.setQueryData(keys.challengeSuggestion, idea);
         setOpen(true);
       },
-      onError: (e) => setError(readableMessage(e)),
+      onError: (e) => (needsBoth(e) ? setAsking(true) : setError(readableMessage(e))),
     });
   };
 
@@ -60,6 +63,11 @@ export function IdeaEntry() {
         </span>
         <Icon name="right" size={18} className="text-stone" />
       </button>
+      {asking ? (
+        <div className="mt-4">
+          <SharedNotice onReady={go} />
+        </div>
+      ) : null}
       {error ? (
         <div className="mt-2">
           <Alert message={error} />

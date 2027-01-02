@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { Alert, BareTextarea, Button, Para, Sheet, Skeleton } from "@/components/ui/kit";
+import { SharedNotice, needsBoth } from "@/features/assist/shared";
 import { readableMessage } from "@/lib/query/client";
 import { notify } from "@/lib/store/toast";
 import type { PrayerIdea, PrayerPoint } from "@/lib/api/types";
@@ -95,6 +96,8 @@ function Body({
           <Para>Thinking about your week…</Para>
           <Skeleton />
         </div>
+      ) : needsBoth(suggest.error) ? (
+        <SharedNotice onReady={again} />
       ) : suggest.isError ? (
         <div className="flex flex-col gap-3">
           <Alert message={readableMessage(suggest.error)} />

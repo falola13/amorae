@@ -14,6 +14,8 @@ import { useAnniversary } from "@/features/anniversary/hooks";
 import { ordinal, whenLabel } from "@/features/anniversary/derive";
 import { useAnswered } from "@/features/prayers/hooks";
 import { usePastQuestions } from "@/features/questions/hooks";
+import { SharedRow } from "@/features/assist/shared";
+import { StudioRow } from "@/features/studio/entry-points";
 import { challengesLine } from "@/features/together/challenges";
 import { eventPhase } from "@/features/together/events";
 import type { Event } from "@/lib/api/types";
@@ -165,6 +167,8 @@ export default function Together() {
           />
         </Section>
         <Section label="Between you" className="mb-6 mt-8">
+          <StudioRow partner={partner} />
+          <SharedRow />
           <Row
             title="Appreciation"
             sub={summary(

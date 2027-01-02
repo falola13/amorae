@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { Icon } from "@/components/icons";
+import { SharedLine } from "@/features/assist/shared";
 import { useEffect, useRef, useState } from "react";
 
 import { BareTextarea, Button, Decode, Para, Seal, Section, StatusMark } from "@/components/ui/kit";
@@ -399,7 +400,13 @@ export function TodayReveal({ today, first }: { today: QuestionEntry; first: str
           </p>
         </div>
         <Mine question={question} mine={mine} first={first} />
-        <Game mine={mine} theirs={theirs} first={first} canJudge={canJudge} />
+        <Game
+          mine={mine}
+          theirs={theirs}
+          first={first}
+          canJudge={canJudge}
+          needsYes={today.judge_needs_yes}
+        />
         <LastTime previous={previous} first={first} />
       </section>
     </>
@@ -431,11 +438,13 @@ function Game({
   theirs,
   first,
   canJudge,
+  needsYes,
 }: {
   mine: QuestionAnswer;
   theirs: QuestionAnswer;
   first: string;
   canJudge: boolean;
+  needsYes: boolean;
 }) {
   const { mutate: readGuesses, isPending, isError } = useReadGuesses();
   // Opening this screen is the asking: someone is here to read the verdict,
@@ -458,6 +467,7 @@ function Game({
         </Para>
       )}
       {theirs.guess ? <Guessed who={`${first} thought you’d say`} answer={theirs} /> : null}
+      {needsYes ? <SharedLine /> : null}
       {canJudge && isError ? (
         <div className="flex items-center justify-between gap-3">
           <Para size="support" className="m-0 text-stone">

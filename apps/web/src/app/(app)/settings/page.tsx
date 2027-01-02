@@ -18,14 +18,20 @@ import {
   TopBar,
 } from "@/components/ui/kit";
 import { QueryState } from "@/components/ui/query-state";
+import { assistWrites } from "@/features/assist/api";
+import { useAssist, useSharedAssist } from "@/features/assist/hooks";
+import { SharedSheet } from "@/features/assist/shared";
 import { logOut } from "@/features/auth/logout";
 import { DeleteAccountSheet } from "@/features/couple/components/delete-account-sheet";
 import { useCouple, useEndedCouples, useMe } from "@/features/couple/hooks";
 import { setSeasonsOn, setSnowOn, useSeasonsOn, useSnowOn } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
 import { cityLabel } from "@/features/settings/zone";
+import { readableMessage } from "@/lib/query/client";
+import { useWrite } from "@/lib/query/mutations";
 import { usePausedCount } from "@/lib/query/offline";
 import { clearSignedInState } from "@/lib/query/persist";
+import { notify } from "@/lib/store/toast";
 import { longDate, time12 } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { useTheme } from "@/lib/theme";
@@ -43,11 +49,16 @@ export default function SettingsPage() {
   const seasons = useSeasonsOn();
   const snow = useSnowOn();
   const theme = useTheme();
+  const assist = useAssist().data;
+  const stopAssist = useWrite(assistWrites.withdraw);
+  const [agreeing, setAgreeing] = useState(false);
+  const stopShared = useWrite(assistWrites.withdrawShared);
   const tap = useRef<{ x: number; y: number } | null>(null);
   const qc = useQueryClient();
   const [confirm, setConfirm] = useState<"logout" | "delete" | null>(null);
   const paired = Boolean(couple.data);
   const partner = couple.data?.partner?.display_name;
+  const sharedAi = useSharedAssist(paired).data;
   // Surfaced near the top since it's time-limited (auto-deletes).
   const pastSpace = ended.data?.[0];
   // Unsynced local changes are dropped on logout, so the confirmation warns about it.
@@ -199,6 +210,50 @@ export default function SettingsPage() {
             href={`${routes.install}?from=settings`}
           />
           {/* Was a "Coming soon" row that went nowhere; the policy is what exists. */}
+          {/* Turning it on is asked where it is used, beside what it sends. */}
+          {assist?.agreed ? (
+            <div className="flex h-[54px] items-center gap-3.5 border-b border-line text-[16px] font-medium">
+              <Icon name="pencil" size={22} className="text-stone" />
+              <span className="grow">AI help with surprises</span>
+              <Switch
+                checked
+                onChange={() =>
+                  stopAssist.mutate(undefined, {
+                    onSuccess: () => notify("Turned off. We’ll ask again if you go to use it."),
+                    onError: (e) => notify(readableMessage(e)),
+                  })
+                }
+                label="AI help with surprises"
+              />
+            </div>
+          ) : null}
+          {sharedAi?.on ? (
+            <div className="flex min-h-[54px] items-center gap-3.5 border-b border-line py-2 text-[16px] font-medium">
+              <Icon name="users" size={22} className="text-stone" />
+              <span className="flex grow flex-col">
+                AI for the two of you
+                {sharedAi.mine !== sharedAi.partner ? (
+                  <span className="text-support font-normal text-stone">
+                    {sharedAi.mine
+                      ? `Waiting for ${partner ?? "your partner"}`
+                      : `${partner ?? "Your partner"} has said yes`}
+                  </span>
+                ) : null}
+              </span>
+              <Switch
+                checked={sharedAi.mine}
+                onChange={(on) =>
+                  on
+                    ? setAgreeing(true)
+                    : stopShared.mutate(undefined, {
+                        onSuccess: () => notify("Turned off for both of you."),
+                        onError: (e) => notify(readableMessage(e)),
+                      })
+                }
+                label="AI for the two of you"
+              />
+            </div>
+          ) : null}
           <SettingRow icon="lock" label="Privacy" href={routes.privacy} last />
         </Section>
         <Section label="Account" className="mt-[26px]">
@@ -229,6 +284,7 @@ export default function SettingsPage() {
           Amorae 1.0 &middot; Two hearts, one faith.
         </div>
       </Main>
+      {agreeing ? <SharedSheet onClose={() => setAgreeing(false)} /> : null}
       <Sheet
         open={confirm === "logout"}
         onClose={() => setConfirm(null)}

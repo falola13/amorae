@@ -7,6 +7,7 @@ import { localParts, writableFromLabel } from "@/features/birthday/derive";
 import { useBirthday, useBirthdaySurprises } from "@/features/birthday/hooks";
 import { PlanHeader, PlanWeek } from "@/features/birthday/plan";
 import { useCouple } from "@/features/couple/hooks";
+import { BirthdayStudioLink } from "@/features/studio/entry-points";
 import { routes } from "@/lib/routes";
 
 /**
@@ -52,6 +53,7 @@ export default function BirthdayPlanPage() {
           <>
             <PlanHeader plan={plan} />
             <PlanWeek plan={plan} timezone={timezone} todayIso={todayIso} />
+            <BirthdayStudioLink />
           </>
         ) : (
           <section className="pt-[min(62vw,300px)] md:max-w-[440px] md:pt-12">

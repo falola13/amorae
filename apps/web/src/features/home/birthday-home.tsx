@@ -8,6 +8,7 @@ import { Main } from "@/components/layout/screen";
 import { BirthdayArt } from "@/features/birthday/art";
 import { MineDay, PartnerDay } from "@/features/birthday/day";
 import { SectionHeading } from "@/features/birthday/sections";
+import { StudioHomeCard } from "@/features/studio/entry-points";
 import type { BirthdayDay, Couple, Event, Goal, PrayerWeek } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { ThisWeek } from "./anniversary-home";
@@ -71,11 +72,12 @@ export function BirthdayHome({
       {whose === "mine" ? null : <BirthdayArt />}
       <Main className="pb-8">
         {whose === "mine" ? (
-          <MineDay day={day} couple={couple} onHome actions={icons} />
+          <MineDay day={day} couple={couple} onHome actions={icons} first={<StudioHomeCard />} />
         ) : (
           <>
             {icons}
             <PartnerDay day={day} couple={couple} compact />
+            <StudioHomeCard />
           </>
         )}
 

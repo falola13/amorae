@@ -47,6 +47,24 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Help from AI">
+        <p className="m-0">
+          A few optional things use an AI service outside Amorae to read what the two of you have
+          written. Nothing is sent until you have both agreed, and either of you can stop it in
+          Settings. Ideas for challenges use your past challenges, ideas you passed on and goals.
+          Ideas for prayer points also use your recent prayer points, requests and plans. Both use
+          what you ask for. Reading a guess uses that question, answer and guess. Choosing
+          highlights for your year uses short lines from your answers, notes to each other and
+          journal. We don&rsquo;t attach your names or emails, and your photos and letters are never
+          sent.
+        </p>
+        <p className="m-0">
+          Help with a surprise or a plan sends only what you type for it, with your names taken out.
+          It asks you first, tells you which services it uses, and can be turned off in Settings. We
+          don&rsquo;t send what you write to a service whose terms let it learn from it.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Logging in and cookies">
         <p className="m-0">
           When you log in, your browser keeps a random log-in token in one cookie. Scripts on the

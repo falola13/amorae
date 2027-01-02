@@ -20,6 +20,10 @@ import { QueryState, inPage } from "@/components/ui/query-state";
 import { PickRow } from "@/components/ui/pick-row";
 import { RemindersEditor } from "@/features/together/components/reminders-editor";
 import { isApiError } from "@/lib/api/errors";
+import type { Idea } from "@/features/assist/api";
+import { FilledIn } from "@/features/assist/filled-in";
+import { useCanMake } from "@/features/studio/entry-points";
+import { CUSTOM_OCCASION } from "@/features/studio/registry";
 import { useCouple } from "@/features/couple/hooks";
 import { canChangeEventKind } from "@/features/together/events";
 import { useEvent, useSaveEvent } from "@/features/together/hooks";
@@ -27,8 +31,9 @@ import { usePrefs } from "@/features/settings/hooks";
 import { eventSchema, type EventInput } from "@/lib/api/schemas";
 import type { Event } from "@/lib/api/types";
 import { iso } from "@/lib/dates";
-import { useGoBack } from "@/lib/hooks/use-go-back";
+import { useGoBack, useReplace } from "@/lib/hooks/use-go-back";
 import { routes } from "@/lib/routes";
+import { ideaFor, useIdea } from "@/lib/store/idea";
 import { today } from "@/lib/today";
 
 export default function NewEventPage() {
@@ -45,10 +50,11 @@ function EventForm() {
   // Validated as a date since it comes from a URL param.
   const on = params.get("on");
   const startOn = on && /^\d{4}-\d{2}-\d{2}$/.test(on) ? on : undefined;
+  const turn = params.get("idea");
   const existing = useEvent(editId ?? "");
   const { goBack } = useGoBack(editId ? routes.event(editId) : routes.events);
 
-  if (!editId) return <EventComposer startOn={startOn} />;
+  if (!editId) return <EventComposer key={turn} startOn={startOn} idea={ideaFor(turn, "plan")} />;
   return (
     <QueryState
       queries={[existing]}
@@ -69,15 +75,20 @@ function EventComposer({
   editId,
   event,
   startOn,
+  idea,
 }: {
   editId?: string;
   event?: Event;
   startOn?: string;
+  idea?: Idea;
 }) {
   // Back to where the form was opened from, which also drops it from history.
   const { goBack } = useGoBack(editId ? routes.event(editId) : routes.events);
   const [leaving, setLeaving] = useState(false);
   const save = useSaveEvent();
+  const canMake = useCanMake();
+  const replace = useReplace();
+  const give = useIdea((s) => s.give);
   const couple = useCouple();
   const prefs = usePrefs();
   const meId = couple.data?.me.id;
@@ -92,6 +103,7 @@ function EventComposer({
     watch,
     setValue,
     setError,
+    getValues,
     formState: { errors, dirtyFields },
   } = useForm<EventInput>({
     resolver: zodResolver(eventSchema),
@@ -107,11 +119,11 @@ function EventComposer({
           kind: event.kind,
         }
       : {
-          title: "",
-          date: startOn ?? iso(today()),
-          start_time: "",
+          title: idea?.title ?? "",
+          date: idea?.date || (startOn ?? iso(today())),
+          start_time: idea?.start_time ?? "",
           end_time: "",
-          location: "",
+          location: idea?.location ?? "",
           // What new events had before there was a setting for it.
           reminders: ["1 hour before"],
           notes: "",
@@ -178,11 +190,33 @@ function EventComposer({
           className="flex grow flex-col px-6 pt-5"
           noValidate
         >
+          {idea ? (
+            <div className="mb-5">
+              <FilledIn
+                other="Make it a surprise instead"
+                onOther={
+                  canMake
+                    ? () =>
+                        replace(
+                          routes.studioNew({
+                            idea: give({
+                              ...idea,
+                              kind: "surprise",
+                              title: getValues("title"),
+                              occasion: idea.occasion || CUSTOM_OCCASION,
+                            }),
+                          }),
+                        )
+                    : undefined
+                }
+              />
+            </div>
+          ) : null}
           <BareInput
             // "together" in the question would be wrong for a just-me plan.
             label={kind === "mine" ? "What’s the plan?" : "What would you like to do together?"}
             placeholder={kind === "mine" ? "Dentist, a work dinner…" : "Date night"}
-            autoFocus={!editId}
+            autoFocus={!editId && !idea}
             className="h-11 text-title"
             aria-invalid={!!errors.title}
             {...register("title")}

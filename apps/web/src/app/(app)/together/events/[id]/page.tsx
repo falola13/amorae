@@ -19,6 +19,7 @@ import {
 } from "@/features/together/events";
 import { KeepAsMemorySheet } from "@/features/together/components/keep-as-memory-sheet";
 import { useCouple } from "@/features/couple/hooks";
+import { EventStudio } from "@/features/studio/entry-points";
 import { RemindersEditor } from "@/features/together/components/reminders-editor";
 import { today } from "@/lib/today";
 import { notify } from "@/lib/store/toast";
@@ -217,6 +218,7 @@ export default function EventDetail() {
                     </p>
                   </section>
                 ) : null}
+                <EventStudio event={e} over={over} />
               </Main>
               {canEdit ? (
                 <BottomActions>

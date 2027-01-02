@@ -11,6 +11,7 @@ import { ordinal } from "@/features/anniversary/derive";
 import { Heading, Keepsake } from "@/features/anniversary/sections";
 import { todaysPoints } from "@/features/prayers/derive";
 import { MemoryComposer } from "@/features/together/components/memory-composer";
+import { StudioHomeCard } from "@/features/studio/entry-points";
 import type { Anniversary, Couple, Event, Goal, PrayerWeek } from "@/lib/api/types";
 import { naira, relativeDay, time12, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
@@ -90,6 +91,7 @@ export function AnniversaryHome({
       </div>
 
       <LetterCard a={a} partner={partner} />
+      <StudioHomeCard />
 
       {weekPrompt}
 
