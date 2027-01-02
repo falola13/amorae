@@ -153,6 +153,23 @@ export function Mark({ size = 40, className }: { size?: number; className?: stri
   );
 }
 
+/** The menu's middle button: a ring and the thread through it, drawn like a pen stroke. */
+export function ThreadMark({ size = 30 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="currentColor"
+      className="shrink-0"
+    >
+      <path d="M13.65 5.4A6.3 6.8 14 1 1 10.35 18.6A6.3 6.8 14 1 1 13.65 5.4ZM14.15 6.67A3.7 5.75 22 1 0 9.85 17.33A3.7 5.75 22 1 0 14.15 6.67Z" />
+      <path d="M17 2.6C18.2 2 19.9 1.8 20.8 2.1C21.7 4.6 20.7 6.8 18.6 8.3C16.4 9.9 14.2 10.9 12 12.5C10.4 13.6 9 14.8 8 15.9C6.7 17.2 6.1 18.9 7 21.4C5.8 22 4.1 22.2 3.2 21.9C2.3 19.4 3.3 17.2 5.4 15.7C7.6 14.1 9.8 13.1 12 11.5C13.6 10.4 15 9.2 16 8.1C17.3 6.8 17.9 5.1 17 2.6Z" />
+    </svg>
+  );
+}
+
 /**
  * pathLength="1" normalises each arc so one dash-offset animates either. The
  * finished state is the base style, so `prefers-reduced-motion` just shows it.

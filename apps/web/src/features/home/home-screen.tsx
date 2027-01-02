@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
-import { Alert, LinkButton, Micro, Para, Section, cx, Skeleton } from "@/components/ui/kit";
+import { LinkButton, Micro, Para, Section, cx, Skeleton } from "@/components/ui/kit";
 import { isAbsence } from "@/lib/api/envelope";
 import { whenLabel, yearsWord } from "@/features/anniversary/derive";
 import { useAnniversary } from "@/features/anniversary/hooks";
@@ -24,12 +24,12 @@ import { NoteHomeCard } from "@/features/birthday/surprises";
 import { useCouple } from "@/features/couple/hooks";
 import { nudgesToday } from "@/features/notifications/derive";
 import { useInbox } from "@/features/notifications/hooks";
-import { useAnswered, useTodayRequests, useWeek } from "@/features/prayers/hooks";
+import { useAnswered, useWeek } from "@/features/prayers/hooks";
 import { SeasonCountdown } from "@/features/season/components";
 import { Snowfall } from "@/features/season/decor";
 import { useSeason, useSnowOn } from "@/features/season/hooks";
 import { usePrefs } from "@/features/settings/hooks";
-import { HomeAdd } from "./add-sheet";
+import { SettingsLink } from "./settings-link";
 import { AnniversaryHome } from "./anniversary-home";
 import { BirthdayHome } from "./birthday-home";
 import { HomeChallengeCard } from "./challenge-card";
@@ -74,14 +74,9 @@ export function HomeScreen() {
   const anniversary = useAnniversary();
   const birthdays = useBirthday();
   const surprises = useBirthdaySurprises();
-  const requests = useTodayRequests();
   const answered = useAnswered();
-  // Bumped by the "+" sheet's "Ask ... to pray for you" to open the request box.
-  const [askToken, setAskToken] = useState(0);
   // Bumped by today's list to open the box for an answer.
   const [writeToken, setWriteToken] = useState(0);
-  // Persists (no auto-dismiss) since it flags a photo that still needs re-uploading.
-  const [photoFailed, setPhotoFailed] = useState(false);
   // How often the wrapped gift has been tried, in my birthday week.
   const [peeks, setPeeks] = useState(0);
   const unread = inbox.data?.unread ?? 0;
@@ -238,6 +233,7 @@ export function HomeScreen() {
       })}
       eventsBroke={eventsBroke}
       goalsBroke={goalsBroke}
+      alone={alone}
     />
   );
 
@@ -281,12 +277,7 @@ export function HomeScreen() {
                   />
                 ) : null}
               </Link>
-              <HomeAdd
-                first={partner.split(" ")[0]}
-                canAsk={!alone && Boolean(requests.data) && !requests.data?.mine?.prayed_at}
-                onAsk={() => setAskToken((n) => n + 1)}
-                onPhotoFailed={() => setPhotoFailed(true)}
-              />
+              <SettingsLink />
             </div>
           </div>
           {myWeek ? (
@@ -339,19 +330,6 @@ export function HomeScreen() {
         {alone ? null : <ThemeHomeCard partner={partner.split(" ")[0]} todayIso={coupleToday} />}
         {/* An idea for the two of you: a sheet the first time, then this quiet card. */}
         {alone ? null : <HomeIdea partner={partner} />}
-
-        {photoFailed ? (
-          <div className="mt-3 flex flex-col gap-1.5">
-            <Alert message="The memory was saved, but the photo didn’t upload." />
-            <button
-              type="button"
-              onClick={() => setPhotoFailed(false)}
-              className="press self-start px-1 text-[15px] font-semibold text-plum"
-            >
-              Got it
-            </button>
-          </div>
-        ) : null}
 
         {/* Thought of you, and thinking of them, together under the masthead. */}
         {coupleData.partner ? (
@@ -411,7 +389,6 @@ export function HomeScreen() {
                 season={season}
                 week={w}
                 reminder={prefs.data ? reminder : null}
-                askToken={askToken}
                 weekPrompt={
                   w && w.status !== "published" ? (
                     <WeekPrompt week={w} meId={me.id} partner={partner} embedded />

@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Icon, Mark } from "@/components/icons";
+import { Icon, Mark, ThreadMark } from "@/components/icons";
 import { cx } from "@/components/ui/kit";
 import { useCouple } from "@/features/couple/hooks";
 import { SeasonMark } from "@/features/season/components";
 import { useSeason } from "@/features/season/hooks";
 import { longDate } from "@/lib/dates";
+import { useAddMenu } from "@/lib/store/add-menu";
 import { NAV } from "./nav-items";
 import { Ribbon } from "./ribbon";
 import { routes } from "@/lib/routes";
@@ -19,6 +20,7 @@ import { routes } from "@/lib/routes";
  *  tree — never two "Primary" nav landmarks. */
 export function SideNav() {
   const path = usePathname();
+  const show = useAddMenu((s) => s.show);
   const couple = useCouple();
   const me = couple.data?.me.display_name;
   const partner = couple.data?.partner?.display_name;
@@ -50,6 +52,16 @@ export function SideNav() {
           {partner ? `${me} & ${partner}` : me}
         </div>
       ) : null}
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={show}
+        data-variant="primary"
+        className="press flex items-center justify-center gap-2 bg-plum font-semibold text-surface shadow-lift md:mx-auto md:mb-3 md:h-12 md:w-12 md:rounded-full lg:mx-6 lg:mb-4 lg:mt-2 lg:w-auto lg:rounded-btn"
+      >
+        <ThreadMark size={24} />
+        <span className="sr-only text-[16px] lg:not-sr-only">Add something</span>
+      </button>
       {NAV.map((item) => {
         const on = item.match(path);
         return (

@@ -10,6 +10,7 @@ import { SideNav } from "@/components/layout/side-nav";
 import { SplashView } from "@/components/layout/splash-view";
 import { TabBar } from "@/components/layout/tab-bar";
 import { ErrorState } from "@/components/ui/kit";
+import { AddMenu } from "@/features/add/add-menu";
 import { Occasion } from "@/features/anniversary/occasion";
 import { BirthdayOccasion } from "@/features/birthday/occasion";
 import { SeasonTheme } from "@/features/season/components";
@@ -116,6 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NetworkBanner />
           {children}
           <TabBar />
+          <AddMenu />
           <Occasion />
           <BirthdayOccasion />
           <SeasonTheme />

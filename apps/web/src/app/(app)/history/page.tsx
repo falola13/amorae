@@ -6,13 +6,10 @@ import { useSearchParams } from "next/navigation";
 
 import { goalNothingYet, goalSub, sumOf } from "@/features/together/goals";
 import { useGoals, useJournal } from "@/features/together/hooks";
-import { JournalComposer } from "@/features/together/components/journal-composer";
-import { MemoryComposer } from "@/features/together/components/memory-composer";
 
 import { Icon } from "@/components/icons";
 import { Main } from "@/components/layout/screen";
 import {
-  Alert,
   Bar,
   Button,
   cx,
@@ -38,6 +35,7 @@ import { NewYearShelf } from "@/features/newyear/cards";
 import { ThemeShelf } from "@/features/themes/cards";
 import { YearShelf } from "@/features/year/cards";
 import { routes } from "@/lib/routes";
+import { useAddMenu } from "@/lib/store/add-menu";
 import type { TimelineFilter, TimelineItem } from "@/lib/api/types";
 
 const FILTERS: { value: TimelineFilter; label: string }[] = [
@@ -395,6 +393,7 @@ function History() {
   }, []);
   // Set by "Jump to": starts the feed at the end of that month (YYYY-MM).
   const [month, setMonth] = useState<string | undefined>();
+  const add = useAddMenu((s) => s.show);
   const [jumping, setJumping] = useState(false);
   const timeline = useTimeline(filter, month);
   // A brand new story has nothing to jump to or sift.
@@ -404,11 +403,6 @@ function History() {
   const me = useMe();
   // A failed or absent anniversary just means no letters line.
   const anniversary = useAnniversary();
-  const [adding, setAdding] = useState(false);
-  const [memoryOpen, setMemoryOpen] = useState(false);
-  const [journalOpen, setJournalOpen] = useState(false);
-  // Persists (no auto-dismiss) since it flags a photo that still needs re-uploading.
-  const [photoFailed, setPhotoFailed] = useState(false);
   // Not useSeason: a December is Christmas in July too. It still answers to
   // the device's own switch, so turning the season off turns these off with it.
   const seasonsOn = useSeasonsOn();
@@ -428,29 +422,9 @@ function History() {
   return (
     <>
       <Main>
-        <div className="flex items-start justify-between pt-1.5">
+        <div className="pt-1.5">
           <Title size="display">Our story</Title>
-          <button
-            type="button"
-            aria-label="Add to our story"
-            onClick={() => setAdding(true)}
-            className="press -mr-2.5 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink"
-          >
-            <Icon name="plus" size={24} />
-          </button>
         </div>
-        {photoFailed ? (
-          <div className="mt-3 flex flex-col gap-1.5">
-            <Alert message="The memory was saved, but the photo didn’t upload." />
-            <button
-              type="button"
-              onClick={() => setPhotoFailed(false)}
-              className="press self-start px-1 text-[15px] font-semibold text-plum"
-            >
-              Got it
-            </button>
-          </div>
-        ) : null}
         <div className="mt-1 flex items-center justify-between gap-3">
           <Para size="support">Everything you’ve done together, newest first.</Para>
           {blank ? null : (
@@ -528,7 +502,7 @@ function History() {
                     text="Your story fills in as you go."
                     cta={
                       <div className="flex flex-col gap-1">
-                        <Button icon="plus" onClick={() => setAdding(true)}>
+                        <Button icon="plus" onClick={add}>
                           Add to our story
                         </Button>
                         <LinkButton href={routes.together} variant="text">
@@ -595,44 +569,6 @@ function History() {
           setJumping(false);
         }}
       />
-      <Sheet
-        open={adding}
-        onClose={() => setAdding(false)}
-        title="Add to our story"
-        labelledBy="story-add-h"
-      >
-        <div className="flex flex-col gap-1">
-          <Button
-            variant="secondary"
-            icon="image"
-            onClick={() => {
-              setAdding(false);
-              setMemoryOpen(true);
-            }}
-          >
-            Add a memory
-          </Button>
-          <Button
-            variant="secondary"
-            icon="pencil"
-            onClick={() => {
-              setAdding(false);
-              setJournalOpen(true);
-            }}
-          >
-            Write in the journal
-          </Button>
-          <LinkButton href={routes.goalNew} variant="secondary" icon="target">
-            Start a goal
-          </LinkButton>
-        </div>
-      </Sheet>
-      <MemoryComposer
-        open={memoryOpen}
-        onClose={() => setMemoryOpen(false)}
-        onPhotoFailed={() => setPhotoFailed(true)}
-      />
-      <JournalComposer open={journalOpen} entry={null} onClose={() => setJournalOpen(false)} />
     </>
   );
 }

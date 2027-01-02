@@ -15,6 +15,7 @@ import type { Anniversary, Couple, Event, Goal, PrayerWeek } from "@/lib/api/typ
 import { naira, relativeDay, time12, weekdayDate } from "@/lib/dates";
 import { routes } from "@/lib/routes";
 import { HomeChallengeCard } from "./challenge-card";
+import { SettingsLink } from "./settings-link";
 import { StillToday } from "./still-today";
 
 /**
@@ -80,13 +81,7 @@ export function AnniversaryHome({
               />
             ) : null}
           </Link>
-          <Link
-            href={routes.eventNew({ on: todayIso })}
-            aria-label="Add a plan for today"
-            className="press flex h-11 w-11 items-center justify-center rounded-full text-ink"
-          >
-            <Icon name="plus" size={24} />
-          </Link>
+          <SettingsLink />
         </div>
       </div>
 

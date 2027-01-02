@@ -60,8 +60,14 @@ export default function SettingsPage() {
   };
   return (
     <>
-      {/* No tab bar without a couple, so this screen needs its own way back. */}
-      {paired ? null : <TopBar back="Your space" backHref={routes.couple()} />}
+      {/* Not one of the phone's tabs, and no menu at all without a couple. */}
+      {paired ? (
+        <div className="md:hidden">
+          <TopBar back="Home" backHref={routes.home} />
+        </div>
+      ) : (
+        <TopBar back="Your space" backHref={routes.couple()} />
+      )}
       <Main>
         <div className="pt-1.5">
           <Title>Settings</Title>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCouple } from "@/features/couple/hooks";
 import {
   useAppreciations,
@@ -22,7 +21,6 @@ import { countdown, nextOccurrence } from "@/features/together/milestones";
 import { iso, relativeDay, time12 } from "@/lib/dates";
 import { isAbsence } from "@/lib/api/envelope";
 import { routes } from "@/lib/routes";
-import { Icon } from "@/components/icons";
 import { today } from "@/lib/today";
 import { Main } from "@/components/layout/screen";
 import { Para, Row, Section, Title } from "@/components/ui/kit";
@@ -92,20 +90,11 @@ export default function Together() {
 
   return (
     <Main>
-      <div data-over-art className="flex items-start justify-between pt-1.5">
-        <div>
-          <Title size="display">Together</Title>
-          <Para size="support" className="mt-2">
-            Everything we&rsquo;re building together.
-          </Para>
-        </div>
-        <Link
-          href={routes.eventNew()}
-          aria-label="Add a plan"
-          className="press -mr-2.5 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink"
-        >
-          <Icon name="plus" size={24} />
-        </Link>
+      <div data-over-art className="pt-1.5">
+        <Title size="display">Together</Title>
+        <Para size="support" className="mt-2">
+          Everything we&rsquo;re building together.
+        </Para>
       </div>
       <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-8">
         <Section label="Dates & plans" className="mt-8">

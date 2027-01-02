@@ -24,7 +24,6 @@ export function TodaysPrayer({
   weekPrompt,
   onRetry,
   reminder,
-  askToken,
   season,
 }: {
   couple: Couple;
@@ -35,7 +34,6 @@ export function TodaysPrayer({
   /** The week couldn’t be fetched: try again. */
   onRetry?: () => void;
   reminder: string | null;
-  askToken?: number;
 }) {
   const requests = useTodayRequests();
   const partner = couple.partner?.display_name ?? "your partner";
@@ -108,7 +106,7 @@ export function TodaysPrayer({
         <DidntLoad what="This week’s prayers" onRetry={onRetry} />
       )}
 
-      {requests.data ? <MyRequest request={mine} first={first} askToken={askToken} /> : null}
+      {requests.data ? <MyRequest request={mine} first={first} /> : null}
     </Section>
   );
 }

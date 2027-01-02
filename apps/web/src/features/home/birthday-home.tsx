@@ -11,6 +11,7 @@ import { SectionHeading } from "@/features/birthday/sections";
 import type { BirthdayDay, Couple, Event, Goal, PrayerWeek } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { ThisWeek } from "./anniversary-home";
+import { SettingsLink } from "./settings-link";
 import { StillToday } from "./still-today";
 
 /**
@@ -61,13 +62,7 @@ export function BirthdayHome({
           />
         ) : null}
       </Link>
-      <Link
-        href={routes.eventNew({ on: todayIso })}
-        aria-label="Add a plan for today"
-        className="press flex h-11 w-11 items-center justify-center rounded-full text-ink"
-      >
-        <Icon name="plus" size={24} />
-      </Link>
+      <SettingsLink />
     </div>
   );
   return (

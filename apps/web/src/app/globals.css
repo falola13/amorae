@@ -480,9 +480,6 @@
 :root[data-season] .text-micro.uppercase {
   color: var(--season-text);
 }
-:root[data-season] [data-season-pill] {
-  background-color: var(--season-soft);
-}
 /* A day prayed lights like a candle: the week's progress takes the thread's
    colour. Only the default segments; a caller's own colour keeps its meaning. */
 :root[data-season] [data-seg="done"] {
@@ -1296,11 +1293,14 @@ button {
   --elev-pebble: 0 1px 2px rgb(91 42 74 / 0.06), 0 18px 36px -20px rgb(91 42 74 / 0.28);
   --elev-lift: 0 1px 2px rgb(91 42 74 / 0.08), 0 8px 18px -10px rgb(91 42 74 / 0.3);
   --elev-nav: 0 2px 4px rgb(91 42 74 / 0.06), 0 22px 40px -16px rgb(91 42 74 / 0.38);
+  --elev-bar: drop-shadow(0 1px 2px rgb(91 42 74 / 0.08))
+    drop-shadow(0 12px 18px rgb(91 42 74 / 0.18));
 }
 :root[data-theme="dark"] {
   --elev-pebble: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -18px rgb(0 0 0 / 0.7);
   --elev-lift: 0 6px 16px -8px rgb(0 0 0 / 0.6);
   --elev-nav: 0 20px 40px -14px rgb(0 0 0 / 0.8);
+  --elev-bar: drop-shadow(0 12px 20px rgb(0 0 0 / 0.6));
 }
 @utility shadow-pebble {
   box-shadow: var(--elev-pebble);
@@ -1310,6 +1310,10 @@ button {
 }
 @utility shadow-nav {
   box-shadow: var(--elev-nav);
+}
+/* The phone's menu. A filter, so it follows the whole outline, its rise included. */
+@utility nav-shadow {
+  filter: var(--elev-bar);
 }
 /* A raised card: the one way Hearth groups things. */
 @utility pebble {
